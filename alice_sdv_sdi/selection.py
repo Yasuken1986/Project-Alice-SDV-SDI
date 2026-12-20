@@ -82,6 +82,20 @@ class SongProfile:
             raise ValueError("profile id required")
 
 
+class SemanticStatus(str, Enum):
+    CONFIRMED = "confirmed"
+    DECLARED = "declared"
+    UNKNOWN = "unknown"
+
+
+class EvidenceKind(str, Enum):
+    DOCUMENTED = "documented"
+    SYNTHETIC = "synthetic"
+    AUDITORY = "auditory"
+    HYPOTHESIS = "hypothesis"
+    UNKNOWN = "unknown"
+
+
 @dataclass(frozen=True)
 class Candidate:
     id: str
@@ -94,6 +108,9 @@ class Candidate:
     integrity_verified: bool
     file_path: str | None = None
     file_sha256: str | None = None
+    component: str | None = None
+    semantic_status: SemanticStatus = SemanticStatus.UNKNOWN
+    semantic_evidence: str | None = None
 
 
 @dataclass(frozen=True)
@@ -114,6 +131,11 @@ def validate_candidate(candidate: Candidate, catalog: Catalog) -> CandidateValid
         issues.append("unknown model")
     if not candidate.id or not candidate.provenance or not candidate.representation or not candidate.semantics:
         issues.append("missing identity, provenance, representation, or semantics")
+    if candidate.semantic_status == SemanticStatus.CONFIRMED and not (
+        candidate.semantic_evidence and candidate.semantic_evidence.strip()
+        and candidate.semantics.strip().casefold() not in {"", "unknown"}
+    ):
+        issues.append("confirmed semantics require evidence and a known meaning")
     if not candidate.readable:
         issues.append("not readable")
     if not candidate.integrity_verified:
@@ -151,6 +173,9 @@ class Rule:
     conditions: Mapping[str, str]
     validated: bool
     evidence: str | None
+    evidence_kind: EvidenceKind = EvidenceKind.UNKNOWN
+    component: str | None = None
+    required_semantics: str | None = None
 
     def __post_init__(self):
         if not self.id or not self.version or not self.model_id or not self.checkpoint or not self.conditions or not set(self.conditions) <= RULE_FIELDS:
@@ -196,6 +221,8 @@ def select(branch: Branch, profile: SongProfile, catalog: Catalog, candidates: t
     considered = tuple({"id": c.id, "model_id": c.model_id, "valid": validations[c.id].valid,
                         "issues": validations[c.id].issues, "path": c.file_path,
                         "sha256": c.file_sha256, "provenance": c.provenance,
+                        "component": c.component, "semantics": c.semantics,
+                        "semantic_status": c.semantic_status, "semantic_evidence": c.semantic_evidence,
                         "model": asdict(catalog.get(c.model_id)) if c.model_id in {m.id for m in catalog.for_branch(branch)} else None}
                        for c in sorted(allowed, key=lambda c: c.id))
     evaluated = []
@@ -203,12 +230,23 @@ def select(branch: Branch, profile: SongProfile, catalog: Catalog, candidates: t
     for rule in sorted((r for r in rules if r.branch == branch), key=lambda r: (r.id, r.version)):
         matching = all(getattr(profile, key) is not None and getattr(profile, key) == value
                        for key, value in rule.conditions.items())
-        supported = (rule.validated and bool(rule.evidence) and rule.candidate_id in valid
-                     and valid[rule.candidate_id].model_id == rule.model_id
-                     and catalog.get(rule.model_id).checkpoint == rule.checkpoint)
+        candidate = valid.get(rule.candidate_id)
+        scoped = (candidate is not None and candidate.model_id == rule.model_id
+                  and rule.checkpoint.strip().casefold() not in {"", "unknown"}
+                  and catalog.get(rule.model_id).checkpoint == rule.checkpoint
+                  and (rule.component is None or candidate.component == rule.component)
+                  and (rule.required_semantics is None or (
+                      candidate.semantic_status == SemanticStatus.CONFIRMED
+                      and candidate.semantics == rule.required_semantics)))
+        supported = (rule.validated and rule.evidence_kind == EvidenceKind.AUDITORY
+                     and bool(rule.evidence and rule.evidence.strip()) and scoped)
         evaluated.append({"id": rule.id, "version": rule.version, "matched": matching,
-                          "supported": supported, "evidence": rule.evidence,
-                          "candidate_id": rule.candidate_id, "model_id": rule.model_id, "checkpoint": rule.checkpoint, "conditions": dict(rule.conditions)})
+                          "supported": supported, "scope_matches": scoped, "evidence": rule.evidence,
+                          "evidence_kind": rule.evidence_kind, "validated": rule.validated,
+                          "candidate_id": rule.candidate_id, "model_id": rule.model_id,
+                          "checkpoint": rule.checkpoint, "component": rule.component,
+                          "required_semantics": rule.required_semantics,
+                          "conditions": dict(rule.conditions)})
         if matching and supported:
             matches.add(rule.candidate_id)
     warnings = []
@@ -292,10 +330,18 @@ class Compatibility:
     reason: str
     evidence_provenance: str | None
     transformation: str | None
+    rechecked_controls: tuple[tuple[str, str], ...]
+    recheck_provenance: str | None
 
 
 def check_fusion(operation: str, candidates: tuple[Candidate, ...], catalog: Catalog,
-                 checks: Mapping[str, str], transformation: str | None = None, *, evidence_provenance: str | None = None) -> Compatibility:
+                 checks: Mapping[str, str], transformation: str | None = None, *,
+                 evidence_provenance: str | None = None,
+                 rechecked_controls: Mapping[str, str] | None = None,
+                 recheck_provenance: str | None = None) -> Compatibility:
+    """Record caller-supplied checks; no acoustic analysis or automatic alignment."""
+    rechecked = tuple((key, (rechecked_controls or {}).get(key, "unknown"))
+                      for key in REQUIRED_CHECKS) if rechecked_controls is not None else ()
     if not operation or len(candidates) < 2 or len({c.id for c in candidates}) != len(candidates):
         raise ValueError("operation and distinct candidates required")
     values = {key: checks.get(key, "unknown") for key in REQUIRED_CHECKS}
@@ -305,13 +351,18 @@ def check_fusion(operation: str, candidates: tuple[Candidate, ...], catalog: Cat
         state, reason = FusionState.C, "Candidato inválido"
     elif len({c.branch for c in candidates}) != 1 or len({c.semantics for c in candidates}) != 1:
         state, reason = FusionState.C, "Ramas o semánticas incompatibles"
-    elif not evidence_provenance:
+    elif not evidence_provenance or not evidence_provenance.strip():
         state, reason = FusionState.C, "Falta procedencia de las comprobaciones"
     elif any(v in {"no", "unknown"} for v in values.values()):
         state, reason = FusionState.C, "Incompatibilidad o evidencia insuficiente"
-    elif "correctable" in values.values():
-        state = FusionState.B if transformation else FusionState.C
-        reason = "Transformación intermedia propuesta; requiere nueva comprobación" if transformation else "Falta justificar transformación"
+    elif transformation is not None or "correctable" in values.values():
+        if (transformation and transformation.strip() and recheck_provenance
+                and recheck_provenance.strip() and rechecked
+                and all(value == "yes" for _, value in rechecked)):
+            state, reason = FusionState.B, "Transformación documentada con controles declarados de nuevo; exigir A sobre los intermedios"
+        else:
+            state, reason = FusionState.C, "Falta transformación documentada o nueva comprobación completa"
     else:
-        state, reason = FusionState.A, "Comprobaciones declaradas satisfechas; no demuestra calidad"
-    return Compatibility(operation, tuple(c.id for c in candidates), state, tuple(values.items()), reason, evidence_provenance, transformation)
+        state, reason = FusionState.A, "Controles del llamador satisfechos; no demuestra compatibilidad acústica"
+    return Compatibility(operation, tuple(c.id for c in candidates), state, tuple(values.items()),
+                         reason, evidence_provenance, transformation, rechecked, recheck_provenance)

@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import re
 import struct
+import stat
 from typing import Iterable
 
 
@@ -85,7 +86,10 @@ def results_directory(input_directory: Path) -> Path:
     directory = Path(input_directory).resolve(strict=True)
     if not directory.is_dir():
         raise ValueError("input path must be a directory")
-    return directory / "Resultados_SDV-SDI"
+    results = directory / "Resultados_SDV-SDI"
+    if results.is_symlink() or (results.exists() and not results.is_dir()):
+        raise ValueError("results directory must be a real directory inside the song root")
+    return results
 
 
 def output_names(input_path: Path) -> dict[str, str]:
@@ -127,6 +131,7 @@ class FrozenFile:
 class FrozenPair:
     sdv: FrozenFile
     sdi: FrozenFile
+    song_root: Path
 
 
 def _snapshot(path: Path) -> FrozenFile:
@@ -138,28 +143,47 @@ def _snapshot(path: Path) -> FrozenFile:
     return FrozenFile(path, before, info)
 
 
-def freeze_pair(sdv_path: Path, sdi_path: Path, *, original_paths: Iterable[Path]) -> FrozenPair:
-    """Verify both finals and protect them against accidental writes."""
+def freeze_pair(sdv_path: Path, sdi_path: Path, *, song_root: Path,
+                original_paths: Iterable[Path]) -> FrozenPair:
+    """Return both verified hashes together, or fail without closing the pair."""
+    root = Path(song_root).resolve(strict=True)
+    results = results_directory(root)
     originals = tuple(Path(p).resolve(strict=True) for p in original_paths)
     if not originals:
         raise ValueError("original inventory required")
-    if Path(sdv_path).is_symlink() or Path(sdi_path).is_symlink():
-        raise ValueError("final may not be a symlink")
-    sdv, sdi = _snapshot(sdv_path), _snapshot(sdi_path)
+    finals = tuple(Path(p) for p in (sdv_path, sdi_path))
+    for path in finals:
+        if path.is_symlink() or results not in path.resolve(strict=True).parents or not path.is_file():
+            raise ValueError("final must be a regular file inside the song results")
+        if path.stat().st_nlink != 1 or any(os.path.samefile(path, source) for source in originals):
+            raise ValueError("final must not alias another file")
+
+    sdv, sdi = (_snapshot(path) for path in finals)
     if sdv.path == sdi.path or sdv.info.frames != sdi.info.frames:
         raise ValueError("finals must be distinct with equal frame counts")
-    for final in (sdv.path, sdi.path):
-        if final.stat().st_nlink != 1 or any(os.path.samefile(final, source) for source in originals):
-            raise ValueError("final must not alias another file")
-    for final in (sdv.path, sdi.path):
-        os.chmod(final, final.stat().st_mode & ~0o222)
-    _verify(sdv)
-    _verify(sdi)
-    return FrozenPair(sdv, sdi)
+
+    changed = []
+    try:
+        for final in (sdv, sdi):
+            mode = stat.S_IMODE(final.path.stat().st_mode)
+            if mode & 0o222:
+                os.chmod(final.path, mode & ~0o222)
+                changed.append((final, mode))
+        _verify(sdv)
+        _verify(sdi)
+    except (OSError, ValueError) as exc:
+        for final, mode in reversed(changed):
+            try:
+                if final.path.stat().st_nlink == 1 and sha256(final.path) == final.digest:
+                    os.chmod(final.path, mode)
+            except OSError as rollback_error:
+                exc.add_note(f"Could not restore permissions: {rollback_error}")
+        raise
+    return FrozenPair(sdv, sdi, root)
 
 
 def _verify(frozen: FrozenFile) -> None:
-    if (frozen.path.stat().st_mode & 0o222 or frozen.path.stat().st_nlink != 1
+    if (frozen.path.is_symlink() or frozen.path.stat().st_nlink != 1
             or sha256(frozen.path) != frozen.digest or inspect_wav(frozen.path) != frozen.info):
         raise ValueError("frozen final changed")
 
@@ -177,12 +201,14 @@ def _samples(stream, info: WavInfo):
 
 
 def residual(mix_path: Path, pair: FrozenPair, out_path: Path, *, alignment_verified: bool = False) -> WavInfo:
-    """Write diagnostic R after freeze; a caller must attest alignment."""
+    """Write diagnostic R after freeze; alignment_verified is an external attestation."""
     if not alignment_verified:
-        raise ValueError("alignment must be verified")
+        raise ValueError("caller must attest alignment; it is not checked automatically")
     _verify(pair.sdv)
     _verify(pair.sdi)
     mix_path, out_path = Path(mix_path).resolve(strict=True), Path(out_path).resolve()
+    if results_directory(pair.song_root) not in out_path.parents:
+        raise ValueError("residual must stay inside the song results")
     if out_path in {mix_path, pair.sdv.path, pair.sdi.path}:
         raise ValueError("cannot overwrite source or final")
     mix_info = inspect_wav(mix_path)

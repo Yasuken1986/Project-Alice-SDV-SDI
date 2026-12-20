@@ -1,15 +1,18 @@
+from dataclasses import replace
 import json
 import os
 from pathlib import Path
 import struct
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from alice_sdv_sdi.audio import (
     freeze_pair, inspect_wav, output_names, plan_cleanup, residual, results_directory, sha256, write_wav,
 )
+from alice_sdv_sdi.discovery import discover
 from alice_sdv_sdi.selection import (
-    Branch, Candidate, Catalog, FusionState, Model, Rule, SongProfile, base_catalog,
+    Branch, Candidate, EvidenceKind, FusionState, Model, Rule, SemanticStatus, SongProfile, base_catalog,
     check_fusion, diagnose, select_sdi, select_sdv, validate_candidate, write_decision,
 )
 
@@ -31,7 +34,7 @@ class SelectionTests(unittest.TestCase):
         self.alt = Candidate("a", "alt", Branch.SDV, "source", "wav-float32-44100-stereo", "vocal", True, True, self.path, self.digest)
         self.profile = SongProfile("profile", density="dense", genre="metal")
         self.identity = dict(execution_id="run-1", song_id="song", config_id="config-v1")
-        self.rule = Rule("rule", "1", Branch.SDV, "a", "alt", "audited", {"density": "dense"}, True, "audited listening")
+        self.rule = Rule("rule", "1", Branch.SDV, "a", "alt", "audited", {"density": "dense"}, True, "audited listening", EvidenceKind.AUDITORY)
 
     def test_catalog_extensible_and_unknown_checkpoints(self):
         self.assertEqual(self.catalog.get("mvsep-karaoke").checkpoint, None)
@@ -54,7 +57,7 @@ class SelectionTests(unittest.TestCase):
         other_model = Model("other-model", "Other", Branch.SDV, "vocal", checkpoint="known")
         self.catalog.register(other_model)
         other = Candidate("other", "other-model", Branch.SDV, "source", "wav-float32-44100-stereo", "vocal", True, True, self.path, self.digest)
-        conflicting = Rule("other", "1", Branch.SDV, "other", "other-model", "known", {"density": "dense"}, True, "review")
+        conflicting = Rule("other", "1", Branch.SDV, "other", "other-model", "known", {"density": "dense"}, True, "review", EvidenceKind.AUDITORY)
         self.assertEqual(select_sdv(self.profile, self.catalog, (self.v, self.alt, other),
                                     (self.rule, conflicting), **self.identity).status, "FALLBACK_BASE")
         uncertain = SongProfile("p2", density="dense", disagreement=("voice disagreement",))
@@ -63,7 +66,7 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(select_sdv(self.profile, self.catalog, (self.alt,), (),
                                     **self.identity).status, "REQUIERE_REVISION")
         stale = Rule("stale", "1", Branch.SDV, "a", "alt", "old-checkpoint",
-                     {"density": "dense"}, True, "old evidence")
+                     {"density": "dense"}, True, "old evidence", EvidenceKind.AUDITORY)
         self.assertEqual(select_sdv(self.profile, self.catalog, (self.v, self.alt),
                                     (stale,), **self.identity).selected_candidate, "v")
 
@@ -98,9 +101,65 @@ class SelectionTests(unittest.TestCase):
         self.assertEqual(check_fusion("complex", (self.v, self.alt), self.catalog, all_checks, evidence_provenance="verified report").state, FusionState.A)
         all_checks["residual_delay"] = "correctable"
         pending = check_fusion("complex", (self.v, self.alt), self.catalog, all_checks, "bounded transform", evidence_provenance="verified report")
-        self.assertEqual(pending.state, FusionState.B)
+        self.assertEqual(pending.state, FusionState.C)
+        second_checks = dict(all_checks, residual_delay="yes")
+        rechecked = check_fusion("complex", (self.v, self.alt), self.catalog, all_checks,
+                                 "bounded transform", evidence_provenance="initial report",
+                                 rechecked_controls=second_checks, recheck_provenance="second report")
+        self.assertEqual(rechecked.state, FusionState.B)
+        self.assertEqual(dict(rechecked.rechecked_controls)["residual_delay"], "yes")
+        self.assertEqual(rechecked.recheck_provenance, "second report")
         all_checks["residual_delay"] = "unknown"
         self.assertEqual(check_fusion("complex", (self.v, self.alt), self.catalog, all_checks).state, FusionState.C)
+
+
+    def test_rule_requires_auditory_evidence_and_matching_semantic_scope(self):
+        rule = replace(self.rule, component="stem", required_semantics="vocal")
+        declared = replace(self.alt, component="stem", semantic_status=SemanticStatus.DECLARED)
+        confirmed = replace(declared, semantic_status=SemanticStatus.CONFIRMED, semantic_evidence="review-1")
+        for candidate, evaluated_rule in (
+            (declared, rule),
+            (replace(declared, semantic_status=SemanticStatus.UNKNOWN), rule),
+            (replace(confirmed, component="other"), rule),
+            (confirmed, replace(rule, evidence_kind=EvidenceKind.SYNTHETIC)),
+            (confirmed, replace(rule, evidence_kind=EvidenceKind.DOCUMENTED)),
+            (confirmed, replace(rule, evidence_kind=EvidenceKind.HYPOTHESIS)),
+        ):
+            with self.subTest(candidate=candidate, kind=evaluated_rule.evidence_kind):
+                result = select_sdv(self.profile, self.catalog, (self.v, candidate),
+                                    (evaluated_rule,), **self.identity)
+                self.assertEqual(result.selected_candidate, "v")
+                self.assertEqual(result.evaluated_rules[0]["component"], "stem")
+        result = select_sdv(self.profile, self.catalog, (self.v, confirmed), (rule,), **self.identity)
+        self.assertEqual(result.selected_candidate, "a")
+        self.assertEqual(result.evaluated_rules[0]["evidence_kind"], EvidenceKind.AUDITORY)
+
+
+class DiscoveryTests(unittest.TestCase):
+    def test_manifest_and_configurable_discovery_with_unknown_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "new-layout").mkdir()
+            file = root / "new-layout" / "vocals.wav"
+            file.touch()
+            extra = root / "undocumented.wav"
+            extra.touch()
+            declared = root / "project.json"
+            declared.write_text(json.dumps({"version": 1, "files": [
+                {"path": "new-layout/vocals.wav", "family": "new-family",
+                 "component": "one", "semantics": "vocal"},
+                {"path": "undocumented.wav"},
+            ]}))
+            one, two = discover(root, manifest=Path("project.json"), patterns=("*.bin",))
+            self.assertEqual((one.family, one.checkpoint, one.component), ("new-family", None, "one"))
+            self.assertEqual((one.semantic_status, two.semantic_status),
+                             (SemanticStatus.DECLARED, SemanticStatus.UNKNOWN))
+            discovered, = discover(root, manifest=Path("missing.json"), patterns=("new-layout/*",))
+            self.assertEqual(discovered.path, file)
+            self.assertIsNone(discovered.semantics)
+            self.assertEqual(discovered.semantic_status, SemanticStatus.UNKNOWN)
+            declared.write_text(json.dumps({"version": 99}))
+            self.assertEqual(discover(root, manifest=declared, patterns=("new-layout/*",)), (discovered,))
 
 
 class AudioTests(unittest.TestCase):
@@ -109,15 +168,17 @@ class AudioTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.source = self.root / "mix.wav"
-        self.v = self.root / "voice.wav"
-        self.i = self.root / "music.wav"
-        self.r = self.root / "residual.wav"
+        self.results = results_directory(self.root)
+        self.results.mkdir()
+        self.v = self.results / "voice.wav"
+        self.i = self.results / "music.wav"
+        self.r = self.results / "residual.wav"
         write_wav(self.source, [(2.0, -2.0), (0.5, 0.25)])
         write_wav(self.v, [(0.5, -0.5), (0.25, 0.0)])
         write_wav(self.i, [(0.25, -0.25), (0.0, 0.125)])
 
     def frozen(self):
-        return freeze_pair(self.v, self.i, original_paths=(self.source,))
+        return freeze_pair(self.v, self.i, song_root=self.root, original_paths=(self.source,))
 
     def test_float_wav_contract_and_no_clipping(self):
         info = inspect_wav(self.source)
@@ -157,9 +218,34 @@ class AudioTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             write_wav(self.v, [(0.0, 0.0)])
 
+    def test_freeze_is_pairwise_on_invalid_file_and_permission_failure(self):
+        mode = self.v.stat().st_mode
+        original = sha256(self.source)
+        wrong = self.results / "broken.wav"
+        wrong.write_bytes(b"bad")
+        with self.assertRaises(ValueError):
+            freeze_pair(self.v, wrong, song_root=self.root, original_paths=(self.source,))
+        self.assertEqual(self.v.stat().st_mode, mode)
+        real_chmod = os.chmod
+
+        def fail_on_sdi(path, permissions):
+            if path == self.i:
+                raise OSError("second final could not be protected")
+            real_chmod(path, permissions)
+
+        with patch("alice_sdv_sdi.audio.os.chmod", side_effect=fail_on_sdi), self.assertRaises(OSError):
+            self.frozen()
+        self.assertEqual(self.v.stat().st_mode, mode)
+        self.assertEqual(sha256(self.source), original)
+        pair = self.frozen()
+        self.assertEqual(pair.sdv.digest, sha256(self.v))
+        self.assertEqual(pair.sdi.digest, sha256(self.i))
+        with self.assertRaises(ValueError):
+            residual(self.source, pair, self.root / "outside.wav", alignment_verified=True)
+
     def test_reject_changed_final_and_alias_to_original(self):
         with self.assertRaises(ValueError):
-            freeze_pair(self.source, self.i, original_paths=(self.source,))
+            freeze_pair(self.source, self.i, song_root=self.root, original_paths=(self.source,))
         pair = self.frozen()
         os.chmod(self.v, 0o600)
         with self.v.open("ab") as f:
