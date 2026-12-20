@@ -1,5 +1,9 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6631b0414d0507a09d6332534f6323e5d4ad224039ce1071865cbe911cd9a7f -->
+
 # Diseño técnico del sistema modular de motores adaptativos SDV-SDI
 
 **Estado:** propuesta documental para auditoría de Cris y aprobación de Will. Los contratos siguientes describen un sistema futuro; no autorizan desarrollo, inferencia ni pruebas.
@@ -44,7 +48,9 @@ flowchart TD
 |---|---|---|
 | Caracterización (M2) | Mezcla → perfil global y pasajes con descriptores, incertidumbre y versión de análisis. | No elige modelos. Un indicio local no activa cambios de ruta dentro de una canción. |
 | Catálogo y adaptadores | Identidad del checkpoint, disponibilidad y parámetros → salidas declaradas y procedencia. | La descripción del proveedor no sustituye la verificación de la salida real. Si el servicio no expone el checkpoint, se registra la incógnita y no se reutiliza evidencia específica de otra versión. |
-| Validación y observación (M1, M3) | Candidatos → validez individual, comparabilidad diagnóstica, estado S06 por operación y alertas S04. | La elegibilidad de un conjunto para fusionar es distinta de la validez de cada candidato por separado. |
+| Validación individual (M1) | Cada candidato → comprobación de procedencia, integridad, legibilidad, representación y semántica declarada. | La validez individual permite considerar el candidato para selección individual, pero no implica aprobación de S06. |
+| Compatibilidad (S06) | Conjunto de candidatos y operación concreta → veredicto de compatibilidad A/B/C para esa combinación, con los controles de fase de M3. | Un candidato válido puede seleccionarse por separado aunque no sea compatible con otro para fusionar. A/B/C no clasifica la calidad del candidato. |
+| Observación (M3/S04) | Candidatos comparables → alertas diagnósticas de acuerdo y desacuerdo. | Los diagnósticos no sustituyen la decisión de compatibilidad ni determinan la calidad. |
 | Selectores (M4, M5) | Perfil, candidatos disponibles, reglas y evidencia → estado, elección íntegra, alternativas y motivos. | Ninguna señal del otro selector ni un residual posterior puede cambiar la decisión. |
 | Fusión (M6) | Candidatos elegibles, parámetros y propósito → intermedio con procedencia o rechazo. | Sin acceso de escritura a originales ni a finales congelados. |
 | Cierre, bitácora y diagnóstico (M8, M9) | Elecciones y procedencia → entregables congelados, residual opcional y registro pequeño verificado. | La limpieza solo recibe temporales identificados de la ejecución y solo se habilita tras los controles de §7. |
@@ -61,7 +67,7 @@ La unidad de alta es el **checkpoint exacto y su modo de salida**. Dos modos de 
 | Familia y relaciones | Familia arquitectónica, parentesco conocido, datos de entrenamiento compartidos cuando consten y diversidad desconocida si falta evidencia. |
 | Objetivo y salidas | Objetivos admisibles, stem real, alcance de voz principal, coros y reverberación, canales, frecuencia, dominio y disponibilidad de máscaras nativas. |
 | Capacidades y límites | Perfiles observados, fallos conocidos, latencia o coste, restricciones del proveedor y requisitos de recursos. Las estimaciones se distinguen de valores medidos. |
-| Compatibilidad | Declaraciones por par o grupo y por operación, con representación requerida y exclusiones semánticas. Es información previa; M1/M3 comprueban la compatibilidad real en cada ejecución. |
+| Compatibilidad | Declaraciones por par o grupo y por operación, con representación requerida y exclusiones semánticas. Es información previa; S06 verifica la compatibilidad real del conjunto para la operación propuesta. |
 | Evidencia | Fuente, fecha, checkpoint y parámetros, corpus o perfil, protocolo y alcance, observaciones técnicas y auditivas, y confianza justificada por procedencia y cobertura. Sin puntuación universal. |
 | Estado de uso | Referencia/respaldo, candidato a estudiar o alternativa aprobada para un perfil. Si cambia el checkpoint, el modo, el selector o un parámetro relevante, se revisa la evidencia antes de heredar su cobertura. |
 
@@ -85,7 +91,7 @@ Los indicadores y las reglas empiezan como hipótesis. Para promover una regla s
 1. **Perfilar y consultar.** M2 describe la mezcla. Cada selector coteja las dificultades de su objetivo con las reglas aprobadas y consulta el catálogo para descartar rutas sin capacidad comprobada, con semántica inadecuada o fuera de presupuesto. La consulta no implica ejecutar separadores.
 2. **Resolver la ruta.** Si coinciden varias reglas para la misma elección, registrar sus motivos. Si discrepan, aplicar solo una precedencia aprobada para el contexto; si no la hay, conservar la base válida y registrar conflicto. No desempatar con un promedio de métricas. Si no hay regla cubierta, el plan es base directa. Cada plan mantiene identificada la ruta de respaldo; puede obtenerla bajo demanda cuando la ruta aprobada permite un solo candidato y no requiere compararlo con la base.
 3. **Obtener solo lo necesario.** Solicitar los candidatos que pide la ruta o su respaldo. Si una solicitud falla, su salida es inválida o la alternativa no cumple la condición documentada, pasar a la base válida y registrar la causa. No activar por ello rutas de mayor coste ni cambiar automáticamente el objetivo de la otra rama. Los límites de número de solicitudes, tiempo y espacio son políticas; no fijan la cantidad de motores de la cartera.
-4. **Validar antes de comparar.** M1 verifica procedencia, legibilidad y semántica de cada candidato. M3 calcula diagnósticos solo cuando hay candidatos comparables y evidencia suficiente para la comparación. Un único candidato deja el desacuerdo como no disponible. Una comparación incompatible se omite con motivo; un candidato válido todavía puede elegirse individualmente.
+4. **Validar antes de comparar.** M1 verifica individualmente la procedencia, integridad, legibilidad, representación y semántica declarada de cada candidato. M3 calcula diagnósticos solo cuando hay candidatos comparables y evidencia suficiente para la comparación. Un único candidato deja el desacuerdo como no disponible. Una comparación incompatible se omite con motivo; un candidato válido todavía puede elegirse individualmente.
 5. **Fijar una elección íntegra.** Emitir `SELECCION_UNICA` si una regla cubierta o una revisión autorizada justifica la elección. Emitir `FALLBACK_BASE` si la base válida resuelve una falta de evidencia, un conflicto o un fallo; si falta una salida válida respaldada por una decisión, emitir `REQUIERE_REVISION`. No cerrar la pareja de finales ni iniciar limpieza destructiva si una rama queda sin resultado. La otra rama conserva su decisión para revisión.
 6. **Considerar fusión solo después.** Si se cumplen §6 y la política lo autoriza, registrar `FUSION_CANDIDATA` y mantener la elección íntegra hasta que la candidata supere la aceptación aplicable. Ante rechazo o evidencia insuficiente, recuperar esa elección. Ante incertidumbre no resuelta sobre la selección previa, sigue disponible el respaldo válido de la rama.
 7. **Preparar y cerrar.** Las elecciones se materializan conforme al contrato de salida de §7. No se reajusta una rama para reducir el residual o compensar a la otra.
@@ -103,7 +109,7 @@ Las prioridades P0–P3 expresan orden o interés en la integración. No concede
 | S03 | Combinación: pesos adaptativos auditables. | Complemento experimental desactivado; no selecciona por calidad ni habilita fusiones. |
 | S04 | Diagnóstico: desacuerdo y cobertura global/local. | Capacidad del núcleo cuando hay candidatos comparables; sin audio de salida. |
 | S05 | Diagnóstico, registro y evaluación: residual posterior al cierre. | Capacidad del núcleo; cálculo opcional y solo lectura de ambos finales. |
-| S06 | Compatibilidad y seguridad: integridad y compuerta A/B/C. | Núcleo para validez individual; la compuerta completa se aplica cuando hay una operación de fusión propuesta. |
+| S06 | Compatibilidad y seguridad: compuerta A/B/C para un conjunto y una operación de combinación concretos. | Capacidad del núcleo que se aplica a la operación propuesta. La validación individual corresponde a M1 y no aprueba una fusión. |
 | S07 | Combinación: máscaras nativas o mapas compatibles. | Complemento opcional si existen representaciones nativas verificadas y comparables. |
 | S08-A | Combinación lineal de representaciones complejas. | Complemento experimental, no predeterminado ni equivalente a Wiener. |
 | S08-B | Estimación basada en Wiener/MWF. | Diferido; requiere especificación y autorización separadas. No bloquea el núcleo. |
@@ -115,7 +121,7 @@ M8 vincula la caracterización, las observaciones, la compatibilidad, las decisi
 
 ## 6. Compatibilidad y métodos de combinación
 
-Primero se define por qué la operación podría mejorar un defecto concreto, qué propiedad acústica podría perjudicar y cuál es la elección individual de retorno. Para **ese conjunto y operación**, S06 comprueba semántica, dominio y representación, escala, retardo residual, polaridad, fase relativa y estabilidad local en tiempo y frecuencia. Una correlación alta o una coherencia de magnitud elevada no garantizan suma segura. La compatibilidad del catálogo no reemplaza la verificación con las salidas, ni habilita una combinación por sí sola.
+Primero se define por qué la operación podría mejorar un defecto concreto, qué propiedad acústica podría perjudicar y cuál es la elección individual de retorno. Superar M1 es un requisito previo, pero no aprueba la combinación: A/B/C describe la operación evaluada, no la calidad general de los candidatos. Para **ese conjunto y operación**, S06 comprueba semántica, dominio y representación, escala, retardo residual, polaridad, fase relativa y estabilidad local en tiempo y frecuencia. Una correlación alta o una coherencia de magnitud elevada no garantizan suma segura. La compatibilidad del catálogo no reemplaza la verificación con las salidas, ni habilita una combinación por sí sola.
 
 - **A — Apto para fusión:** se satisfacen las condiciones para la operación propuesta; aún hace falta una decisión justificada.
 - **B — Apto tras transformación intermedia:** se conserva el original y se prueba únicamente la derivación autorizada, con alcance, parámetros y procedencia explícitos. Se vuelven a comprobar todos los criterios S06; solo se opera si el nuevo estado es A. Si no se acredita A, se rechaza la fusión.
@@ -135,7 +141,7 @@ En Nivel 2, una propuesta necesitaría cambios acústicos sostenidos, evidencia 
 
 La ruta de entradas se recibe del usuario cada ejecución. El motor usa su subcarpeta `Resultados_SDV-SDI`; si hay colisiones, se separan las ejecuciones en subdirectorios sin sobrescribir un resultado cerrado. Se usa el título de entrada sin extensión, adaptando solo caracteres inválidos, seguido de `_(SDV).wav`, `_(SDI).wav` o `_(Residual).wav`.
 
-La entrega es **WAV float32, 44,1 kHz, estéreo**, incluido el residual cuando se guarde. La preparación de la representación de salida sucede **antes de generar el final**. Cada ruta debe poder producir esa representación con semántica y espacialidad justificadas; una salida que no la cumpla no se declara entregable. Si una futura ruta necesita adaptar frecuencia o representación, debe hacerlo sobre un intermedio autorizado y registrar el efecto y procedencia; duplicar un canal mono no recupera espacialidad estéreo. No se convierte a PCM entero o formatos con pérdida ni se aplica normalización, ganancia, limitación o clipping al escribir los archivos. Se conservan los picos representables en float32. Después del cierre no se aplica transformación alguna a SDV ni SDI.
+La entrega es **WAV float32, 44,1 kHz, estéreo**, incluido el residual cuando se guarde. Toda adaptación de frecuencia, canales o codificación necesaria para cumplir ese formato debe realizarse sobre un intermedio autorizado **antes de generar el archivo final**. Registrar el procedimiento, sus parámetros y la procedencia del intermedio. No duplicar una señal mono para presentarla como recuperación de espacialidad estéreo. Si la ruta no puede producir una representación estéreo válida sin inventar información espacial, no se declara apta para la entrega. No se convierte a PCM entero o formatos con pérdida ni se aplica normalización, ganancia, limitación o clipping al escribir los archivos. Se conservan los picos representables en float32. Después del cierre no se aplica transformación alguna a SDV ni SDI.
 
 1. Generar ambos entregables según sus decisiones independientes, manteniendo las entradas, bases de la ejecución, candidatos y derivados en ámbitos separados.
 2. Verificar existencia, lectura y codificación efectiva WAV float32, frecuencia y canales de ambos; una extensión `.wav` no acredita el contenido.
@@ -163,9 +169,11 @@ Para promover una ruta, separar casos usados para definir reglas de casos futuro
 | Etapa propuesta | Resultado revisable antes de avanzar |
 |---|---|
 | 1. Núcleo de base y cierre | Catálogo mínimo y contratos de datos; dos rutas base independientes, registro, verificación, congelado y limpieza con recuperación. No requiere varios candidatos. |
-| 2. Caracterización y decisión | Perfiles Nivel 1, diagnósticos S04/S06, reglas versionadas, trazas de respaldo y casos sin salida. Las reglas sin evidencia permanecen como propuestas. |
+| 2. Caracterización y decisión | Perfiles Nivel 1, diagnósticos S04 y compuerta de compatibilidad S06, reglas versionadas, trazas de respaldo y casos sin salida. Las reglas sin evidencia permanecen como propuestas. |
 | 3. Alternativas acreditadas | Protocolo de escucha acordado, evidencia por checkpoint y perfil, activación acotada de rutas individuales o de contraste. |
 | 4. Complementos | Comparar S07, S08-A y S09 cuando exista un caso concreto y sus requisitos. Incorporar S03 solo si se justifica y registra su contribución. Mantener la ruta individual. |
 | 5. Extensiones | Examinar Nivel 2 solo con evidencia de insuficiencia del enfoque global. S08-B sigue una vía documental separada. |
 
 **Decisiones abiertas:** umbrales y fiabilidad de indicios en mezclas reales; semántica y trazabilidad verificables de los checkpoints accesibles; disponibilidad de máscaras; presupuesto de tiempo y almacenamiento por perfil; comportamiento de candidatos con formatos distintos; diversidad efectiva y errores compartidos; protocolo de escucha, criterio de no perjuicio y cobertura de cada regla; y beneficio de combinar o adaptar por secciones frente a elegir un candidato íntegro. La auditoría de Cris y la aprobación de Will preceden cualquier implementación o evaluación con audio.
+
+<!-- /coderabbit-ai-generated:v1 -->
