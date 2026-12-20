@@ -1,0 +1,10 @@
+﻿Familia;Nivel;Rol_SDV;Valor_SDV;Rol_SDI;Valor_SDI;Rol_Extraccion;Valor_Extraccion;Reverb;Coros;Transitorios;Presencia_MVSEP;Checkpoint_verificable;Etiqueta_evidencia
+BS-RoFormer;1;Base de referencia;Alto;Base de referencia;Alto;Extractor general;Medio;Parcial (variante);Medio;Bueno;HD - SI;HD - repo y MVSEP;RP
+Mel-Band RoFormer;2;Observador vocal;Alto;Miembro ensamble;Medio;Bajo;Bajo;Parcial (variante);Bueno (+0,58 dB RP);Bueno;HD - SI;HD - repo y MVSEP;RP
+PolarFormer;2;Descartado sin checkpoint;DES;Descartado sin checkpoint;DES;No aplicable;DES;Hipotesis fase (DES);DES;DES;DES - No verificado;DES;RP (paper)
+SubRoformer;2;Observador vocal;Medio;Observador percusion;Medio;Extractor batería;Alto (10,60 dB RP);DES;Medio;Alto;DES - No verificado;HD - repo MIT con checkpoints;RP
+SCNet;1;Observador reverb;Medio;Alternativa karaoke (Cris);Medio;Extractor bajo/piano;Alto (bass 13,81 RP);HD - checkpoint nativo;Medio;Bueno;HD - SI;HD - MVSEP y Bible;RP/HD
+MDX23C;2;No prioritario;Bajo;No prioritario;Bajo;Extractor guitarras;Medio (PVA);No;Medio;Medio;HD - SI;HD - MVSEP;RP
+HT-Demucs;1;No aplicable a vocal;Bajo;Observador instrumental;Alto;Extractor other/bateria;Alto (benchmark ZFTurbo RP);No;Bajo;Alto;HD - SI;HD - MVSEP;RP
+DeFormer;1;No aplicable;Bajo;No aplicable;Bajo;Cobertura masiva 12 familias;Medio (PVA);No;No;Medio;HD - NO;HD - repo CC-BY-NC;RP/HD
+Dry/other (Sucial/anvuew);3;Observador particion seca/reverb;Alto;Reduccion reverb vocal (lado voz);Medio (riesgo alto);No aplicable;DES;HD - emite reverb separable;Agrupa coros con reverb;Bueno;HD - SI;HD - MVSEP;RP/HD
