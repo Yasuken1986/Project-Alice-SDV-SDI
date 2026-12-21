@@ -13,7 +13,7 @@ from typing import BinaryIO
 from .streaming import Block, ReadFailure, ReadInterrupted, Result, Status, read_audio
 
 _PAIR = struct.Struct("<dd")
-METHOD = "rms-pearson-thirds-v3"
+METHOD = "rms-pearson-thirds-v4"
 
 
 class Correspondence(str, Enum):
@@ -59,11 +59,9 @@ class ZeroLagEvidence:
     compared_frames: int
     equal: tuple[bool, bool]
     active: tuple[bool, bool]
-
-    @property
-    def consistent(self) -> bool:
-        return (self.compared_frames == self.end_frame - self.start_frame
-                and all(self.equal) and all(self.active))
+    envelope_scores: tuple[float | None, float | None]
+    consistent: bool
+    rms_window_frames: int = 1
 
 
 # Preserve the name used for partial-tail evidence before guard checks.
@@ -223,20 +221,40 @@ def _guard_width(full_frames: int, requested: int) -> int:
 
 
 def _compare_zero_lag(mix: BinaryIO, output: BinaryIO, start: int, end: int,
-                      *, spool_offset: int) -> ZeroLagEvidence:
-    mix.seek(spool_offset * _PAIR.size)
-    output.seek(spool_offset * _PAIR.size)
+                      *, spool_offset: int, calibration: Calibration | None) -> ZeroLagEvidence:
+    """Compare one-frame RMS (absolute magnitude) at matching coordinates."""
+    def pairs():
+        mix.seek(spool_offset * _PAIR.size)
+        output.seek(spool_offset * _PAIR.size)
+        for _ in range(start, end):
+            x, y = mix.read(_PAIR.size), output.read(_PAIR.size)
+            if len(x) != _PAIR.size or len(y) != _PAIR.size:
+                break
+            yield _PAIR.unpack(x), _PAIR.unpack(y)
+
+    # Scale descriptors by local peaks for numerical conditioning, as in the
+    # lag search. This leaves Pearson unchanged and never changes the audio.
+    x_peak, y_peak = [0.0, 0.0], [0.0, 0.0]
+    for x, y in pairs():
+        for ch in range(2):
+            x_peak[ch] = max(x_peak[ch], abs(x[ch]))
+            y_peak[ch] = max(y_peak[ch], abs(y[ch]))
+
     equal, active = [True, True], [False, False]
+    stats = [_Pearson(), _Pearson()]
     compared = 0
-    for _ in range(start, end):
-        x, y = mix.read(_PAIR.size), output.read(_PAIR.size)
-        if len(x) != _PAIR.size or len(y) != _PAIR.size:
-            break
-        for ch, (left, right) in enumerate(zip(_PAIR.unpack(x), _PAIR.unpack(y))):
+    for x, y in pairs():
+        for ch, (left, right) in enumerate(zip(x, y)):
             equal[ch] &= left == right
             active[ch] |= left != 0 and right != 0
+            if x_peak[ch] and y_peak[ch]:
+                stats[ch].add(abs(left) / x_peak[ch], abs(right) / y_peak[ch])
         compared += 1
-    return ZeroLagEvidence(start, end, compared, tuple(equal), tuple(active))
+    scores = (stats[0].score(), stats[1].score())
+    consistent = (compared == end - start and calibration is not None
+                  and all(score is not None and score >= calibration.min_correlation
+                          for score in scores))
+    return ZeroLagEvidence(start, end, compared, tuple(equal), tuple(active), scores, consistent)
 
 
 def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
@@ -290,12 +308,12 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
             tail_start = total * window_frames
             guard = _guard_width(tail_start, guard_frames)
             if guard:
-                guards = (_compare_zero_lag(mix_edge, output_edge, 0, guard, spool_offset=0),
+                guards = (_compare_zero_lag(mix_edge, output_edge, 0, guard, spool_offset=0, calibration=criteria),
                           _compare_zero_lag(mix_edge, output_edge, tail_start - guard,
-                                            tail_start, spool_offset=guard))
+                                            tail_start, spool_offset=guard, calibration=criteria))
             if tail_start < mix.info.frames:
                 tail = _compare_zero_lag(mix_edge, output_edge, tail_start, mix.info.frames,
-                                         spool_offset=2 * guard)
+                                         spool_offset=2 * guard, calibration=criteria)
             margin = max_lag_hops
             usable = total - 2 * margin
             # Two pairs give |r|=1 whenever defined; require at least three
@@ -314,7 +332,7 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
                 status = Correspondence.NOT_VERIFIED
                 reason = "nonzero or inconsistent regional lags in synthetic diagnostic"
             elif not all(edge.consistent for edge in guards):
-                reason = "guard windows lack consistent active zero-lag evidence"
+                reason = "guard windows lack sufficient zero-lag envelope evidence"
             elif tail is not None and not tail.consistent:
                 reason = "partial tail lacks consistent active zero-lag evidence"
             else:

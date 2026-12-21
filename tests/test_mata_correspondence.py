@@ -30,10 +30,13 @@ class CorrespondenceTest(unittest.TestCase):
             .99, .1, temporal.Provenance.SYNTHETIC, temporal.Scope.SYNTHETIC_TEST,
             hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 
+    def frames(self, values, tail=0):
+        # Deterministic pulse pattern with varying magnitudes in the tail.
+        pulse = [(1/8, 0), (1/2, 1/8), (0, 3/4), (1/4, 0), (0, 1/4)]
+        return [pair for pair in values for _ in range(self.window)] + (pulse * tail)[:tail]
+
     def write(self, path, values, tail=0):
-        last = values[-1] if values else (0, 0)
-        return self.write_frames(path, [pair for pair in values for _ in range(self.window)]
-                                 + [last] * tail)
+        self.write_frames(path, self.frames(values, tail))
 
     def write_frames(self, path, values):
         data = b"".join(struct.pack("<ff", *pair) for pair in values)
@@ -47,13 +50,15 @@ class CorrespondenceTest(unittest.TestCase):
 
     def test_coincident_with_gain_block_invariance_and_unmodified_files(self):
         self.write(self.mix, self.signal, tail=5)
-        self.write(self.output, [(l * 4, r / 2) for l, r in self.signal], tail=5)
+        self.write_frames(self.output, [(l * 4, r / 2) for l, r in self.frames(self.signal, 5)])
         before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.mix, self.output)]
         a, b = self.verify(), self.verify(block_frames=64)
         self.assertIs(a.status, temporal.Correspondence.INSUFFICIENT)
-        self.assertIs(a.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+        self.assertIs(a.synthetic_outcome, temporal.Correspondence.VERIFIED)
         self.assertEqual(a.tail, b.tail)
         self.assertEqual(a.tail.equal, (False, False))
+        self.assertTrue(a.tail.consistent)
+        self.assertEqual(a.guards, b.guards)
         self.assertFalse(a.sample_exact_verified)
         self.assertEqual(a.regions, b.regions)
         self.assertEqual([e.best_lag_frames for e in a.regions], [0] * 6)
@@ -127,7 +132,9 @@ class CorrespondenceTest(unittest.TestCase):
                 self.write(self.output, self.signal, tail=tail)
                 a, b = self.verify(block_frames=1), self.verify(block_frames=721)
                 self.assertIs(a.status, temporal.Correspondence.INSUFFICIENT)
-                self.assertIs(a.synthetic_outcome, temporal.Correspondence.VERIFIED)
+                expected_status = (temporal.Correspondence.INSUFFICIENT if tail == 1
+                                   else temporal.Correspondence.VERIFIED)
+                self.assertIs(a.synthetic_outcome, expected_status)
                 self.assertEqual(a.regions, b.regions)
                 self.assertEqual(a.comparison_intervals, b.comparison_intervals)
                 self.assertEqual(a.tail, b.tail)
@@ -143,12 +150,12 @@ class CorrespondenceTest(unittest.TestCase):
                 if tail:
                     self.assertEqual(a.comparison_intervals[-1], (720, 720 + tail))
                     self.assertEqual(a.tail.compared_frames, tail)
-                    self.assertTrue(a.tail.consistent)
+                    self.assertEqual(a.tail.consistent, tail > 1)
                 else:
                     self.assertIsNone(a.tail)
                     self.assertEqual(len(a.comparison_intervals), 5)
 
-    def test_guard_only_differences_preserve_lag_scores_but_block_confirmation(self):
+    def test_guard_sample_differences_preserve_envelope_and_confirmation(self):
         self.write(self.mix, self.signal)
         self.write(self.output, self.signal)
         reference = self.verify()
@@ -164,8 +171,8 @@ class CorrespondenceTest(unittest.TestCase):
                 self.assertEqual(result.comparison_intervals, reference.comparison_intervals)
                 self.assertEqual(result.guards[guard].equal, (True, False))
                 self.assertTrue(result.guards[1 - guard].consistent)
-                self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
-                self.assertIn("guard windows", result.reason)
+                self.assertTrue(result.guards[guard].consistent)
+                self.assertIs(result.synthetic_outcome, temporal.Correspondence.VERIFIED)
 
     def test_silent_channel_in_either_guard_is_insufficient(self):
         for guard, start in ((0, 0), (1, 696)):
@@ -181,15 +188,33 @@ class CorrespondenceTest(unittest.TestCase):
                 self.assertEqual(result.guards[guard].compared_frames, 24)
                 self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
 
-    def test_only_tail_differs_even_when_its_rms_is_identical(self):
-        self.write(self.mix, self.signal, tail=1)
-        frames = [pair for pair in self.signal for _ in range(self.window)]
-        l, r = self.signal[-1]
-        self.write_frames(self.output, frames + [(l, -r)])
+    def test_polarity_inversion_preserves_timing_including_tail(self):
+        frames = self.frames(self.signal, 5)
+        self.write_frames(self.mix, frames)
+        self.write_frames(self.output, [(-l, -r) for l, r in frames])
         result = self.verify()
-        self.assertTrue(all(e.decisive and e.best_lag_frames == 0 for e in result.regions))
-        self.assertEqual(result.tail.equal, (True, False))
-        self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+        self.assertTrue(all(e.consistent and e.equal == (False, False)
+                            for e in (*result.guards, result.tail)))
+        self.assertIs(result.synthetic_outcome, temporal.Correspondence.VERIFIED)
+        self.assertFalse(result.sample_exact_verified)
+
+    def test_planted_delay_in_each_edge_blocks_confirmation(self):
+        frames = self.frames(self.signal, 5)
+        for start, end, edge_index in ((0, 24, 0), (696, 720, 1), (720, 725, 2)):
+            with self.subTest(start=start, end=end):
+                mix = frames.copy()
+                # Isolated stereo event, delayed by one frame inside the same edge.
+                mix[start:end] = [(0, 0), (1, 1)] + [(0, 0)] * (end - start - 2)
+                output = mix.copy()
+                output[start:end] = [(0, 0)] + mix[start:end - 1]
+                self.write_frames(self.mix, mix)
+                self.write_frames(self.output, output)
+                result = self.verify()
+                self.assertTrue(all(e.decisive and e.best_lag_frames == 0 for e in result.regions))
+                edge = (*result.guards, result.tail)[edge_index]
+                self.assertEqual(edge.compared_frames, end - start)
+                self.assertTrue(all(v < 0 for v in edge.envelope_scores))
+                self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
 
     def test_silent_tail_is_inconclusive(self):
         frames = [pair for pair in self.signal for _ in range(self.window)]
@@ -211,7 +236,7 @@ class CorrespondenceTest(unittest.TestCase):
         result = self.verify(calibration=real_claim)
         self.assertIs(result.status, temporal.Correspondence.INSUFFICIENT)
         self.assertIsNone(result.synthetic_outcome)
-        self.assertTrue(result.tail.consistent)
+        self.assertFalse(result.tail.consistent)
         self.assertFalse(any(e.decisive for e in result.regions))
 
     def test_partial_final_window_is_measured_without_padding(self):
