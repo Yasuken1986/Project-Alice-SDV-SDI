@@ -135,6 +135,48 @@ class OrchestratorTest(unittest.TestCase):
         self.assertFalse(ambiguous.sdv)
         self.assertTrue(any(item.reason == "ambiguous stem slot" for item in ambiguous.omissions))
 
+    def test_karaoke_boolean_does_not_alias_integer_model_run(self):
+        valid = self.k
+        invalid = replace(valid, add_opt2=False)
+        stem = self.stem(valid, "E", Role.VOCAL)
+        forward = build_catalog(self.run, [valid, invalid], [stem])
+        reverse = build_catalog(self.run, [invalid, valid], [stem])
+        self.assertEqual(forward, reverse)
+        self.assertEqual([p.candidate.recipe_id for p in forward.sdi], ["k-e"])
+        self.assertTrue(any("add_opt2" in item.reason for item in forward.omissions))
+
+    def test_karaoke_stem_origin_must_itself_pass_type_validation(self):
+        invalid = replace(self.k, add_opt2=False)
+        bad_stem = self.stem(invalid, "E", Role.VOCAL)
+        catalog = build_catalog(self.run, [self.k], [bad_stem])
+        self.assertFalse(catalog.sdi)
+        self.assertTrue(any("add_opt2" in item.reason and item.slot == "E" for item in catalog.omissions))
+        self.assertEqual(orchestrate(catalog).sdi.state, "ABSTENTION")
+
+    def test_role_enum_does_not_alias_its_string(self):
+        good = self.stem(self.rr, "B", Role.INSTRUMENTAL)
+        bad = replace(good, role=Role.INSTRUMENTAL.value)
+        forward = build_catalog(self.run, [self.rr], [good, bad])
+        reverse = build_catalog(self.run, [self.rr], [bad, good])
+        self.assertEqual(forward, reverse)
+        self.assertEqual([p.candidate.stems for p in forward.sdv], [(good,)])
+        self.assertTrue(any("Role" in item.reason and item.slot == "B" for item in forward.omissions))
+        self.assertFalse(build_catalog(self.run, [self.rr], [bad]).sdv)
+
+    def test_malformed_declarations_are_diagnosed_before_comparison(self):
+        good = self.stem(self.rr, "B", Role.INSTRUMENTAL)
+        invalid_family = replace(self.rr, family=Family.REVERB_REMOVAL.value)
+        invalid_run = replace(self.rr, run=replace(self.run, run_id=[]))
+        invalid_artifact = replace(good, artifact=replace(good.artifact, read=replace(
+            good.artifact.read, completed_frames=True)))
+        models = [None, invalid_family, invalid_run, self.rr]
+        stems = [{"slot": "B"}, invalid_artifact, replace(good, slot=[])]
+        catalog = build_catalog(self.run, models, stems)
+        self.assertEqual(catalog, build_catalog(self.run, reversed(models), reversed(stems)))
+        self.assertFalse(catalog.sdv or catalog.sdi)
+        for field in ("ModelRun", "Family", "run_id", "Stem", "completed_frames", "slot"):
+            self.assertTrue(any(field in item.reason for item in catalog.omissions), field)
+
     def test_deterministic_ids_duplicates_and_artifact_changes(self):
         b = self.stem(self.rr, "B", Role.INSTRUMENTAL)
         e = self.stem(self.k, "E", Role.VOCAL)
