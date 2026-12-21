@@ -11,7 +11,7 @@ from mata.streaming import Block as MataBlock, _inspect_wav, _reader
 
 from . import compatibility_gate as gate, wav_adapter as wav
 from .numeric_executor import Block, _graph, _simulate
-from .publication import BranchTarget, _file_destination, _publish_file
+from .publication import BranchTarget, _FileCommit, _file_destination, _publish_file
 from .route_adapter import PreparedRoute
 from .trusted_host import TrustedHost, _verify_file
 
@@ -115,18 +115,17 @@ def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: Branch
     outcome = host.authorize(route)
     if outcome.status is not gate.Status.ADMISSIBLE or outcome.authorization is None:
         raise RouteIntegrationError(f'authorization refused: {outcome.status.value}')
-    result = None
+    attempt = _FileCommit()
     try:
         with ExitStack() as stack:
-            result = _stage(route, host, destination, artifacts, outcome, stack)
+            result = _stage(route, host, destination, artifacts, outcome, stack, attempt)
         return result
     except BaseException as exc:
-        if result is not None:
-            exc.add_note(f'published; cleanup failed; reconcile {destination} SHA-256={result.sha256}')
+        attempt.reconcile(exc)
         raise
 
 
-def _stage(route, host, destination, artifacts, outcome, stack):
+def _stage(route, host, destination, artifacts, outcome, stack, attempt):
     op = route.operation
     private = stack.enter_context(TemporaryDirectory(prefix='.alice-', dir=destination.parent))
     try:
@@ -147,4 +146,4 @@ def _stage(route, host, destination, artifacts, outcome, stack):
         except OSError as exc:
             exc.add_note('not published: WAV synchronization failed')
             raise
-    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest())
+    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt)

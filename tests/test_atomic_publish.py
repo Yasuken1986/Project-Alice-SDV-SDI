@@ -211,7 +211,7 @@ class DiskTests(unittest.TestCase):
                 self.assertFalse(self.pending.exists())
                 self.assertEqual(routes.file_hash(self.target), self.digest)
             else:
-                self.assertIn('not published', error.exception.__notes__[0])
+                self.assertIn('unconfirmed', error.exception.__notes__[0])
 
     def test_cleanup_error_preserves_publication(self):
         case = routes.RouteIntegrationTests()
@@ -228,5 +228,66 @@ class DiskTests(unittest.TestCase):
         with native(), patch.object(TemporaryDirectory, 'cleanup', fail_outer), \
                 self.assertRaises(OSError) as error:
             route_integration._run_synthetic_route(route, routes.TrustedHost(registry), target)
-        self.assertIn(self.digest, error.exception.__notes__[0])
-        self.assertEqual(routes.file_hash(Path(target.destination)), self.digest)
+        self.assertEqual(str(error.exception), 'cleanup')
+        note = error.exception.__notes__[0]
+        for part in ('published;', target.destination, self.digest, route.operation.attempt_id):
+            self.assertIn(part, note)
+        self.assertEqual(Path(target.destination).read_bytes(), self.data)
+
+    def test_interrupt_on_stage_return_reconciles_and_retry_does_not_replace(self):
+        case = routes.RouteIntegrationTests()
+        self.addCleanup(case.doCleanups)
+        route, registry, target = case.fixture('rr-b')
+        destination = Path(target.destination)
+        stage = route_integration._stage
+        expected = hashlib.sha256(self.data).hexdigest()
+        interrupt = KeyboardInterrupt('before caller receives _stage result')
+
+        def interrupted_return(*args):
+            stage(*args)
+            raise interrupt
+
+        with patch.object(route_integration, '_stage', interrupted_return), \
+                self.assertRaises(KeyboardInterrupt) as raised:
+            route_integration._run_synthetic_route(route, routes.TrustedHost(registry), target)
+        self.assertIs(raised.exception, interrupt)
+        self.assertEqual(routes.file_hash(destination), expected)
+        note = ' '.join(getattr(raised.exception, '__notes__', ()))
+        for part in ('published;', str(destination), expected, route.operation.attempt_id):
+            self.assertIn(part, note)
+        before = destination.stat()
+        with self.assertRaises(FileExistsError):
+            route_integration._run_synthetic_route(route, routes.TrustedHost(registry), target)
+        self.assertTrue(os.path.samestat(before, destination.stat()))
+        self.assertEqual(destination.read_bytes(), self.data)
+
+    def test_probe_rejects_same_inode_corruption_on_collision(self):
+        for corrupt_source in (False, True):
+            def broken_move(source, target):
+                if target.exists():
+                    path = source if corrupt_source else target
+                    inode = path.stat().st_ino
+                    path.write_bytes(b'corrupted in place')
+                    self.assertEqual(path.stat().st_ino, inode)
+                    raise FileExistsError(errno.EEXIST, 'injected corrupt collision')
+                source.rename(target)  # Disposable probe files only.
+
+            with self.subTest(corrupt_source=corrupt_source), self.assertRaisesRegex(OSError, 'collision'):
+                atomic._probe(broken_move, self.root)
+
+    def test_reconciliation_does_not_confirm_changed_bytes(self):
+        commit = atomic.commit
+        changed = self.data[:-1] + b'x'
+
+        def interrupted_after_change(source, destination):
+            commit(source, destination)
+            # Fault injection outside the private-staging contract.
+            destination.write_bytes(changed)
+            raise KeyboardInterrupt
+
+        with patch.object(atomic, 'commit', interrupted_after_change), \
+                self.assertRaises(KeyboardInterrupt) as raised:
+            self.publish()
+        self.assertIn('unconfirmed', raised.exception.__notes__[0])
+        self.assertIn(self.digest, raised.exception.__notes__[0])
+        self.assertEqual(self.target.read_bytes(), changed)

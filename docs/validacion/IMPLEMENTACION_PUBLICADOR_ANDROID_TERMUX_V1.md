@@ -7,14 +7,24 @@
 ## Selección y garantías
 
 - [Integración](../../alice_sdv_sdi/route_integration.py): staging privado bajo el directorio controlado por el anfitrión, mismo montaje. El WAV se sincroniza tras completar la simulación y antes del cierre para distinguir errores de sincronización. El [publicador](../../alice_sdv_sdi/publication.py) verifica el archivo cerrado y prepara el recibo antes de confirmar. El SHA-256 se lee por bloques. No se acumulan muestras en el adaptador.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8df22401db74fd3dc66fc2bf43e5a16c5031cc84d453dde5b8c3891bf9c155a1 -->
+
 - [Adaptador](../../alice_sdv_sdi/_atomic_publish.py): si existe `os.link` invocable, lo usa sin seguir enlaces. Si falta, exige Android identificado por Python, su API o el destino de compilación. Carga `libc.so` con captura de errno, comprueba el símbolo y enteros C de 32 bits, y declara con ctypes la [firma Bionic, API 30](https://github.com/aosp-mirror/platform_bionic/blob/731631f300090436d7f5df80d50b6275c8c60a93/libc/include/stdio.h#L173-L202): `int renameat2(int, const char*, int, const char*, unsigned)`. Usa rutas absolutas sin NUL (los descriptores se ignoran) y el flag `RENAME_NOREPLACE = 1`. La firma proviene del encabezado: ctypes no puede deducir el prototipo desde el símbolo.
-- Antes del movimiento real se exige que dos archivos desechables en el staging produzcan colisión sin sustitución y que mover a un nombre libre conserve el inode y retire el origen. El único punto de publicación es el enlace o movimiento final. El anfitrión debe mantener privados los directorios y evitar cambios del archivo verificado. No se garantiza durabilidad del nombre tras caída eléctrica.
+- El sondeo usa dos archivos desechables con marcadores distintos en el staging. Exige `EEXIST`, conservación de ambos inodes y contenidos en la colisión, y conservación del inode y contenido al mover a un nombre libre, sin dejar el origen. Es una comprobación puntual, no una prueba formal de atomicidad, concurrencia ni garantías en otros montajes. El anfitrión debe mantener privados los directorios y evitar cambios en staging.
 
 ## Fallos y conciliación
 
 Ausencia de función o plataforma no reconocida: ENOSYS. Kernel sin llamada: ENOSYS devuelto por la función; flag o montaje incompatible: EINVAL/EOPNOTSUPP. EPERM/EACCES: permisos; EXDEV: montajes distintos; EEXIST: destino ocupado. Se conserva el error y se detiene el intento sin otra primitiva. Un fallo de fsync o de construcción del recibo impide confirmar.
 
-Si se interrumpe la llamada, se compara el inode visible con el verificado. Si coincide o no se puede determinar, la excepción lleva una nota con ruta y SHA-256 para conciliación. Un fallo de limpieza tras confirmar conserva el destino. Verificar formato, frames y hash contra el intento antes de registrar el resultado; ante duda, detenerse. Limpiar únicamente residuos identificados como propios.
+Antes del commit se guarda en memoria el identificador del intento, la ruta, el inode y el SHA-256 esperado. Si una excepción llega tras iniciarlo, incluso al retorno de `_stage` o durante la limpieza, se reabre el destino solo para lectura. Solo se confirma si el archivo es el verificado y el SHA-256 coincide; si falta, difiere o no puede leerse, se deja sin confirmar. La nota incluye intento, ruta y hash esperado. La excepción se propaga y el resultado nunca se modifica durante la conciliación. Esto no cubre SIGKILL, cierres abruptos o pérdida de energía: requieren mecanismos persistentes externos. Los checks no protegen frente a escritores que violen el contrato de staging privado.
+
+## Seguimiento de H1
+
+En el commit auditado se reprodujo la ausencia de nota entre el retorno de `_stage` y la asignación al llamador, con el WAV completo en disco. La regresión compara el hash esperado, preserva la excepción original, comprueba la nota y verifica que el reintento no sustituye el archivo. También se reprodujo la aceptación de corrupción simulada de los marcadores en el mismo inode. Tras la corrección, pasaron 23 pruebas focalizadas (16 del adaptador y 7 de integración), incluidas la limpieza fallida, la verificación de ambas primitivas en Linux/glibc, el WAV de las cuatro rutas y la revocación. Android/Bionic sigue sin verificar. Los 37 resultados de la sección siguiente corresponden a la implementación inicial.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Evidencia reproducible
 

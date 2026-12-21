@@ -43,20 +43,28 @@ def _probe(move, directory):
     # Never probe with the real destination. Verify collision semantics on this mount.
     with TemporaryDirectory(dir=directory) as scratch:
         source, occupied = Path(scratch) / 'source', Path(scratch) / 'occupied'
-        source.touch(exist_ok=False)
-        occupied.touch(exist_ok=False)
+        source_marker, occupied_marker = b'alice-origin', b'alice-occupied'
+        source.write_bytes(source_marker)
+        occupied.write_bytes(occupied_marker)
         original = source.stat()
         prior = occupied.stat()
         try:
             move(source, occupied)
         except FileExistsError:
-            if not os.path.samestat(prior, occupied.lstat()):
-                raise OSError(errno.EIO, 'collision changed destination')
+            try:
+                intact = (os.path.samestat(prior, occupied.lstat())
+                          and occupied.read_bytes() == occupied_marker
+                          and os.path.samestat(original, source.lstat())
+                          and source.read_bytes() == source_marker)
+            except OSError as exc:
+                raise OSError(errno.EIO, 'unable to verify collision files') from exc
+            if not intact:
+                raise OSError(errno.EIO, 'collision changed probe files')
         else:
             raise OSError(errno.EOPNOTSUPP, 'RENAME_NOREPLACE not enforced')
         free = Path(scratch) / 'free'
         move(source, free)
-        if source.exists() or not os.path.samestat(original, free.lstat()):
+        if source.exists() or not os.path.samestat(original, free.lstat()) or free.read_bytes() != source_marker:
             raise OSError(errno.EIO, 'renameat2 probe failed')
 
 

@@ -276,7 +276,44 @@ def _file_destination(target):
     return path.parent.resolve(strict=True) / path.name
 
 
-def _publish_file(pending, destination, route, receipt, expected_digest):
+class _FileCommit:
+    """In-process reconciliation data recorded before entering the atomic primitive."""
+
+    def __init__(self):
+        self.started = None
+
+    def reconcile(self, exc):
+        if self.started is None:
+            return
+        result, verified = self.started
+        try:
+            # Do not follow an occupied symlink or read another writer's file.
+            if not os.path.samestat(verified, result.path.lstat()):
+                confirmed = False
+            else:
+                with result.path.open('rb') as stream:
+                    confirmed = (os.path.samestat(verified, os.fstat(stream.fileno()))
+                                 and hashlib.file_digest(stream, 'sha256').hexdigest() == result.sha256)
+        except BaseException:
+            # Reconciliation is best effort; it must not replace the original exception.
+            confirmed = False
+        if confirmed:
+            state = 'published'
+        else:
+            reason = {
+                errno.EEXIST: 'destination occupied',
+                errno.EXDEV: 'different mounts',
+                errno.EPERM: 'permission denied',
+                errno.EACCES: 'permission denied',
+                errno.ENOSYS: 'primitive unavailable',
+                errno.EINVAL: 'unsupported flags',
+                errno.EOPNOTSUPP: 'unsupported operation',
+            }.get(getattr(exc, 'errno', None), 'destination not verified')
+            state = f'not published or unconfirmed: {reason}'
+        exc.add_note(f'{state}; attempt={result.attempt_id}; reconcile {result.path} SHA-256={result.sha256}')
+
+
+def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None):
     """Validate closed staging by chunks and commit without replacing a name."""
     op = route.operation
     if (type(receipt) is not ExecutionReceipt or receipt.domain != 'SYNTHETIC'
@@ -298,30 +335,12 @@ def _publish_file(pending, destination, route, receipt, expected_digest):
     # The only commit point: destination readers see either no new name or a closed WAV.
     if not os.path.samestat(verified, pending.lstat()):
         raise ValueError('verified staging was replaced')
+    journal = attempt if attempt is not None else _FileCommit()
+    journal.started = (result, verified)
     try:
         _atomic_publish.commit(pending, destination)
     except BaseException as exc:
-        # An interruption may arrive after the kernel committed the name.
-        try:
-            visible = os.path.samestat(verified, destination.lstat())
-        except FileNotFoundError:
-            visible = False
-        except OSError:
-            visible = None
-        if visible is not False:
-            state = 'published' if visible else 'publication uncertain'
-            exc.add_note(f'{state}; reconcile {destination} SHA-256={digest}')
-        else:
-            code = getattr(exc, 'errno', None)
-            reason = {
-                errno.EEXIST: 'destination occupied',
-                errno.EXDEV: 'different mounts',
-                errno.EPERM: 'permission denied',
-                errno.EACCES: 'permission denied',
-                errno.ENOSYS: 'primitive unavailable',
-                errno.EINVAL: 'unsupported flags',
-                errno.EOPNOTSUPP: 'unsupported operation',
-            }.get(code, 'atomic operation failed')
-            exc.add_note(f'not published: {reason}')
+        if attempt is None:
+            journal.reconcile(exc)
         raise
     return result
