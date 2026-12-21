@@ -193,6 +193,49 @@ class CompatibilityGateTest(unittest.TestCase):
                         self.assertIn(reason, decision.ignored_evidence[0])
                         self.assertNotIn("verifier failed", decision.ignored_evidence[0])
 
+    def test_unhashable_string_id_does_not_discard_independent_violation(self):
+        class UnhashableId(str):
+            __hash__ = None
+
+        op = self.operation
+        valid = VerifiedEvidence("valid", op, "final", Property.PHASE, Finding.VIOLATION,
+                                 "mock", "mock-v1", "fixture:record", "valid finding", (0, 12), ("L", "R"),
+                                 EvidenceDomain.OPERATIONAL)
+        malformed = replace(valid, id=UnhashableId("bad"))
+        for arrival in ((malformed, valid), (valid, malformed)):
+            with self.subTest(order=[item.id for item in arrival]):
+                decision = _evaluate_with_verifier(op, verifier=lambda _: arrival)
+                self.assertEqual(decision.status, Status.INCOMPATIBLE)
+                self.assertEqual(decision.evidence, (valid,))
+                self.assertEqual(decision.ignored_evidence, ("invalid verifier record ID: expected a plain string",))
+                self.assertFalse(decision.conflicts)
+        decision = _evaluate_with_verifier(op, verifier=lambda _: (malformed,))
+        self.assertEqual(decision.status, Status.ABSTENTION)
+        self.assertFalse(decision.evidence)
+
+    def test_tied_conflict_records_and_actions_have_canonical_order(self):
+        op = self.operation
+        record = VerifiedEvidence("tied", op, "final", Property.PHASE, Finding.UNRESOLVED,
+                                  "mock", "mock-v1", "fixture:record", "scope check", (0, 12), ("L", "R"),
+                                  EvidenceDomain.OPERATIONAL, review=ReviewAction("check source", "archive-a"),
+                                  path_evidence_id="path-a")
+        for alternate in (
+            replace(record, review=ReviewAction("check source", "archive-b")),
+            replace(record, review=ReviewAction("retrieve report", "archive-a")),
+            replace(record, interval=(0, 6)),
+            replace(record, channels=("L",)),
+            replace(record, limitations=("partial",)),
+            replace(record, path_evidence_id="path-b"),
+        ):
+            with self.subTest(alternate=alternate):
+                forward = _evaluate_with_verifier(op, verifier=lambda _: (record, alternate))
+                reverse = _evaluate_with_verifier(op, verifier=lambda _: (alternate, record))
+                self.assertEqual(forward, reverse)
+                self.assertEqual(forward.status, Status.REVIEW_REQUIRED)
+                self.assertEqual(set(forward.conflicts[0].records), {record, alternate})
+                phase = next(item for item in forward.criteria if item.property is Property.PHASE)
+                self.assertEqual(set(phase.review_actions), {record.review, alternate.review})
+
     def test_no_verifier_and_verifier_failure_abstain(self):
         def broken(_):
             raise RuntimeError("backend unavailable")

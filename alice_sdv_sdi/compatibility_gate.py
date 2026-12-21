@@ -216,10 +216,24 @@ def _classify(criteria: tuple[Criterion, ...]) -> Status:
     return Status.ABSTENTION
 
 
+def _review_key(review: ReviewAction | None) -> tuple[str, ...]:
+    return () if review is None else (review.action, review.evidence_source)
+
+
+def _record_key(item: VerifiedEvidence) -> tuple:
+    # Operation and domain are already fixed by validation. This order is
+    # purely representational; neither evidence nor actions are prioritized.
+    return (item.id, item.step_id, item.property.value, item.finding.value,
+            item.record_ref, item.reason, item.authority, item.method_revision,
+            item.interval, item.channels, item.limitations, _review_key(item.review),
+            item.path_evidence_id or "")
+
+
 def _review_actions(records: tuple[VerifiedEvidence, ...]) -> tuple[ReviewAction, ...]:
-    return tuple(dict.fromkeys(item.review for item in records
-                              if type(item.review) is ReviewAction
-                              and _text(item.review.action) and _text(item.review.evidence_source)))
+    actions = {item.review for item in records
+               if type(item.review) is ReviewAction
+               and _text(item.review.action) and _text(item.review.evidence_source)}
+    return tuple(sorted(actions, key=_review_key))
 
 
 def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...],
@@ -259,15 +273,20 @@ def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...],
 def _check_record(op: Operation, item: VerifiedEvidence) -> str | None:
     if type(item) is not VerifiedEvidence or item.domain is not EvidenceDomain.OPERATIONAL:
         return "not an operational verifier record"
-    if item.operation != op or item.step_id not in {step.id for step in op.steps}:
+    if type(item.id) is not str or not _text(item.id):
+        return "invalid verifier record ID: expected a plain string"
+    if (item.operation != op or type(item.step_id) is not str
+            or item.step_id not in {step.id for step in op.steps}):
         return f"{item.id}: evidence scope does not match the operation"
     if not isinstance(item.finding, Finding):
         return f"{item.id}: invalid finding"
     if not isinstance(item.property, Property):
         return f"{item.id}: invalid property"
-    if not all(map(_text, (item.id, item.authority, item.method_revision, item.record_ref, item.reason))):
+    if not all(type(value) is str and _text(value)
+               for value in (item.authority, item.method_revision, item.record_ref, item.reason)):
         return f"{item.id}: incomplete verifier record"
-    if item.path_evidence_id is not None and not _text(item.path_evidence_id):
+    if item.path_evidence_id is not None and (type(item.path_evidence_id) is not str
+                                                or not _text(item.path_evidence_id)):
         return f"{item.id}: invalid path evidence reference"
     if (type(item.interval) is not tuple or len(item.interval) != 2
             or any(type(index) is not int for index in item.interval)):
@@ -275,8 +294,14 @@ def _check_record(op: Operation, item: VerifiedEvidence) -> str | None:
     start, stop = item.interval
     if not 0 <= start < stop <= op.frame_count:
         return f"{item.id}: coverage outside the operation"
-    if type(item.channels) is not tuple or item.channels not in (("L",), ("R",), op.channels):
+    if (type(item.channels) is not tuple or any(type(channel) is not str for channel in item.channels)
+            or item.channels not in (("L",), ("R",), op.channels)):
         return f"{item.id}: invalid channels"
+    if type(item.limitations) is not tuple or any(type(value) is not str for value in item.limitations):
+        return f"{item.id}: invalid limitations"
+    if item.review is not None and (type(item.review) is not ReviewAction
+                                    or any(type(value) is not str for value in _review_key(item.review))):
+        return f"{item.id}: invalid review action"
     if item.finding is Finding.ACCREDITED and (item.interval != (0, op.frame_count)
                                                 or item.channels != op.channels):
         return f"{item.id}: accreditation does not cover both channels and all frames"
@@ -317,11 +342,12 @@ def _evaluate_with_verifier(operation: Operation, *, verifier: Verifier | None) 
                 if problem is not None:
                     ignored.append(problem)
                     continue
-                groups[item.id].append(item)
+                try:
+                    groups[item.id].append(item)
+                except Exception as exc:
+                    ignored.append(f"record {index}: grouping failed ({type(exc).__name__})")
     accepted = tuple(items[0] for _, items in sorted(groups.items()) if len(items) == 1)
-    conflicts = tuple(EvidenceConflict(record_id, tuple(sorted(
-        items, key=lambda item: (item.step_id, item.property.value, item.finding.value,
-                                 item.record_ref, item.reason, item.authority, item.method_revision))))
+    conflicts = tuple(EvidenceConflict(record_id, tuple(sorted(items, key=_record_key)))
                       for record_id, items in sorted(groups.items()) if len(items) > 1)
     criteria = _criteria(operation, accepted, conflicts)
     status = _classify(criteria)

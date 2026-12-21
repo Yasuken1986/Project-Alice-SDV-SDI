@@ -6,7 +6,7 @@
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:b73841bf3223136949850ae6e31d640b81c27125df818cde455991b523ec93d6 -->
+<!-- coderabbit-ai-generated-section:v1:9e087f7b787a662d500b9ead20009840353f7f2320704d0c762124d3f90ec1d6 -->
 
 ## Uso y frontera de confianza
 
@@ -18,7 +18,8 @@
 ## Conflictos y errores de evidencia
 
 - Si varios registros válidos para la operación reclaman el mismo ID, `Decision.conflicts` conserva todos ellos con sus motivos y referencias. Ninguno cuenta como prueba positiva o negativa. El conflicto impide admitir la operación aunque haya otra acreditación positiva. Si hay una acción concreta de conciliación con su fuente, corresponde revisión; si no, abstención. Una violación acreditada por un registro independiente conserva la prioridad contractual. La conciliación requiere una nueva evaluación con evidencia válida.
-- Los registros malformados se descartan de forma individual y se registra el motivo en `ignored_evidence`. No anulan los registros válidos del lote. Si el verificador no puede entregar el lote completo, se registra un fallo del verificador y la operación se abstiene.
+- Los registros malformados se descartan de forma individual y se registra el motivo en `ignored_evidence`. Los identificadores deben ser cadenas `str` del tipo base y no vacías: una subclase de `str` no entra en el agrupamiento ni se interpreta como conflicto o hallazgo. Un fallo individual durante el agrupamiento también queda aislado. Los registros válidos conservan sus efectos. Si el verificador no puede entregar el lote completo, se registra un fallo del verificador y la operación se abstiene.
+- Los conflictos se ordenan por ID y sus registros por sus campos de evidencia, incluidas cobertura, limitaciones, enlace PATH y acción de revisión con su fuente. Las acciones de cada criterio se deduplican y ordenan por el par (acción, fuente). Este orden canónico sirve para comparar resultados; no establece prioridad entre registros ni entre acciones.
 
 ## Aislamiento y autenticación pendiente
 
