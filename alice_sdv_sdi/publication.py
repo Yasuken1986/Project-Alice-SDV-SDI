@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 import hashlib
 import math
+import os
+from pathlib import Path
 import re
 import struct
 import threading
@@ -9,6 +11,7 @@ import threading
 from .numeric_executor import ExecutionReceipt
 from .route_adapter import PreparedRoute
 from .wav_adapter import _header
+from mata.streaming import _inspect_wav
 
 
 @dataclass(frozen=True)
@@ -245,3 +248,50 @@ def publish(output: SyntheticOutput, target: BranchTarget, store: SyntheticStore
         if cleanup_error is not None and not isinstance(cleanup_error, Exception):
             raise cleanup_error from exc
         return failure
+
+
+@dataclass(frozen=True)
+class PublishedSyntheticFile:
+    """Metadata for a closed fixture WAV; contains no audio samples."""
+    path: Path
+    branch: str
+    song_id: str
+    run_id: str
+    candidate_id: str
+    attempt_id: str
+    recipe_revision: str
+    frames: int
+    sha256: str
+    domain: str = 'SYNTHETIC'
+
+
+def _file_destination(target):
+    if not _text(target.destination):
+        raise ValueError('synthetic WAV destination required')
+    path = Path(target.destination)
+    if not path.is_absolute() or path.suffix.lower() != '.wav':
+        raise ValueError('an absolute synthetic WAV destination is required')
+    return path.parent.resolve(strict=True) / path.name
+
+
+def _publish_file(pending, destination, route, receipt, expected_digest):
+    """Validate closed staging by chunks and commit without replacing a name."""
+    op = route.operation
+    if (type(receipt) is not ExecutionReceipt or receipt.domain != 'SYNTHETIC'
+            or receipt.status != 'SYNTHETIC_COMPLETE' or receipt.frames != op.frame_count):
+        raise ValueError('complete synthetic execution receipt required')
+    with pending.open('rb') as stream:
+        _, info = _inspect_wav(stream, os.fstat(stream.fileno()).st_size)
+        if (info.subtype, info.bits, info.channels, info.sample_rate, info.frames) != (
+                'FLOAT', 32, 2, op.sample_rate, op.frame_count):
+            raise ValueError('invalid staged WAV geometry or encoding')
+        stream.seek(0)
+        digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+    if digest != expected_digest:
+        raise ValueError('staged WAV hash mismatch')
+    result = PublishedSyntheticFile(destination, op.engine, op.song_id, op.run_id,
+                                    op.candidate_id, op.attempt_id, op.recipe_revision,
+                                    op.frame_count, digest)
+    # The only commit point: destination readers see either no new name or a closed WAV.
+    os.link(pending, destination, follow_symlinks=False)
+    return result

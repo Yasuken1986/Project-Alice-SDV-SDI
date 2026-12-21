@@ -2,8 +2,10 @@
 from dataclasses import dataclass, fields
 import hashlib
 import json
+import os
+import stat
 import time
-from typing import Protocol
+from typing import ContextManager, BinaryIO, Protocol
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -46,6 +48,40 @@ class HostRegistry(Protocol):
     def artifact(self, source_id: str) -> tuple[str, bytes]: ...
 
 
+class FileHostRegistry(HostRegistry, Protocol):
+    """Optional host port for a fresh, seekable, read-only regular file."""
+
+    def open_artifact(self, source_id: str) -> ContextManager[tuple[str, BinaryIO]]: ...
+
+
+MAX_INPUT_BYTES = 100_000_000
+IO_CHUNK = 256 * 1024
+
+
+def _verify_file(registry, artifact, snapshot=None):
+    """Hash the bytes of one opened file; optionally pin those exact bytes on disk."""
+    with registry.open_artifact(artifact.id) as (ref, stream):
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_INPUT_BYTES:
+            raise ValueError('expected nonempty input file within 100 MB')
+        if not _exact(ref, artifact.immutable_ref):
+            raise ValueError('artifact reference mismatch')
+        stream.seek(0)
+        digest = hashlib.sha256()
+        remaining = info.st_size
+        while remaining:
+            chunk = stream.read(min(remaining, IO_CHUNK))
+            if not chunk:
+                raise ValueError('truncated input artifact')
+            remaining -= len(chunk)
+            digest.update(chunk)
+            if snapshot is not None and snapshot.write(chunk) != len(chunk):
+                raise OSError('short input snapshot write')
+        if stream.read(1) or digest.hexdigest() != artifact.sha256:
+            raise ValueError('artifact length or hash mismatch')
+        return info.st_size
+
+
 def _encode(value):
     # Closed, tagged schema: JSON alone would conflate enum/string or list/tuple.
     kind = type(value)
@@ -78,6 +114,9 @@ def _verify_artifacts(registry, op):
     if len({a.immutable_ref for a in sources}) != len(sources):
         raise ValueError('ambiguous immutable references')
     for artifact in sources:
+        if hasattr(registry, "open_artifact"):
+            _verify_file(registry, artifact)
+            continue
         ref, content = registry.artifact(artifact.id)
         if (type(content) is not bytes or not content or not _exact(ref, artifact.immutable_ref)
                 or hashlib.sha256(content).hexdigest() != artifact.sha256):

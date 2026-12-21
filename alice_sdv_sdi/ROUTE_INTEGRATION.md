@@ -1,19 +1,26 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:413d4c0dcc145643b99ce04ed2b7dfc2a2e0d103e6280906a2f82fbae1dc4742 -->
+<!-- coderabbit-ai-generated-section:v1:738d36478dbd9a6244fdd4a326a3fbf3b1440ac444c2d5d4960a0e02e6fb44a7 -->
 
 # Enlace interno de rutas SDV/SDI
 
-El anfitrión prepara una ruta mediante `route_adapter.prepare`. El enlace privado `_run_synthetic_route` exige un `TrustedHost`, un destino de la rama y un `SyntheticStore`. Conserva el grafo, los operandos, la pasada y el intento. El host autentica la autorización y el ejecutor la revalida al empezar. Cada entrada se fija como bytes inmutables y se comprueban su referencia y SHA-256 antes de decodificarla.
+`_run_synthetic_route(route, host, target)` es privado y solo admite grafos con metadatos de pruebas sintéticas. Exige un `TrustedHost` cuyo registro implemente `open_artifact(source_id)`: un contexto que entrega la referencia inmutable y un archivo regular abierto para lectura. La vía histórica del registro que devuelve bytes se conserva para otros arneses, pero no se admite en este enlace. `execute()` público sigue devolviendo `ABSTENTION`.
 
-- rr-b, rr-a-minus-d y k-e: integradas y probadas con WAV asimétricos generados en memoria.
-- k-c-plus-d: bloqueada en este enlace. La sección 16.3 del maestro describe E = C + D como relación ideal de Karaoke; no acredita por sí sola los signos de una pasada real. Las firmas de prueba no levantan ese bloqueo.
+Las fórmulas siguen siendo `rr-b` (Mix − B), `rr-a-minus-d` (Mix − (A − D)) y `k-e` (Mix − E). `k-c-plus-d` permanece bloqueada hasta confirmar los signos de una pasada real de Karaoke.
 
-El Mix y los operandos admiten WAV PCM16/24/32, WAV IEEE Float32/64 y FLAC PCM16/24 con el lector de MATA y SoundFile/libsndfile (ver `mata/requirements.txt`). Se exige estéreo L/R, 44.100 Hz y la geometría autorizada. El límite es de 100 MB decimales (100.000.000 bytes comprimidos o sin comprimir, según el archivo), por entrada. La decodificación usa bloques de hasta 4.096 frames; las pasadas de SDV y SDI pueden leer el Mix original sin derivarlo de una salida redondeada. FLAC PCM32 no está disponible en el decodificador actual y se rechaza.
+1. El host autentica la ruta y verifica las referencias y SHA-256 por segmentos de hasta 256 KiB. Se aplica el límite de 100.000.000 bytes por archivo antes de leerlo.
+2. El enlace fija en temporales privados los bytes exactos cuyo hash coincide. El ejecutor revalida la autorización al comenzar. El lector de MATA lee esas instantáneas en bloques de hasta 4.096 frames; el cálculo y su entrega al escritor usan float64. El Mix original sirve a ambas ramas por separado.
+3. El escritor redondea una vez a IEEE Float32, sin ganancia ni DSP, calcula SHA-256 del contenedor al escribir, sincroniza el archivo y lo cierra. El publicador reabre el temporal y verifica subtipo, geometría y hash sin cargarlo entero.
+4. Un enlace duro publica el WAV cerrado en una ruta absoluta `.wav` de un directorio controlado por el anfitrión. El destino anterior nunca se sobrescribe. Los fallos previos a ese punto limpian los temporales propios y no exponen resultados parciales. Cada rama publica su propio archivo. El recibo solo contiene ruta, procedencia, frames y hash; la publicación histórica en memoria no participa.
 
-El cálculo y el transporte al escritor utilizan float64. Solo al escribir el WAV se redondea a IEEE Float32, sin normalización, ganancia ni clipping. Si el valor no es finito, se desborda o uno no nulo se redondea a cero, se rechaza la salida. Antes de publicar se comprueban el subtipo real, los frames, la frecuencia y los canales del WAV temporal. El publicador coteja SHA-256 tanto de las muestras como del WAV completo; en este flujo `PublishedArtifact.wav_bytes` recupera el contenedor completo y `wav_sha256` identifica esos bytes.
+Formatos: estéreo L/R a 44.100 Hz. WAV PCM16/24/32, WAV IEEE Float32/64 y FLAC PCM16/24. FLAC PCM32 sigue sin soporte con el decodificador actual (libsndfile 1.2.2). Se rechazan valores no finitos, desbordamientos y valores no nulos que redondean a cero.
 
-La publicación sigue siendo sintética y volátil. El registro aún entrega los bytes codificados completos y el almacén conserva en memoria las muestras publicadas; solo la decodificación, el cálculo y la escritura temporal trabajan por bloques. Consultar `wav_bytes` materializa una copia completa. `execute()` público sigue en `ABSTENTION`; una etapa operativa requiere autorización, un registro real de confianza y una salida persistente.
+De los tres motores históricos se adoptan ventanas de tamaño fijo, escritura progresiva y hashes incrementales; se conserva la validación del lector de MATA. El recorrido necesita espacio temporal proporcional a los archivos y un sistema de archivos que admita enlaces duros. Se probó persistencia en disco de fixtures sintéticos; no se probó recuperación tras caída ni se garantiza durabilidad del nombre tras un corte de energía. El anfitrión controla el directorio y la limpieza de temporales huérfanos tras terminación abrupta.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p test_route_integration.py -v
+ALICE_STREAM_RSS_FRAMES=2097152 PYTHONPATH=tests PYTHONDONTWRITEBYTECODE=1 python -m unittest test_route_integration.RouteIntegrationTests.test_measure_rss_in_fresh_process -v
+```
 
 
 <!-- /coderabbit-ai-generated:v1 -->

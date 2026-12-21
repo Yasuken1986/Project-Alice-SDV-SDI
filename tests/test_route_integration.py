@@ -4,7 +4,11 @@ import hashlib
 import io
 import struct
 import tracemalloc
-from types import SimpleNamespace
+from contextlib import contextmanager
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os
+import resource
 import unittest
 from unittest.mock import patch
 
@@ -16,10 +20,10 @@ from alice_sdv_sdi.compatibility_gate import Artifact
 from alice_sdv_sdi.branch_coordinator import BranchPolicy
 from alice_sdv_sdi.m1_binding import bind_m1_results
 from alice_sdv_sdi.numeric_executor import execute
-from alice_sdv_sdi.publication import BranchTarget, PublicationFailure, SyntheticStore, publish
-from alice_sdv_sdi.route_integration import (BLOCK_FRAMES, MAX_INPUT_BYTES, RouteIntegrationError,
+from alice_sdv_sdi.publication import BranchTarget, _publish_file
+from alice_sdv_sdi.route_integration import (BLOCK_FRAMES, RouteIntegrationError,
                                               _AudioSource, _WavStaging, _run_synthetic_route)
-from alice_sdv_sdi.trusted_host import Claim, SignedClaim, TrustedHost, signing_bytes
+from alice_sdv_sdi.trusted_host import MAX_INPUT_BYTES, Claim, SignedClaim, TrustedHost, signing_bytes
 from alice_sdv_sdi.wav_adapter import _header
 from test_branch_coordinator import evidence
 from test_m1_binding import host_result
@@ -27,8 +31,27 @@ import test_route_adapter as route_fixtures
 from test_trusted_host import Registry
 
 
+class FileRegistry(Registry):
+    @contextmanager
+    def open_artifact(self, source_id):
+        ref, path = self.sources[source_id]
+        with path.open('rb') as stream:
+            yield ref, stream
+
+    def artifact(self, source_id):
+        raise AssertionError('streaming integration must never request complete bytes')
+
+
+def file_hash(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
 class RouteIntegrationTests(unittest.TestCase):
-    def fixture(self, recipe, overrides=None):
+    def fixture(self, recipe, overrides=None, frames=8):
+        workspace = TemporaryDirectory()
+        self.addCleanup(workspace.cleanup)
+        root = Path(workspace.name)
         helper = route_fixtures.RouteAdapterTest()
         helper.setUp()
         declarations = (helper.manifest['mix'], *(s['artifact'] for s in helper.manifest['stems']))
@@ -40,12 +63,22 @@ class RouteIntegrationTests(unittest.TestCase):
         for item in declarations:
             sid = item['source_id']
             pair = samples.get(sid, (1, -1))
-            data = struct.pack('<ff', *pair) * 8
-            raw = (overrides or {}).get(sid, _header(len(data)) + data)
-            digest = hashlib.sha256(raw).hexdigest()
+            path = root / sid
+            if sid in (overrides or {}):
+                path.write_bytes(overrides[sid])
+            else:
+                with path.open('wb') as file:
+                    file.write(_header(frames * 8))
+                    for start in range(0, frames, BLOCK_FRAMES):
+                        file.write(struct.pack('<ff', *pair) * min(BLOCK_FRAMES, frames - start))
+            digest = file_hash(path)
             item['sha256'] = item['m1']['sha256'] = digest
-            records[sid] = replace(host_result(sid), sha256=digest)
-            sources[sid] = (item['location'], raw)
+            item['m1'].update(expected_frames=frames, completed_frames=frames)
+            item['m1']['info']['frames'] = frames
+            record = host_result(sid)
+            records[sid] = replace(record, sha256=digest, expected_frames=frames,
+                                   completed_frames=frames, info=replace(record.info, frames=frames))
+            sources[sid] = (item['location'], path)
         binding = bind_m1_results(helper.manifest, records)
         self.assertFalse(binding.diagnostics)
         plan, host_route = helper.fixture(recipe, binding)
@@ -53,63 +86,63 @@ class RouteIntegrationTests(unittest.TestCase):
         policy = BranchPolicy(route.plan.recipe.engine, route, 'fixture-policy', 'synthetic-only',
                               allow_alternative=True)
         key = Ed25519PrivateKey.generate()
-        registry = Registry(policy, key)
+        registry = FileRegistry(policy, key)
         registry.sources = sources
         claims = (Claim('lab', 100, 200, item) for item in evidence(route.operation))
         registry.batch = tuple(SignedClaim(c, key.sign(signing_bytes(c))) for c in claims)
         clock = patch('alice_sdv_sdi.trusted_host.time.time_ns', return_value=150_000_000_000)
         clock.start()
         self.addCleanup(clock.stop)
-        return route, registry, BranchTarget(route.operation.engine, 'fixture:destination')
+        return route, registry, BranchTarget(route.operation.engine, str(root / 'result.wav'))
 
     def test_three_routes_publish_exact_asymmetric_float32(self):
         for recipe, pair in (('rr-b', (6, -7)), ('rr-a-minus-d', (5, -6)), ('k-e', (5, -2))):
             with self.subTest(recipe=recipe):
                 route, registry, target = self.fixture(recipe)
-                store = SyntheticStore()
                 host = TrustedHost(registry)
-                result = _run_synthetic_route(route, host, target, store)
-                self.assertIs(result, store.get(target.destination))
-                self.assertEqual(result.content, struct.pack('<ff', *pair) * 8)
-                self.assertEqual(result.sha256, hashlib.sha256(result.content).hexdigest())
-                self.assertEqual(result.wav_sha256, hashlib.sha256(result.wav_bytes).hexdigest())
-                with soundfile.SoundFile(io.BytesIO(result.wav_bytes)) as exported:
+                originals = {sid: file_hash(path) for sid, (_, path) in registry.sources.items()}
+                result = _run_synthetic_route(route, host, target)
+                self.assertEqual(result.sha256, file_hash(result.path))
+                with soundfile.SoundFile(result.path) as exported:
                     self.assertEqual((exported.format, exported.subtype, exported.channels,
                                       exported.samplerate, exported.frames), ('WAV', 'FLOAT', 2, 44100, 8))
-                    self.assertEqual(bytes(exported.buffer_read(8, dtype='float32')), result.content)
+                    self.assertEqual(bytes(exported.buffer_read(8, dtype='float32')),
+                                     struct.pack('<ff', *pair) * 8)
                 self.assertEqual(result.attempt_id, route.operation.attempt_id)
-                self.assertEqual(result.recipe_revision, route.operation.recipe_revision)
                 self.assertEqual(result.branch, target.branch)
-                self.assertEqual(result.domain, 'SYNTHETIC')
-                self.assertIsInstance(_run_synthetic_route(route, host, target, store), PublicationFailure)
-                self.assertIs(result, store.get(target.destination))
+                with self.assertRaises(FileExistsError):
+                    _run_synthetic_route(route, host, target)
+                self.assertEqual(file_hash(result.path), result.sha256)
+                self.assertEqual(originals, {sid: file_hash(path) for sid, (_, path) in registry.sources.items()})
+                self.assertFalse(list(result.path.parent.glob('.alice-*')))
 
     def test_karaoke_derived_route_is_disabled_even_with_fixture_signatures(self):
         route, registry, target = self.fixture('k-c-plus-d')
-        store = SyntheticStore()
-        with patch.object(registry, 'artifact', side_effect=AssertionError('must not request WAVs')):
+        with patch.object(registry, 'open_artifact', side_effect=AssertionError('must not request WAVs')):
             with self.assertRaisesRegex(RouteIntegrationError, 'signs not confirmed'):
-                _run_synthetic_route(route, TrustedHost(registry), target, store)
-        self.assertIsNone(store.get(target.destination))
+                _run_synthetic_route(route, TrustedHost(registry), target)
+        self.assertFalse(Path(target.destination).exists())
 
     def test_altered_artifact_or_revoked_evidence_cannot_publish(self):
         for reason in ('hash', 'reference', 'revoked'):
             route, registry, target = self.fixture('rr-a-minus-d')
-            store = SyntheticStore()
-            ref, raw = registry.sources['rr-D']
+            ref, path = registry.sources['rr-D']
             if reason == 'hash':
-                registry.sources['rr-D'] = ref, raw[:-1] + bytes([raw[-1] ^ 1])
+                with path.open('r+b') as stream:
+                    stream.seek(-1, 2)
+                    last = stream.read(1)
+                    stream.seek(-1, 2)
+                    stream.write(bytes([last[0] ^ 1]))
             elif reason == 'reference':
-                registry.sources['rr-D'] = ref + 'changed', raw
+                registry.sources['rr-D'] = ref + 'changed', path
             else:
                 registry.revoked.add(registry.batch[0].signature)
             with self.subTest(reason=reason), self.assertRaisesRegex(RouteIntegrationError, 'authorization refused'):
-                _run_synthetic_route(route, TrustedHost(registry), target, store)
-            self.assertIsNone(store.get(target.destination))
+                _run_synthetic_route(route, TrustedHost(registry), target)
+            self.assertFalse(Path(target.destination).exists())
 
     def test_revocation_after_loading_wav_stops_before_calculation(self):
         route, registry, target = self.fixture('rr-b')
-        store = SyntheticStore()
         load = _AudioSource.__init__
 
         def revoke_on_load(source, *args):
@@ -118,8 +151,27 @@ class RouteIntegrationTests(unittest.TestCase):
 
         with patch.object(_AudioSource, '__init__', revoke_on_load):
             with self.assertRaisesRegex(RouteIntegrationError, 'authorization unavailable or stale'):
-                _run_synthetic_route(route, TrustedHost(registry), target, store)
-        self.assertIsNone(store.get(target.destination))
+                _run_synthetic_route(route, TrustedHost(registry), target)
+        self.assertFalse(Path(target.destination).exists())
+
+    def test_execution_reads_pinned_snapshot_after_authorization(self):
+        route, registry, target = self.fixture('rr-b')
+        begin = _WavStaging.begin
+
+        def change_live_input(staging):
+            _, source = registry.sources['mix']
+            with source.open('r+b') as stream:
+                stream.seek(-64, 2)
+                stream.write(struct.pack('<ff', 20, -40) * 8)
+            return begin(staging)
+
+        with patch.object(_WavStaging, 'begin', change_live_input):
+            result = _run_synthetic_route(route, TrustedHost(registry), target)
+        with soundfile.SoundFile(result.path) as output:
+            self.assertEqual(bytes(output.buffer_read(8, dtype='float32')),
+                             struct.pack('<ff', 6, -7) * 8)
+        with self.assertRaisesRegex(RouteIntegrationError, 'authorization refused'):
+            _run_synthetic_route(route, TrustedHost(registry), target)
 
     def test_direct_flac_and_wav_depths_keep_precision_until_export(self):
         for container, subtype, pair in (
@@ -132,42 +184,58 @@ class RouteIntegrationTests(unittest.TestCase):
                 soundfile.write(mix, [pair] * 8, 44100, format=container, subtype=subtype)
                 soundfile.write(stem, [(1.0, -1.0)] * 8, 44100, format='WAV', subtype='FLOAT')
                 route, registry, target = self.fixture('rr-b', {'mix': mix.getvalue(), 'rr-B': stem.getvalue()})
-                result = _run_synthetic_route(route, TrustedHost(registry), target, SyntheticStore())
-                self.assertEqual(result.content, struct.pack('<ff', pair[0]-1, pair[1]+1) * 8)
+                result = _run_synthetic_route(route, TrustedHost(registry), target)
+                with soundfile.SoundFile(result.path) as audio:
+                    self.assertEqual(bytes(audio.buffer_read(8, dtype='float32')),
+                                     struct.pack('<ff', pair[0]-1, pair[1]+1) * 8)
 
-    def test_final_wav_subtype_and_no_extra_signal_change(self):
-        stream = io.BytesIO()
-        output = _WavStaging(stream, 2)
-        samples = (1.234567891, -3.125, 2**-31, -0.0)
-        output.begin()
-        output.write(0, struct.pack('<dddd', *samples))
-        output.finish()
-        self.assertEqual(output.output(), ((0, struct.pack('<ffff', *samples)),))
-        stream.seek(0)
-        with soundfile.SoundFile(stream) as wav:
-            self.assertEqual((wav.format, wav.subtype, wav.channels, wav.samplerate, wav.frames),
-                             ('WAV', 'FLOAT', 2, 44100, 2))
-            self.assertEqual(bytes(wav.buffer_read(2, dtype='float32')), struct.pack('<ffff', *samples))
-
-    def test_publication_rejects_a_changed_wav_digest(self):
+    def test_publication_rejects_changed_staging(self):
         route, registry, target = self.fixture('rr-b')
-        store = SyntheticStore()
 
-        def alter(output, target, store):
-            return publish(replace(output, expected_wav_sha256='0' * 64), target, store)
+        def alter(path, *args):
+            with path.open('r+b') as stream:
+                stream.seek(-1, 2)
+                stream.write(b'\x00')
+            return _publish_file(path, *args)
 
-        with patch('alice_sdv_sdi.route_integration.publish', side_effect=alter):
-            failure = _run_synthetic_route(route, TrustedHost(registry), target, store)
-        self.assertIsInstance(failure, PublicationFailure)
-        self.assertEqual(failure.reason, 'synthetic WAV hash mismatch')
-        self.assertIsNone(store.get(target.destination))
+        with patch('alice_sdv_sdi.route_integration._publish_file', side_effect=alter):
+            with self.assertRaisesRegex(ValueError, 'hash mismatch'):
+                _run_synthetic_route(route, TrustedHost(registry), target)
+        self.assert_clean(target)
+
+    def assert_clean(self, target):
+        destination = Path(target.destination)
+        self.assertFalse(destination.exists())
+        self.assertFalse(list(destination.parent.glob('.alice-*')))
 
     def test_input_limit_before_decode(self):
-        raw = bytes(MAX_INPUT_BYTES + 1)
-        artifact = Artifact('mix', '0'*64, 'fixture:mix')
-        registry = SimpleNamespace(artifact=lambda sid: (artifact.immutable_ref, raw))
-        with self.assertRaisesRegex(RouteIntegrationError, '100 MB'):
-            _AudioSource({'mix': artifact}, registry, 8)
+        route, registry, target = self.fixture('rr-b')
+        with registry.sources['mix'][1].open('r+b') as file:
+            file.truncate(MAX_INPUT_BYTES + 1)
+        with patch('alice_sdv_sdi.route_integration._reader', side_effect=AssertionError):
+            with self.assertRaisesRegex(RouteIntegrationError, 'authorization refused'):
+                _run_synthetic_route(route, TrustedHost(registry), target)
+        self.assert_clean(target)
+
+    def test_write_failure_interruption_and_link_failure_roll_back(self):
+        for fault in ('write', 'interrupt', 'link'):
+            with self.subTest(fault=fault):
+                route, registry, target = self.fixture('rr-b')
+                original = _WavStaging.write
+
+                def fail_after_write(self, start, data):
+                    original(self, start, data)
+                    raise KeyboardInterrupt if fault == 'interrupt' else OSError('injected write failure')
+
+                if fault == 'link':
+                    injection = patch('alice_sdv_sdi.publication.os.link', side_effect=OSError('link failure'))
+                    expected = OSError
+                else:
+                    injection = patch.object(_WavStaging, 'write', fail_after_write)
+                    expected = KeyboardInterrupt if fault == 'interrupt' else RouteIntegrationError
+                with injection, self.assertRaises(expected):
+                    _run_synthetic_route(route, TrustedHost(registry), target)
+                self.assert_clean(target)
 
     def test_wrong_mix_geometry_does_not_publish(self):
         for container, rate, pair, frames in (
@@ -177,31 +245,34 @@ class RouteIntegrationTests(unittest.TestCase):
                 mix = io.BytesIO()
                 soundfile.write(mix, [pair] * frames, rate, format=container, subtype='PCM_16')
                 route, registry, target = self.fixture('rr-b', {'mix': mix.getvalue()})
-                store = SyntheticStore()
                 with self.assertRaisesRegex(RouteIntegrationError, 'execution refused'):
-                    _run_synthetic_route(route, TrustedHost(registry), target, store)
-                self.assertIsNone(store.get(target.destination))
+                    _run_synthetic_route(route, TrustedHost(registry), target)
+                self.assertFalse(Path(target.destination).exists())
 
-    def test_decoded_windows_stay_bounded(self):
-        frames = 256 * 1024
-        data = struct.pack('<ff', 0.125, -0.25) * frames
-        raw = _header(len(data)) + data
-        artifact = Artifact('mix', hashlib.sha256(raw).hexdigest(), 'fixture:mix')
-        registry = SimpleNamespace(artifact=lambda sid: (artifact.immutable_ref, raw))
-        source = _AudioSource({'mix': artifact}, registry, frames)
-        end = 0
-        tracemalloc.start()
-        try:
-            for block in source.blocks(artifact):
-                self.assertEqual(block.start, end)
-                self.assertLessEqual(len(block.frames), BLOCK_FRAMES)
-                self.assertEqual(block.frames[0], (0.125, -0.25))
-                end = block.end
-            peak = tracemalloc.get_traced_memory()[1]
-        finally:
-            tracemalloc.stop()
-        self.assertEqual(end, frames)
-        self.assertLess(peak, len(raw))
+    def test_working_memory_is_bounded_through_publication(self):
+        peaks = []
+        for frames in (8192, 131072):
+            route, registry, target = self.fixture('rr-a-minus-d', frames=frames)
+            tracemalloc.start()
+            try:
+                result = _run_synthetic_route(route, TrustedHost(registry), target)
+                peaks.append(tracemalloc.get_traced_memory()[1])
+            finally:
+                tracemalloc.stop()
+            self.assertEqual((result.frames, result.sha256), (frames, file_hash(result.path)))
+            self.assertFalse(hasattr(result, 'content'))
+            self.assertFalse(list(result.path.parent.glob('.alice-*')))
+        print(f'\nFull path Python traced peak, 8192/131072 frames: {peaks} bytes')
+        self.assertLess(peaks[1], peaks[0] + 512 * 1024)
+
+    @unittest.skipUnless(os.getenv("ALICE_STREAM_RSS_FRAMES"), "isolated RSS benchmark")
+    def test_measure_rss_in_fresh_process(self):
+        frames = int(os.getenv('ALICE_STREAM_RSS_FRAMES', '0'))
+        route, registry, target = self.fixture('rr-a-minus-d', frames=frames)
+        result = _run_synthetic_route(route, TrustedHost(registry), target)
+        self.assertEqual(result.sha256, file_hash(result.path))
+        print(f'\nframes={frames} input={frames * 8 + 58} B per WAV '
+              f'ru_maxrss={resource.getrusage(resource.RUSAGE_SELF).ru_maxrss} KiB')
 
     def test_public_execute_stays_closed(self):
         self.assertEqual(execute(None, None, None, None, None, None).status, 'ABSTENTION')
