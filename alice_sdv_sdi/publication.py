@@ -253,8 +253,8 @@ def publish(output: SyntheticOutput, target: BranchTarget, store: SyntheticStore
 
 
 @dataclass(frozen=True)
-class PublishedSyntheticFile:
-    """Metadata for a closed fixture WAV; contains no audio samples."""
+class PublishedFile:
+    """Metadata for a closed WAV; contains no audio samples."""
     path: Path
     branch: str
     song_id: str
@@ -264,15 +264,20 @@ class PublishedSyntheticFile:
     recipe_revision: str
     frames: int
     sha256: str
+    domain: str
+
+
+@dataclass(frozen=True)
+class PublishedSyntheticFile(PublishedFile):
     domain: str = 'SYNTHETIC'
 
 
 def _file_destination(target):
     if not _text(target.destination):
-        raise ValueError('synthetic WAV destination required')
+        raise ValueError('WAV destination required')
     path = Path(target.destination)
     if not path.is_absolute() or path.suffix.lower() != '.wav':
-        raise ValueError('an absolute synthetic WAV destination is required')
+        raise ValueError('an absolute WAV destination is required')
     return path.parent.resolve(strict=True) / path.name
 
 
@@ -332,12 +337,13 @@ def _add_note_best_effort(exc, build_note):
         pass
 
 
-def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None):
+def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None, domain='SYNTHETIC'):
     """Validate closed staging by chunks and commit without replacing a name."""
     op = route.operation
-    if (type(receipt) is not ExecutionReceipt or receipt.domain != 'SYNTHETIC'
-            or receipt.status != 'SYNTHETIC_COMPLETE' or receipt.frames != op.frame_count):
-        raise ValueError('complete synthetic execution receipt required')
+    if (domain not in ('SYNTHETIC', 'OPERATIONAL') or type(receipt) is not ExecutionReceipt
+            or receipt.domain != domain or receipt.status != f'{domain}_COMPLETE'
+            or receipt.frames != op.frame_count):
+        raise ValueError('complete execution receipt for this domain required')
     with pending.open('rb') as stream:
         verified = os.fstat(stream.fileno())
         _, info = _inspect_wav(stream, verified.st_size)
@@ -348,9 +354,9 @@ def _publish_file(pending, destination, route, receipt, expected_digest, attempt
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     if digest != expected_digest:
         raise ValueError('staged WAV hash mismatch')
-    result = PublishedSyntheticFile(destination, op.engine, op.song_id, op.run_id,
-                                    op.candidate_id, op.attempt_id, op.recipe_revision,
-                                    op.frame_count, digest)
+    result_type = PublishedSyntheticFile if domain == 'SYNTHETIC' else PublishedFile
+    result = result_type(destination, op.engine, op.song_id, op.run_id, op.candidate_id,
+                         op.attempt_id, op.recipe_revision, op.frame_count, digest, domain)
     # The only commit point: destination readers see either no new name or a closed WAV.
     if not os.path.samestat(verified, pending.lstat()):
         raise ValueError('verified staging was replaced')

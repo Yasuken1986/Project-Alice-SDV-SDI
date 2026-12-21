@@ -1,4 +1,4 @@
-"""Private file-backed composition for synthetic fixtures only."""
+"""File-backed composition for the trusted host and isolated fixtures."""
 import hashlib
 from contextlib import ExitStack
 import math
@@ -10,9 +10,9 @@ from pathlib import Path
 from mata.streaming import Block as MataBlock, _inspect_wav, _reader
 
 from . import compatibility_gate as gate, wav_adapter as wav
-from .numeric_executor import Block, _graph, _simulate
+from .numeric_executor import Block, _execute_blocks, _graph
 from .publication import (BranchTarget, _FileCommit, _add_note_best_effort,
-                          _file_destination, _publish_file)
+                          _file_destination, _publish_file, PublishedFile)
 from .route_adapter import PreparedRoute
 from .trusted_host import TrustedHost, _verify_file
 
@@ -25,9 +25,10 @@ BLOCK_FRAMES = 4096
 
 
 class _AudioSource:
-    def __init__(self, artifacts, registry, frames, stack, directory):
+    def __init__(self, artifacts, registry, frames, stack, directory, expected_info=None):
         self._entries = {}
         self._frames = frames
+        self._expected_info = expected_info
         for sid, artifact in artifacts.items():
             snapshot = stack.enter_context(TemporaryFile(mode='w+b', dir=directory))
             size = _verify_file(registry, artifact, snapshot)
@@ -42,6 +43,8 @@ class _AudioSource:
         with _reader(stream, size, wav_only=False) as (info, read, verify):
             if info.frames != self._frames or (info.channels, info.sample_rate) != (2, wav.RATE):
                 raise RouteIntegrationError('audio geometry differs from plan')
+            if self._expected_info is not None and info != self._expected_info[artifact.id]:
+                raise RouteIntegrationError('decoded input metadata differs from M1')
             if info.subtype not in ('PCM_16', 'PCM_24', 'PCM_32', 'FLOAT', 'DOUBLE'):
                 raise RouteIntegrationError('unsupported input sample format')
             for start in range(0, info.frames, BLOCK_FRAMES):
@@ -56,7 +59,7 @@ class _AudioSource:
 
 
 class _WavStaging:
-    """Final synthetic WAV writer: receives float64 and rounds only on write."""
+    """Final WAV writer: receives float64 and rounds only on write."""
     def __init__(self, stream, frames):
         self.stream = stream
         self.frames = frames
@@ -102,6 +105,16 @@ class _WavStaging:
 
 def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: BranchTarget, *, attempt=None):
     """Publish a fixture; retain a fresh caller-owned attempt to reconcile at return."""
+    return _run_file_route(route, host, target, attempt, domain='SYNTHETIC')
+
+
+def run_accredited_route(route: PreparedRoute, host: TrustedHost, target: BranchTarget, *,
+                         attempt=None) -> PublishedFile:
+    """Host-only composition for a prepared, independently accredited file route."""
+    return _run_file_route(route, host, target, attempt, domain='OPERATIONAL')
+
+
+def _run_file_route(route, host, target, attempt, *, domain):
     if attempt is None:
         attempt = _FileCommit()
     elif type(attempt) is not _FileCommit or attempt.started is not None:
@@ -114,35 +127,41 @@ def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: Branch
         raise RouteIntegrationError('streaming host registry required')
     destination = _file_destination(target)
     try:
-        artifacts = _graph(route)
+        artifacts = _graph(route, domain=domain)
     except Exception as exc:
-        raise RouteIntegrationError('invalid synthetic route') from exc
+        raise RouteIntegrationError(f'invalid {domain.lower()} route: {exc}') from exc
     outcome = host.authorize(route)
     if outcome.status is not gate.Status.ADMISSIBLE or outcome.authorization is None:
         raise RouteIntegrationError(f'authorization refused: {outcome.status.value}')
     try:
         with ExitStack() as stack:
-            result = _stage(route, host, destination, artifacts, outcome, stack, attempt)
+            result = _stage(route, host, destination, artifacts, outcome, stack, attempt, domain)
         return result
     except BaseException as exc:
         attempt.reconcile(exc)
         raise
 
 
-def _stage(route, host, destination, artifacts, outcome, stack, attempt):
+def _stage(route, host, destination, artifacts, outcome, stack, attempt, domain):
     op = route.operation
     private = stack.enter_context(TemporaryDirectory(prefix='.alice-', dir=destination.parent))
     try:
-        source = _AudioSource(artifacts, host._registry, op.frame_count, stack, private)
+        expected_info = None
+        if domain == 'OPERATIONAL':
+            candidate = route.plan.candidate
+            inputs = (candidate.origin.run.mix, *(stem.artifact for stem in candidate.stems))
+            expected_info = {artifact.source_id: artifact.read.info for artifact in inputs}
+        source = _AudioSource(artifacts, host._registry, op.frame_count, stack, private, expected_info)
     except (OSError, ValueError) as exc:
         raise RouteIntegrationError('unable to pin verified inputs') from exc
     pending = Path(private) / 'result.wav'
     with pending.open('x+b') as stream:
         staging = _WavStaging(stream, op.frame_count)
-        receipt = _simulate(host._coordinator, outcome.authorization, route,
-                            outcome.authorization.policy, source, staging,
-                            float64_staging=True)
-        if receipt.status != 'SYNTHETIC_COMPLETE':
+        receipt = _execute_blocks(host._coordinator, outcome.authorization, route,
+                                  outcome.authorization.policy, source, staging,
+                                  domain=domain, float64_staging=True,
+                                  host=host if domain == 'OPERATIONAL' else None)
+        if receipt.status != f'{domain}_COMPLETE':
             raise RouteIntegrationError(f'execution refused: {receipt.reason}')
         # Keep the OS cause visible outside the simulation's generic failure receipt.
         try:
@@ -150,4 +169,4 @@ def _stage(route, host, destination, artifacts, outcome, stack, attempt):
         except OSError as exc:
             _add_note_best_effort(exc, lambda: 'not published: WAV synchronization failed')
             raise
-    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt)
+    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt, domain)

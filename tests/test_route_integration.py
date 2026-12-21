@@ -1,5 +1,5 @@
 """Integration of host-provided, generated WAV bytes. No musical inputs."""
-from dataclasses import replace
+from dataclasses import asdict, replace
 import hashlib
 import io
 import struct
@@ -16,13 +16,16 @@ import soundfile
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from mata.streaming import read_audio
+
 from alice_sdv_sdi.compatibility_gate import Artifact
 from alice_sdv_sdi.branch_coordinator import BranchPolicy
 from alice_sdv_sdi.m1_binding import bind_m1_results
 from alice_sdv_sdi.numeric_executor import execute
 from alice_sdv_sdi.publication import BranchTarget, _publish_file
 from alice_sdv_sdi.route_integration import (BLOCK_FRAMES, RouteIntegrationError,
-                                              _AudioSource, _WavStaging, _run_synthetic_route)
+                                              _AudioSource, _WavStaging, _run_synthetic_route,
+                                              run_accredited_route)
 from alice_sdv_sdi.trusted_host import MAX_INPUT_BYTES, Claim, SignedClaim, TrustedHost, signing_bytes
 from alice_sdv_sdi.wav_adapter import _header
 from test_branch_coordinator import evidence
@@ -48,7 +51,7 @@ def file_hash(path):
 
 
 class RouteIntegrationTests(unittest.TestCase):
-    def fixture(self, recipe, overrides=None, frames=8):
+    def fixture(self, recipe, overrides=None, frames=8, *, file_metadata=False):
         workspace = TemporaryDirectory()
         self.addCleanup(workspace.cleanup)
         root = Path(workspace.name)
@@ -76,8 +79,14 @@ class RouteIntegrationTests(unittest.TestCase):
             item['m1'].update(expected_frames=frames, completed_frames=frames)
             item['m1']['info']['frames'] = frames
             record = host_result(sid)
-            records[sid] = replace(record, sha256=digest, expected_frames=frames,
-                                   completed_frames=frames, info=replace(record.info, frames=frames))
+            if file_metadata:
+                record = read_audio(path, lambda block: None)
+                item['m1'] = asdict(record)
+                item['m1']['status'] = record.status.value
+                records[sid] = record
+            else:
+                records[sid] = replace(record, sha256=digest, expected_frames=frames,
+                                       completed_frames=frames, info=replace(record.info, frames=frames))
             sources[sid] = (item['location'], path)
         binding = bind_m1_results(helper.manifest, records)
         self.assertFalse(binding.diagnostics)
@@ -94,6 +103,65 @@ class RouteIntegrationTests(unittest.TestCase):
         clock.start()
         self.addCleanup(clock.stop)
         return route, registry, BranchTarget(route.operation.engine, str(root / 'result.wav'))
+
+    def test_accredited_file_routes_render_all_frames(self):
+        frames = 2 * BLOCK_FRAMES + 7
+        for recipe, pair in (('rr-b', (6, -7)), ('rr-a-minus-d', (5, -6)),
+                             ('k-e', (5, -2)), ('k-c-plus-d', (2, -3))):
+            with self.subTest(recipe=recipe):
+                route, registry, target = self.fixture(recipe, frames=frames, file_metadata=True)
+                originals = {sid: file_hash(path) for sid, (_, path) in registry.sources.items()}
+                host = TrustedHost(registry)
+                result = run_accredited_route(route, host, target)
+                self.assertEqual((result.domain, result.frames), ('OPERATIONAL', frames))
+                self.assertEqual(result.sha256, file_hash(result.path))
+                with soundfile.SoundFile(result.path) as audio:
+                    self.assertEqual((audio.format, audio.subtype, audio.samplerate, audio.channels),
+                                     ('WAV', 'FLOAT', 44100, 2))
+                    self.assertEqual(bytes(audio.buffer_read(frames, dtype='float32')),
+                                     struct.pack('<ff', *pair) * frames)
+                with self.assertRaises(FileExistsError):
+                    run_accredited_route(route, host, target)
+                self.assertEqual(result.sha256, file_hash(result.path))
+                self.assertEqual(originals, {sid: file_hash(path) for sid, (_, path) in registry.sources.items()})
+                self.assertFalse(list(result.path.parent.glob('.alice-*')))
+
+    def test_accredited_flac_mix_keeps_channel_and_frame_order(self):
+        mix = io.BytesIO()
+        pairs = [(0.5, -0.75), (-0.25, 0.125)] * 4
+        soundfile.write(mix, pairs, 44100, format='FLAC', subtype='PCM_24')
+        route, registry, target = self.fixture('rr-b', {'mix': mix.getvalue()}, file_metadata=True)
+        result = run_accredited_route(route, TrustedHost(registry), target)
+        with soundfile.SoundFile(result.path) as audio:
+            self.assertEqual(bytes(audio.buffer_read(8, dtype='float32')),
+                             b''.join(struct.pack('<ff', left - 2, right + 3) for left, right in pairs))
+
+    def test_file_route_rejects_fixture_metadata(self):
+        route, registry, target = self.fixture('rr-b')
+        with self.assertRaisesRegex(RouteIntegrationError, 'M1 metadata from WAV or FLAC'):
+            run_accredited_route(route, TrustedHost(registry), target)
+        self.assert_clean(target)
+
+    def test_file_route_needs_fresh_signed_evidence(self):
+        for problem in ('absent', 'revoked_after_snapshot', 'policy_changed'):
+            with self.subTest(problem=problem):
+                route, registry, target = self.fixture('rr-b', file_metadata=True)
+                load = _AudioSource.__init__
+
+                def load_then_change(source, *args, **kwargs):
+                    load(source, *args, **kwargs)
+                    if problem == 'policy_changed':
+                        policy = registry.policy(route.operation)
+                        registry.policy = lambda _: replace(policy, revision='policy-replaced')
+                    else:
+                        registry.revoked.add(registry.batch[0].signature)
+
+                if problem == 'absent':
+                    registry.batch = ()
+                with patch.object(_AudioSource, '__init__', load_then_change):
+                    with self.assertRaisesRegex(RouteIntegrationError, 'authorization'):
+                        run_accredited_route(route, TrustedHost(registry), target)
+                self.assert_clean(target)
 
     def test_four_routes_publish_exact_asymmetric_float32(self):
         for recipe, pair in (('rr-b', (6, -7)), ('rr-a-minus-d', (5, -6)),

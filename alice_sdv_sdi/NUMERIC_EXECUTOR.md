@@ -4,7 +4,13 @@
 
 # Ejecutor numérico SDV/SDI V1 — simulación
 
-La API pública `execute(...)` devuelve siempre `ABSTENTION`. El núcleo privado `_simulate(coordinator, authorization, route, policy, source, sink, *, cancelled=..., float64_staging=False)` solo se usa con adaptadores sintéticos. El `ExecutionReceipt` y el staging pertenecen al dominio `SYNTHETIC` y no aportan permisos operativos. La privacidad de Python y las etiquetas de dominio no son controles frente a código que ya controla el proceso.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6c61e8fa46e61fec6450ec643fb0f013e21389d6113fd2bfdcc62ebc9f492a17 -->
+
+La API pública `execute(...)` devuelve siempre `ABSTENTION`. El [enlace acreditado de archivos](ROUTE_INTEGRATION.md#ruta-de-archivos-acreditada) reutiliza el cálculo por bloques y exige revalidación del anfitrión; `_simulate` conserva su alcance sintético. El núcleo privado `_simulate(coordinator, authorization, route, policy, source, sink, *, cancelled=..., float64_staging=False)` solo se usa con adaptadores sintéticos. El `ExecutionReceipt` y el staging pertenecen al dominio `SYNTHETIC` y no aportan permisos operativos. La privacidad de Python y las etiquetas de dominio no son controles frente a código que ya controla el proceso.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Protocolo de simulación
 

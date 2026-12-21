@@ -1,4 +1,4 @@
-"""Block execution core for isolated simulations. Operational execution is closed."""
+"""Shared block calculation for the trusted host and isolated simulations."""
 from dataclasses import dataclass
 import math
 import struct
@@ -55,7 +55,7 @@ class _Invalid(Exception):
     pass
 
 
-def _graph(route: PreparedRoute) -> dict[str, gate.Artifact]:
+def _graph(route: PreparedRoute, *, domain="SYNTHETIC") -> dict[str, gate.Artifact]:
     """Check the exact engine graph and the adapter's translation, without recipes of our own."""
     plan, op = route.plan, route.operation
     branch = plan.recipe.engine
@@ -66,9 +66,12 @@ def _graph(route: PreparedRoute) -> dict[str, gate.Artifact]:
         raise _Invalid("plan differs from engine graph")
     for artifact in (plan.candidate.origin.run.mix, *(stem.artifact for stem in plan.candidate.stems)):
         info = artifact.read.info
-        if info is None or (info.container, info.subtype, info.bits, info.storage_bits) != (
-                "SYNTHETIC", "FLOAT64", 64, 64):
-            raise _Invalid("simulation requires synthetic M1 fixtures")
+        if domain == "SYNTHETIC":
+            if info is None or (info.container, info.subtype, info.bits, info.storage_bits) != (
+                    "SYNTHETIC", "FLOAT64", 64, 64):
+                raise _Invalid("simulation requires synthetic M1 fixtures")
+        elif domain != "OPERATIONAL" or info is None or info.container not in ("WAV", "FLAC"):
+            raise _Invalid("file route requires M1 metadata from WAV or FLAC")
     artifacts = {op.mix.id: op.mix}
     if not _exact(op.provider_input, op.mix):
         raise _Invalid("provider input differs from Mix")
@@ -149,14 +152,23 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
               policy: BranchPolicy, source: ImmutableBlockSource, sink: StagingSink,
               *, cancelled=lambda: False, float64_staging=False) -> ExecutionReceipt:
     """Internal test-only composition; never returns or creates operational authority."""
+    return _execute_blocks(coordinator, authorization, route, policy, source, sink,
+                           domain="SYNTHETIC", cancelled=cancelled, float64_staging=float64_staging)
+
+
+def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
+                    domain, cancelled=lambda: False, float64_staging=False, host=None):
     session = None
     try:
         if type(coordinator) is not BranchCoordinator:
             raise _Invalid("invalid coordinator")
-        checked = coordinator.revalidate(authorization, route, policy)
+        if domain == "OPERATIONAL" and host is None:
+            raise _Invalid("operational execution requires a trusted host")
+        checked = (host.revalidate(authorization, route) if host is not None
+                   else coordinator.revalidate(authorization, route, policy))
         if checked.status is not gate.Status.ADMISSIBLE or checked.authorization is None:
             raise _Invalid("authorization unavailable or stale")
-        artifacts = _graph(route)
+        artifacts = _graph(route, domain=domain)
         op = route.operation
         cursors = {key: _Cursor(source, artifact, op) for key, artifact in artifacts.items()}
         session = sink.begin()
@@ -206,7 +218,8 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
         if cancelled():
             raise _Invalid("cancelled")
         session.finish()
-        return ExecutionReceipt("SYNTHETIC_COMPLETE", "simulation only", offset)
+        reason = "simulation only" if domain == "SYNTHETIC" else "all frames calculated"
+        return ExecutionReceipt(f"{domain}_COMPLETE", reason, offset, domain)
     except BaseException as exc:
         if session is not None:
             try:
@@ -216,7 +229,7 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
                     raise exc from cleanup_error
                 if not isinstance(cleanup_error, Exception):
                     raise
-                return ExecutionReceipt("FAILED", "simulation failed; staging cleanup failed")
+                return ExecutionReceipt("FAILED", "block execution failed; staging cleanup failed", domain=domain)
         if not isinstance(exc, Exception):
             raise
-        return ExecutionReceipt("ABSTENTION", str(exc) if isinstance(exc, _Invalid) else "simulation failed")
+        return ExecutionReceipt("ABSTENTION", str(exc) if isinstance(exc, _Invalid) else "block execution failed", domain=domain)
