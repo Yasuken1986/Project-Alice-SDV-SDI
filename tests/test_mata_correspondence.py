@@ -131,15 +131,55 @@ class CorrespondenceTest(unittest.TestCase):
                 self.assertEqual(a.regions, b.regions)
                 self.assertEqual(a.comparison_intervals, b.comparison_intervals)
                 self.assertEqual(a.tail, b.tail)
+                self.assertEqual(a.guards, b.guards)
                 self.assertEqual(a.mix.completed_frames, 720 + tail)
-                self.assertEqual(a.comparison_intervals[:3], ((24, 248), (248, 472), (472, 696)))
+                expected = ((0, 24), (24, 248), (248, 472), (472, 696), (696, 720))
+                self.assertEqual([(edge.start_frame, edge.end_frame, edge.compared_frames)
+                                  for edge in a.guards], [(0, 24, 24), (696, 720, 24)])
+                self.assertTrue(all(edge.consistent for edge in a.guards))
+                self.assertEqual(a.comparison_intervals, expected + (((720, 720 + tail),) if tail else ()))
+                self.assertEqual(sum(end - start for start, end in a.comparison_intervals),
+                                 a.mix.completed_frames)
                 if tail:
                     self.assertEqual(a.comparison_intervals[-1], (720, 720 + tail))
                     self.assertEqual(a.tail.compared_frames, tail)
                     self.assertTrue(a.tail.consistent)
                 else:
                     self.assertIsNone(a.tail)
-                    self.assertEqual(len(a.comparison_intervals), 3)
+                    self.assertEqual(len(a.comparison_intervals), 5)
+
+    def test_guard_only_differences_preserve_lag_scores_but_block_confirmation(self):
+        self.write(self.mix, self.signal)
+        self.write(self.output, self.signal)
+        reference = self.verify()
+        for guard, edge_frame in ((0, 0), (1, 719)):
+            with self.subTest(guard=guard):
+                frames = [pair for pair in self.signal for _ in range(self.window)]
+                left, right = frames[edge_frame]
+                frames[edge_frame] = (left, -right)
+                self.write_frames(self.output, frames)
+                result = self.verify()
+                # A sign flip leaves RMS and every Pearson score unchanged.
+                self.assertEqual(result.regions, reference.regions)
+                self.assertEqual(result.comparison_intervals, reference.comparison_intervals)
+                self.assertEqual(result.guards[guard].equal, (True, False))
+                self.assertTrue(result.guards[1 - guard].consistent)
+                self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+                self.assertIn("guard windows", result.reason)
+
+    def test_silent_channel_in_either_guard_is_insufficient(self):
+        for guard, start in ((0, 0), (1, 696)):
+            with self.subTest(guard=guard):
+                frames = [pair for pair in self.signal for _ in range(self.window)]
+                frames[start:start + 24] = [(left, 0) for left, _ in frames[start:start + 24]]
+                self.write_frames(self.mix, frames)
+                self.write_frames(self.output, frames)
+                result = self.verify()
+                self.assertTrue(all(e.decisive and e.best_lag_frames == 0 for e in result.regions))
+                self.assertEqual(result.guards[guard].equal, (True, True))
+                self.assertEqual(result.guards[guard].active, (True, False))
+                self.assertEqual(result.guards[guard].compared_frames, 24)
+                self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
 
     def test_only_tail_differs_even_when_its_rms_is_identical(self):
         self.write(self.mix, self.signal, tail=1)

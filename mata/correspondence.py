@@ -13,7 +13,7 @@ from typing import BinaryIO
 from .streaming import Block, ReadFailure, ReadInterrupted, Result, Status, read_audio
 
 _PAIR = struct.Struct("<dd")
-METHOD = "rms-pearson-thirds-v2"
+METHOD = "rms-pearson-thirds-v3"
 
 
 class Correspondence(str, Enum):
@@ -53,7 +53,7 @@ class Calibration:
 
 
 @dataclass(frozen=True)
-class TailEvidence:
+class ZeroLagEvidence:
     start_frame: int
     end_frame: int
     compared_frames: int
@@ -64,6 +64,10 @@ class TailEvidence:
     def consistent(self) -> bool:
         return (self.compared_frames == self.end_frame - self.start_frame
                 and all(self.equal) and all(self.active))
+
+
+# Preserve the name used for partial-tail evidence before guard checks.
+TailEvidence = ZeroLagEvidence
 
 
 @dataclass(frozen=True)
@@ -94,14 +98,16 @@ class TemporalEvidence:
     synthetic_outcome: Correspondence | None = None
     method: str = METHOD
     sample_exact_verified: bool = False
+    guards: tuple[ZeroLagEvidence, ...] = ()
 
     @property
     def comparison_intervals(self) -> tuple[tuple[int, int], ...]:
-        """Mix support for the lag grid, plus the paired zero-lag tail."""
-        intervals = tuple((r.start_frame, r.end_frame) for r in self.regions if r.channel == "L")
-        if self.tail:
-            intervals += ((self.tail.start_frame, self.tail.start_frame + self.tail.compared_frames),)
-        return intervals
+        """Mix support for the lag grid and actually compared zero-lag frames."""
+        intervals = [(r.start_frame, r.end_frame) for r in self.regions if r.channel == "L"]
+        edges = (*self.guards, self.tail) if self.tail is not None else self.guards
+        intervals.extend((edge.start_frame, edge.start_frame + edge.compared_frames)
+                         for edge in edges if edge.compared_frames)
+        return tuple(sorted(intervals))
 
     @property
     def hop_frames(self) -> int:
@@ -111,9 +117,11 @@ class TemporalEvidence:
 class _Envelope:
     """Write one pair of RMS values per window, including a partial tail."""
 
-    def __init__(self, spool: BinaryIO, window: int, tail_spool: BinaryIO | None = None):
+    def __init__(self, spool: BinaryIO, window: int, edge_spool: BinaryIO | None = None,
+                 guard_frames: int = 0):
         self.spool = spool
-        self.tail_spool = tail_spool
+        self.edge_spool = edge_spool
+        self.guard_frames = guard_frames
         self.window = window
         self.frames = self.count = self.windows = 0
         self.peak = [0.0, 0.0]
@@ -123,11 +131,13 @@ class _Envelope:
     def consume(self, block: Block) -> None:
         if block.start != self.frames or block.continuity != "contiguous":
             raise ValueError("discontinuous RMS input")
-        tail_bytes = bytearray()
+        edge_bytes = bytearray()
         tail_start = block.info.frames // self.window * self.window if block.info else block.end
+        # Spool prefix guard, suffix guard, then partial tail, in time order.
+        guard = _guard_width(tail_start, self.guard_frames)
         for frame, pair in enumerate(block.frames(), block.start):
-            if self.tail_spool is not None and frame >= tail_start:
-                tail_bytes.extend(_PAIR.pack(*pair))
+            if self.edge_spool is not None and (frame < guard or frame >= tail_start - guard):
+                edge_bytes.extend(_PAIR.pack(*pair))
             self.count += 1
             for ch, value in enumerate(pair):
                 # Scaled sum of squares avoids overflow for finite float64 WAV.
@@ -140,8 +150,8 @@ class _Envelope:
                     self.squares[ch] += (magnitude / scale) ** 2
             if self.count == self.window:
                 self.flush()
-        if tail_bytes and self.tail_spool.write(tail_bytes) != len(tail_bytes):
-            raise OSError("incomplete tail scratch write")
+        if edge_bytes and self.edge_spool.write(edge_bytes) != len(edge_bytes):
+            raise OSError("incomplete edge scratch write")
         self.frames += block.count
 
     def flush(self) -> None:
@@ -208,9 +218,14 @@ def _scores(mix: _Envelope, output: _Envelope, start: int, stop: int,
     return tuple(evidence)
 
 
-def _compare_tail(mix: BinaryIO, output: BinaryIO, start: int, end: int) -> TailEvidence:
-    mix.seek(0)
-    output.seek(0)
+def _guard_width(full_frames: int, requested: int) -> int:
+    return requested if full_frames >= 2 * requested else 0
+
+
+def _compare_zero_lag(mix: BinaryIO, output: BinaryIO, start: int, end: int,
+                      *, spool_offset: int) -> ZeroLagEvidence:
+    mix.seek(spool_offset * _PAIR.size)
+    output.seek(spool_offset * _PAIR.size)
     equal, active = [True, True], [False, False]
     compared = 0
     for _ in range(start, end):
@@ -221,7 +236,7 @@ def _compare_tail(mix: BinaryIO, output: BinaryIO, start: int, end: int) -> Tail
             equal[ch] &= left == right
             active[ch] |= left != 0 and right != 0
         compared += 1
-    return TailEvidence(start, end, compared, tuple(equal), tuple(active))
+    return ZeroLagEvidence(start, end, compared, tuple(equal), tuple(active))
 
 
 def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
@@ -235,19 +250,21 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
         raise ValueError("max_lag_hops must be a positive integer")
     mix = output = None
     tail = None
+    guards = ()
+    guard_frames = max_lag_hops * window_frames
     criteria = calibration if calibration and calibration.scope is Scope.SYNTHETIC_TEST else None
 
     def report(status: Correspondence, reason: str,
                regions: tuple[RegionEvidence, ...] = (),
                synthetic: Correspondence | None = None) -> TemporalEvidence:
         return TemporalEvidence(status, reason, str(mix_path), str(output_path), mix, output,
-                                window_frames, max_lag_hops, calibration, regions, tail, synthetic)
+                                window_frames, max_lag_hops, calibration, regions, tail, synthetic, guards=guards)
 
     try:
         with (TemporaryFile() as mix_spool, TemporaryFile() as output_spool,
-              TemporaryFile() as mix_tail, TemporaryFile() as output_tail):
-            envelopes = (_Envelope(mix_spool, window_frames, mix_tail),
-                         _Envelope(output_spool, window_frames, output_tail))
+              TemporaryFile() as mix_edge, TemporaryFile() as output_edge):
+            envelopes = (_Envelope(mix_spool, window_frames, mix_edge, guard_frames),
+                         _Envelope(output_spool, window_frames, output_edge, guard_frames))
             for index, (path, envelope) in enumerate(zip((mix_path, output_path), envelopes)):
                 try:
                     result = read_audio(path, envelope.consume, block_frames=block_frames)
@@ -271,8 +288,14 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
                 return report(Correspondence.NOT_VERIFIED, "incompatible geometry")
             total = mix.info.frames // window_frames
             tail_start = total * window_frames
+            guard = _guard_width(tail_start, guard_frames)
+            if guard:
+                guards = (_compare_zero_lag(mix_edge, output_edge, 0, guard, spool_offset=0),
+                          _compare_zero_lag(mix_edge, output_edge, tail_start - guard,
+                                            tail_start, spool_offset=guard))
             if tail_start < mix.info.frames:
-                tail = _compare_tail(mix_tail, output_tail, tail_start, mix.info.frames)
+                tail = _compare_zero_lag(mix_edge, output_edge, tail_start, mix.info.frames,
+                                         spool_offset=2 * guard)
             margin = max_lag_hops
             usable = total - 2 * margin
             # Two pairs give |r|=1 whenever defined; require at least three
@@ -290,6 +313,8 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
             elif {e.best_lag_frames for e in regions} != {0}:
                 status = Correspondence.NOT_VERIFIED
                 reason = "nonzero or inconsistent regional lags in synthetic diagnostic"
+            elif not all(edge.consistent for edge in guards):
+                reason = "guard windows lack consistent active zero-lag evidence"
             elif tail is not None and not tail.consistent:
                 reason = "partial tail lacks consistent active zero-lag evidence"
             else:
