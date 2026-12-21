@@ -409,6 +409,24 @@ def prepare(path, config):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "adjudicate":
+        parser = argparse.ArgumentParser(description="Apply a reviewed ordering to saved Prueba B evidence.")
+        parser.add_argument("--dossier", required=True, type=Path)
+        parser.add_argument("--review", required=True, type=Path)
+        parser.add_argument("--compatibility", type=Path)
+        parser.add_argument("--policy", type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        args = parser.parse_args(argv[1:])
+        try:
+            from .prueba_b_adjudication import adjudicate
+            adjudicate(args.dossier, args.review, args.output,
+                       compatibility_path=args.compatibility, policy_path=args.policy)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+            print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        return 0
     if argv and argv[0] == "base-mata":
         parser = argparse.ArgumentParser(description="Measure the six Prueba A stem WAVs; write JSON only.")
         parser.add_argument("--job", required=True, type=Path)

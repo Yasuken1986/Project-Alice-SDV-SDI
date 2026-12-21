@@ -190,7 +190,62 @@ El lanzador recupera `spectrum_config` del informe B y procesa por separado `rr_
 
 Para incorporarlo, añade `--base-mata "$HOME/alice-termux/elis-mata-base.json"` al comando `dossier`. Incluye `--base-check` con el informe guardado de Prueba A: el dossier verifica que corresponde al mismo Mix y que rutas, SHA-256 y frames coinciden.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:745f55aa2d44f8ad4f4452f4a4c40002aba42452aa2d380e0a04c6d4e2f48edb -->
+
+## Adjudicar Prueba B desde los informes guardados
+
+Desde la raíz del repositorio en Termux, ajusta los nombres de los informes a los que realmente guardaste:
+
+```sh
+runs="$HOME/alice-termux"
+python -m alice_sdv_sdi.prueba_b adjudicate \
+  --dossier "$runs/elis-prueba-b-dossier-20261221.json" \
+  --review "$runs/elis-prueba-b-revision-tecnica.json" \
+  --compatibility "$runs/elis-prueba-b-compatibilidad.json" \
+  --policy "$runs/elis-prueba-b-politica.json" \
+  --output "$runs/elis-prueba-b-adjudicacion.json"
+```
+
+El comando solo lee JSON. `--policy` y `--compatibility` son opcionales: omite la opción correspondiente si no guardaste ese archivo. La falta de un diagnóstico completo o de una política por rama produce abstención, y el JSON identifica la causa. No se vuelve a ejecutar ningún analizador. Si el informe de compatibilidad existe, `input_review` debe señalar la ruta absoluta de la revisión suministrada.
+
+### Política revisada por el propietario
+
+Este es el formato de política; los valores delimitados por `<…>` son marcadores, y el candidato mostrado solo ilustra el formato. No constituye una recomendación ni una política aprobada para Elis. Usa el `song_id` exacto del dossier y los SHA-256 de los archivos JSON indicados (puedes consultarlos con `sha256sum`). Omite una rama en `branches` si todavía no existe una política para ella; omite la clave `compatibility` de `inputs` si no pasas ese informe. Un JSON de política no acredita al autor ni reemplaza la aprobación del propietario.
+
+```json
+{
+  "schema": "alice-prueba-b-review-policy-v1",
+  "song_id": "<song_id>",
+  "inputs": {
+    "dossier": "<sha256 del dossier>",
+    "review": "<sha256 de la revisión>",
+    "compatibility": "<sha256 del diagnóstico>"
+  },
+  "branches": {
+    "SDV": {
+      "revision": "<revisión de la política>",
+      "review_ref": "<referencia de la revisión humana>",
+      "reason": "<motivo que justifica el alcance semántico y el orden autorizado>",
+      "scope": "instrumental_estimate",
+      "tiers": [["bs-roformer-124:instrumental"]]
+    }
+  }
+}
+```
+
+Para SDI, declara `scope: full_vocal_estimate` y usa identificadores con el sufijo `:vocals`. Cada nivel de `tiers` contiene alternativas de igual prioridad; un nivel con dos candidatos utilizables provoca abstención. El siguiente nivel puede usarse solo si el anterior no tiene candidatos utilizables y se incluyó explícitamente en la política. Los IDs repetidos o de otra rama invalidan esa rama. Cambiar cualquiera de los JSON de evidencia invalida la política ligada a sus hashes.
+
+### Cómo interpretar el resultado
+
+- **S01:** referencia individual B de Reverb Removal o E de Karaoke. El informe muestra las diferencias descriptivas de RMS y pico L/R frente a esa referencia; C y D de Karaoke tienen un alcance diferente de la voz completa y se excluyen de esta comparación. Las diferencias de nivel no se convierten en una puntuación de calidad.
+- **S02 revisada:** para quedar `SELECTED_FOR_REVIEW` se exige acuerdo de dossier y revisión sobre identidad, procedencia, elegibilidad y mediciones completas, una referencia base vinculada al Mix, un diagnóstico parcial coherente con cobertura L/R y una política explícita. Solo la política determina el orden. El consenso V1.1 no proporciona umbrales validados para adjudicación acústica automática.
+- **S06 y ejecución:** el diagnóstico parcial no acredita la operación exacta. El informe mantiene `s06: NOT_ACCREDITED`, la operación en `ABSTENTION` y `generation_authorized: false`. El selector sintético del motor no recibe estas métricas como acreditaciones; el coordinador y la compuerta conservan sus responsabilidades para una futura operación preparada con evidencias verificadas del anfitrión. El JSON de adjudicación no es un recibo del coordinador.
+
 ## Evaluar candidatos PARTIAL con un informe ya guardado
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
