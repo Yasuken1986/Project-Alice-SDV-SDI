@@ -29,7 +29,7 @@ class SourceReference:
     source_id: str
     location: str
     m1_reference: str
-    sha256: str
+    sha256: str | None
 
 
 @dataclass(frozen=True)
@@ -101,12 +101,18 @@ def _artifact(value: Any) -> tuple[Artifact, SourceReference]:
     sid = _text(a["source_id"], "source_id")
     location = _text(a["location"], "location")
     ref = _text(a["m1_reference"], "m1_reference")
-    digest = _sha(a["sha256"], "artifact.sha256")
     m = _object(a["m1"], _RESULT, "m1")
     try:
         status = Status(_text(m["status"], "m1.status"))
     except ValueError as exc:
         raise _Invalid("m1.status: unknown MATA status") from exc
+    complete = status is Status.COMPLETE
+    declared_hash = (_sha(a["sha256"], "artifact.sha256")
+                     if complete or a["sha256"] is not None else None)
+    observed_hash = (_sha(m["sha256"], "m1.sha256")
+                     if complete or m["sha256"] is not None else None)
+    if observed_hash is not None and observed_hash != declared_hash:
+        raise _Invalid("artifact.sha256 differs from m1.sha256")
     fields = {}
     for key in ("expected_frames", "affected_block", "affected_start", "affected_end", "sample_rate"):
         fields[key] = _integer(m[key], "m1." + key, nullable=True)
@@ -114,28 +120,30 @@ def _artifact(value: Any) -> tuple[Artifact, SourceReference]:
         fields[key] = _integer(m[key], "m1." + key)
     if m["reason"] is not None:
         _text(m["reason"], "m1.reason")
-    if _sha(m["sha256"], "m1.sha256") != digest:
-        raise _Invalid("artifact.sha256 differs from m1.sha256")
-    info = _object(m["info"], _INFO, "m1.info")
-    iv = {k: _integer(info[k], "m1.info." + k)
-          for k in ("bits", "sample_rate", "channels", "frames", "size_bytes", "storage_bits")}
-    for key in ("container", "subtype", "numeric_type"):
-        iv[key] = _text(info[key], "m1.info." + key)
-    if not all(iv[k] > 0 for k in ("bits", "sample_rate", "channels", "frames", "storage_bits")):
-        raise _Invalid("m1.info: geometry and bit depths must be positive")
-    if fields["sample_rate"] != iv["sample_rate"]:
-        raise _Invalid("m1.sample_rate conflicts with m1.info.sample_rate")
-    if fields["completed_frames"] > iv["frames"]:
-        raise _Invalid("m1.completed_frames exceeds m1.info.frames")
-    if status is Status.COMPLETE and (fields["expected_frames"] != iv["frames"]
-                                      or fields["completed_frames"] != iv["frames"]
-                                      or fields["completed_blocks"] < 1
-                                      or any(fields[k] is not None for k in
-                                             ("affected_block", "affected_start", "affected_end"))
-                                      or m["reason"] is not None):
+    audio_info = None
+    if complete or m["info"] is not None:
+        info = _object(m["info"], _INFO, "m1.info")
+        iv = {k: _integer(info[k], "m1.info." + k)
+              for k in ("bits", "sample_rate", "channels", "frames", "size_bytes", "storage_bits")}
+        for key in ("container", "subtype", "numeric_type"):
+            iv[key] = _text(info[key], "m1.info." + key)
+        if not all(iv[k] > 0 for k in ("bits", "sample_rate", "channels", "frames", "storage_bits")):
+            raise _Invalid("m1.info: geometry and bit depths must be positive")
+        if fields["sample_rate"] != iv["sample_rate"]:
+            raise _Invalid("m1.sample_rate conflicts with m1.info.sample_rate")
+        if fields["completed_frames"] > iv["frames"]:
+            raise _Invalid("m1.completed_frames exceeds m1.info.frames")
+        audio_info = AudioInfo(**iv)
+    if complete and (
+        fields["expected_frames"] != iv["frames"]
+        or fields["completed_frames"] != iv["frames"]
+        or fields["completed_blocks"] < 1
+        or any(fields[k] is not None for k in ("affected_block", "affected_start", "affected_end"))
+        or m["reason"] is not None
+    ):
         raise _Invalid("m1: complete status conflicts with coverage or failure details")
-    read = Result(status=status, reason=m["reason"], sha256=digest, info=AudioInfo(**iv), **fields)
-    return Artifact(sid, read), SourceReference(sid, location, ref, digest)
+    read = Result(status=status, reason=m["reason"], sha256=observed_hash, info=audio_info, **fields)
+    return Artifact(sid, read), SourceReference(sid, location, ref, declared_hash)
 
 
 def _safe_id(value: Any, key: str) -> str:

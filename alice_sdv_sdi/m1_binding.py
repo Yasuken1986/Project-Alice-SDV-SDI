@@ -24,7 +24,7 @@ class BindingEvidence:
     source_id: str
     pass_id: str
     m1_reference: str
-    sha256: str
+    sha256: str | None
     result: Result
 
 
@@ -126,9 +126,12 @@ def bind_m1_results(manifest: Any, results_by_source_id: Any) -> Binding:
             diagnostics.append(BindingDiagnostic("invalid_type", source_id, pass_id, "result",
                                                  "expected mata.streaming.Result"))
             continue
-        if type(actual.info) is not AudioInfo:
+        if actual.info is not None and type(actual.info) is not AudioInfo:
             diagnostics.append(BindingDiagnostic("invalid_type", source_id, pass_id, "info",
-                                                 "expected mata.streaming.AudioInfo"))
+                                                 "expected mata.streaming.AudioInfo or None"))
+        elif (actual.info is None) != (expected_result.info is None):
+            diagnostics.append(BindingDiagnostic("field_mismatch", source_id, pass_id, "info",
+                                                 "AudioInfo presence differs from manifest"))
         for field in fields(Result):
             if field.name == "info":
                 continue
@@ -137,7 +140,7 @@ def bind_m1_results(manifest: Any, results_by_source_id: Any) -> Binding:
             if type(actual_value) is not type(expected_value) or actual_value != expected_value:
                 diagnostics.append(BindingDiagnostic("field_mismatch", source_id, pass_id, field.name,
                                                      "result field differs from manifest"))
-        if type(actual.info) is AudioInfo:
+        if type(actual.info) is AudioInfo and expected_result.info is not None:
             for field in fields(AudioInfo):
                 expected_value = getattr(expected_result.info, field.name)
                 actual_value = getattr(actual.info, field.name)

@@ -1,5 +1,5 @@
 """Bindings use synthetic host Result/AudioInfo objects; no file reads."""
-from dataclasses import fields, replace
+from dataclasses import asdict, fields, replace
 import hashlib
 import unittest
 
@@ -102,6 +102,79 @@ class BindingTest(unittest.TestCase):
                 self.assertIs(next(e.result.status for e in result.evidence if e.source_id == "rr-B"), status)
                 self.assertFalse(result.catalog.sdv)
                 self.assertEqual(orchestrate(result.catalog).sdv.state, "ABSTENTION")
+
+    def test_hashless_noncomplete_results_match_without_supplying_hash(self):
+        cases = (
+            Result(Status.INCOMPLETE, 8, 4, 1, 0, 0, 4, "consumer stopped read", 44100,
+                   info=self.results["rr-B"].info),
+            Result(Status.INTERRUPTED, 8, 4, 1, 1, 4, 8, "read interrupted", 44100,
+                   info=self.results["rr-B"].info),
+            Result(Status.FAILED, 8, 4, 1, 1, 4, 8, "EOFError: truncated data", 44100,
+                   info=self.results["rr-B"].info),
+            Result(Status.FAILED, None, 0, 0, reason="FileNotFoundError: missing"),
+            Result(Status.INTERRUPTED, None, 0, 0, reason="read interrupted"),
+        )
+        for actual in cases:
+            for keep_declared_hash in (True, False):
+                with self.subTest(status=actual.status, info=actual.info is not None,
+                                  keep_declared_hash=keep_declared_hash):
+                    artifact = self.manifest["stems"][0]["artifact"]
+                    artifact["sha256"] = self.results["rr-B"].sha256 if keep_declared_hash else None
+                    artifact["m1"] = asdict(actual)
+                    artifact["m1"]["status"] = actual.status.value
+                    host = dict(self.results, **{"rr-B": actual})
+                    result = bind_m1_results(self.manifest, host)
+                    self.assertFalse(result.diagnostics)
+                    evidence = next(e for e in result.evidence if e.source_id == "rr-B")
+                    self.assertEqual(evidence.pass_id, "rr")
+                    self.assertIs(evidence.result, actual)
+                    self.assertIs(evidence.result.status, actual.status)
+                    self.assertIsNone(evidence.sha256)
+                    declared = next(s for s in result.ingestion.sources if s.source_id == "rr-B")
+                    self.assertEqual(declared.sha256, artifact["sha256"])
+                    self.assertEqual(result.catalog.sdv, ())
+                    self.assertEqual(bind_m1_results(self.manifest, list(reversed(tuple(host.items())))), result)
+
+    def test_failed_mix_without_geometry_blocks_route_planning(self):
+        actual = Result(Status.FAILED, None, 0, 0, reason="FileNotFoundError: missing")
+        self.manifest["mix"]["m1"] = dict(asdict(actual), status=actual.status.value)
+        result = bind_m1_results(self.manifest, dict(self.results, mix=actual))
+        self.assertFalse(result.diagnostics)
+        self.assertEqual(result.catalog.run.mix.read, actual)
+        self.assertFalse(result.catalog.sdv or result.catalog.sdi)
+
+    def test_hash_discrepancies_in_noncomplete_binding_fail_atomically(self):
+        actual = host_result("rr-B", status=Status.INCOMPLETE)
+        artifact = self.manifest["stems"][0]["artifact"]
+        artifact["m1"] = dict(asdict(actual), status=actual.status.value)
+        for declared_hash, actual_hash in ((actual.sha256, "a" * 64), (actual.sha256, None),
+                                           (None, actual.sha256)):
+            with self.subTest(declared_hash=declared_hash, actual_hash=actual_hash):
+                artifact["m1"]["sha256"] = declared_hash
+                host = dict(self.results, **{"rr-B": replace(actual, sha256=actual_hash)})
+                result = bind_m1_results(self.manifest, host)
+                self.assert_blocked(result, "field_mismatch", "rr-B", field="sha256", pass_id="rr")
+                self.assertEqual(bind_m1_results(self.manifest, list(reversed(tuple(host.items())))), result)
+        artifact["m1"]["sha256"] = "a" * 64
+        self.assert_blocked(bind_m1_results(self.manifest, self.results),
+                            "invalid_manifest", "rr-B", pass_id="rr")
+
+    def test_noncomplete_geometry_presence_must_match(self):
+        actual = Result(Status.FAILED, None, 0, 0, reason="could not open source")
+        artifact = self.manifest["stems"][0]["artifact"]
+        with_geometry = replace(actual, info=self.results["rr-B"].info, sample_rate=44100)
+        for declared, supplied in ((actual, with_geometry), (with_geometry, actual)):
+            with self.subTest(declared_geometry=declared.info is not None):
+                artifact["m1"] = dict(asdict(declared), status=declared.status.value)
+                result = bind_m1_results(self.manifest, dict(self.results, **{"rr-B": supplied}))
+                self.assert_blocked(result, "field_mismatch", "rr-B", field="info", pass_id="rr")
+
+    def test_complete_manifest_still_requires_hash_and_geometry(self):
+        for key in ("sha256", "info"):
+            with self.subTest(key=key):
+                manifest = fixture_manifest()
+                manifest["mix"]["m1"][key] = None
+                self.assert_blocked(bind_m1_results(manifest, self.results), "invalid_manifest", "mix")
 
     def test_invalid_manifest_is_rejected_before_results(self):
         self.manifest["stems"][0]["origin_pass_id"] = "other"
