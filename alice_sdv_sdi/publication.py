@@ -340,7 +340,7 @@ def _add_note_best_effort(exc, build_note):
 def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None, domain='SYNTHETIC'):
     """Validate closed staging by chunks and commit without replacing a name."""
     op = route.operation
-    if (domain not in ('SYNTHETIC', 'OPERATIONAL') or type(receipt) is not ExecutionReceipt
+    if (domain not in ('SYNTHETIC', 'OPERATIONAL', 'LOCAL') or type(receipt) is not ExecutionReceipt
             or receipt.domain != domain or receipt.status != f'{domain}_COMPLETE'
             or receipt.frames != op.frame_count):
         raise ValueError('complete execution receipt for this domain required')

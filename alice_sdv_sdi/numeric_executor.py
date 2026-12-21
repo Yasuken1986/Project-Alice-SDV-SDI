@@ -158,7 +158,6 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
 
 def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
                     domain, cancelled=lambda: False, float64_staging=False, host=None):
-    session = None
     try:
         if type(coordinator) is not BranchCoordinator:
             raise _Invalid("invalid coordinator")
@@ -169,7 +168,18 @@ def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
         if checked.status is not gate.Status.ADMISSIBLE or checked.authorization is None:
             raise _Invalid("authorization unavailable or stale")
         artifacts = _graph(route, domain=domain)
-        op = route.operation
+    except Exception as exc:
+        return ExecutionReceipt("ABSTENTION", str(exc) if isinstance(exc, _Invalid) else "block execution failed",
+                                domain=domain)
+    return _calculate_blocks(route.operation, artifacts, source, sink, domain=domain,
+                             cancelled=cancelled, float64_staging=float64_staging)
+
+
+def _calculate_blocks(op, artifacts, source, sink, *, domain,
+                      cancelled=lambda: False, float64_staging=True):
+    """Calculate matching sample indices for a graph validated by the caller."""
+    session = None
+    try:
         cursors = {key: _Cursor(source, artifact, op) for key, artifact in artifacts.items()}
         session = sink.begin()
         offset = 0

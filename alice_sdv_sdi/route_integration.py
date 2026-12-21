@@ -1,4 +1,6 @@
 """File-backed composition for the trusted host and isolated fixtures."""
+from __future__ import annotations
+
 import hashlib
 from contextlib import ExitStack
 import math
@@ -14,7 +16,7 @@ from .numeric_executor import Block, _execute_blocks, _graph
 from .publication import (BranchTarget, _FileCommit, _add_note_best_effort,
                           _file_destination, _publish_file, PublishedFile)
 from .route_adapter import PreparedRoute
-from .trusted_host import TrustedHost, _verify_file
+from .audio_integrity import _verify_file
 
 
 class RouteIntegrationError(ValueError):
@@ -115,6 +117,8 @@ def run_accredited_route(route: PreparedRoute, host: TrustedHost, target: Branch
 
 
 def _run_file_route(route, host, target, attempt, *, domain):
+    from .trusted_host import TrustedHost
+
     if attempt is None:
         attempt = _FileCommit()
     elif type(attempt) is not _FileCommit or attempt.started is not None:
@@ -154,13 +158,20 @@ def _stage(route, host, destination, artifacts, outcome, stack, attempt, domain)
         source = _AudioSource(artifacts, host._registry, op.frame_count, stack, private, expected_info)
     except (OSError, ValueError) as exc:
         raise RouteIntegrationError('unable to pin verified inputs') from exc
+    def calculate(staging):
+        return _execute_blocks(host._coordinator, outcome.authorization, route,
+                               outcome.authorization.policy, source, staging,
+                               domain=domain, float64_staging=True,
+                               host=host if domain == 'OPERATIONAL' else None)
+
+    return _render_file(private, destination, route, calculate, attempt, domain)
+
+
+def _render_file(private, destination, route, calculate, attempt, domain):
     pending = Path(private) / 'result.wav'
     with pending.open('x+b') as stream:
-        staging = _WavStaging(stream, op.frame_count)
-        receipt = _execute_blocks(host._coordinator, outcome.authorization, route,
-                                  outcome.authorization.policy, source, staging,
-                                  domain=domain, float64_staging=True,
-                                  host=host if domain == 'OPERATIONAL' else None)
+        staging = _WavStaging(stream, route.operation.frame_count)
+        receipt = calculate(staging)
         if receipt.status != f'{domain}_COMPLETE':
             raise RouteIntegrationError(f'execution refused: {receipt.reason}')
         # Keep the OS cause visible outside the simulation's generic failure receipt.

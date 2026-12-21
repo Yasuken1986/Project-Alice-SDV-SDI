@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 import wave
 
-from alice_sdv_sdi import termux_cli as cli
+from alice_sdv_sdi import accredited_cli as cli
 from alice_sdv_sdi.file_host_registry import decode
 from alice_sdv_sdi.trusted_host import _encode
 import test_route_adapter as route_fixtures
@@ -50,7 +50,7 @@ class TermuxCLI(unittest.TestCase):
 
     def test_prepare_reads_m1_and_exports_exact_unsigned_operations(self):
         completed = subprocess.run(
-            [sys.executable, "-m", "alice_sdv_sdi.termux_cli", "prepare", "--job", str(self.job)],
+            [sys.executable, "-m", "alice_sdv_sdi.accredited_cli", "prepare", "--job", str(self.job)],
             capture_output=True, text=True, timeout=20,
         )
         self.assertEqual((completed.returncode, completed.stderr), (0, ""))
