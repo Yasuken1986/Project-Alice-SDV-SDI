@@ -409,6 +409,24 @@ def prepare(path, config):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "dossier":
+        parser = argparse.ArgumentParser(description="Build a base + support dossier from saved JSON.")
+        parser.add_argument("--report", required=True, type=Path)
+        parser.add_argument("--base-check", type=Path)
+        parser.add_argument("--base-job", type=Path)
+        parser.add_argument("--base-mata", type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        args = parser.parse_args(argv[1:])
+        try:
+            from .prueba_b_dossier import dossier
+            dossier(args.report, args.output, base_check=args.base_check, base_job=args.base_job,
+                    base_mata=args.base_mata)
+        except (OSError, ValueError, RecursionError) as exc:
+            print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        return 0
     if argv and argv[0] == "compatibility":
         parser = argparse.ArgumentParser(description="Measure Mix/stem pairs read-only; write JSON only.")
         parser.add_argument("--report", required=True, type=Path)

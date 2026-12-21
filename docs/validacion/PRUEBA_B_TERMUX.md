@@ -151,7 +151,29 @@ Benchmark: 11.411.904 frames, 8 candidatos, dos canales, ±128; bloques sintéti
 
 Ningún estado acredita la resta. Faltan una referencia independiente del componente o evidencia verificable de la cadena de separación, correspondencia temporal por regiones y criterios validados de polaridad, escala y fase para esa operación. Se mantienen `NOT_VERIFIED` para esas propiedades, `ABSTAIN` en ambas ramas y generación desautorizada. El informe no sustituye la compuerta ni una decisión S02.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9a6dd7c0cc68e87ea405b629c53fa8e7694bc5ad7f7aed3a5a811fb9dee148a6 -->
+
+## Expediente conjunto: Mix, seis piezas base y ocho de soporte
+
+`dossier` usa el informe enriquecido de Prueba B y, si está disponible, el JSON guardado de `termux_cli check`, `prepare` o el primer objeto JSON de `run` de Prueba A. Pasa las rutas actuales de tus informes: el ejemplo del repositorio contiene marcadores, no rutas vigentes de Elis. El comando no vuelve a ejecutar las verificaciones originales.
+
+```sh
+python -m alice_sdv_sdi.prueba_b dossier \
+  --report "$INFORME_B_ENRIQUECIDO" \
+  --base-check "$INFORME_A_GUARDADO" \
+  --output "$EXPEDIENTE_NUEVO"
+```
+
+- Sin `--base-check`, puedes usar `--base-job` con el manifiesto original de Prueba A (`mix`, `rr_a`, `rr_b`, `rr_d`, `k_e`, `k_c`, `k_d`). Una coincidencia de ruta solo registra referencias de ruta, sin certificar identidad. Con informe A, se exige la coincidencia del SHA-256 guardado del Mix; si difiere, ninguna pieza base se asocia al expediente. No se vuelven a leer ni verificar los archivos de audio.
+- `--base-mata`, opcional, lee un objeto JSON de análisis MATA v1 guardados, indexados por los mismos seis IDs. Cada entrada utiliza `source`, `state`, `read` y `observations` de `mata.observers.Analysis` serializado. Se cotejan ruta, hash, frames y observaciones RMS y pico L/R de canción completa con el informe A. Sin ese registro solo queda la geometría guardada. Los WAV derivados de Prueba A permanecen como referencias históricas separadas.
+- Se conservan las relaciones exploratorias por familia, con las letras no registradas en esa familia marcadas explícitamente. `rr_a` es una pieza compuesta; `rr_b` instrumental y `rr_d` vocal. Las tres piezas de Karaoke son vocales con alcances distintos. Un ID de ejecución local de Prueba A no identifica la pasada MVSEP. Cuando no está registrado, el modelo concreto o la pasada quedan en `null`.
+- Para SDV se muestran los niveles de cada instrumental de soporte junto a B de Reverb Removal cuando ambos existen; para SDI, los niveles de cada vocal de soporte junto a E, C y D de Karaoke. Es una comparación descriptiva, sin equiparar los roles ni medir complementariedad. Los indicadores de aporte, redundancia, contradicciones y pérdidas quedan en `null`. Las ramas se conservan en `ABSTAIN`.
+
 ## Evaluar candidatos PARTIAL con un informe ya guardado
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
