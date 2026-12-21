@@ -93,7 +93,17 @@ Pruebas sintéticas: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s t
 
 ## MATA — módulo 4: comparaciones
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cbdbec8ede2fde6d63916a205c37ac6e913e17b618f0397246bdfc17dace41bd -->
+
 Consulta el [contrato de comparación](COMPARACIONES.md): comprueba cobertura, procedencia, semántica y correspondencia antes de calcular diferencias. Las comparaciones de candidatos se abstienen mientras el Módulo 2 no aporte correspondencia operativa verificada.
+
+## MATA — módulo 5: diagnóstico
+
+El [contrato de informes](DIAGNOSTICO.md) describe cómo reunir registros existentes de M1–M4, conservar sus estados y enlazar cada comparación con sus observaciones. JSON y Markdown representan el mismo informe. El estado del informe no autoriza uso operativo.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
