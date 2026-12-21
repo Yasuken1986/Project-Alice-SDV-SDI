@@ -85,7 +85,17 @@ El módulo no modifica ningún archivo de audio. El cálculo opera sobre descrip
 - **Contrato y fallos:** cada observación identifica fuente, hash, método, versión, canal o par, región, cobertura, valor, unidad, estado y motivo de ausencia. Las observaciones espectrales incluyen rejilla, ventana, salto, FFT, frecuencias, resolución, origen, número de ventanas, longitud del último soporte y banda cuando aplica. El análisis entrega todas las observaciones juntas solo después de verificar la fuente, cubrir la canción y finalizar cada región. Ante un error o interrupción devuelve `ERROR` o `PARCIAL` sin observaciones, con causa, intervalo afectado si se conoce y progreso (frames de nivel/estéreo, soporte espectral y regiones finalizadas o pendientes). No emite `NO_COMPARABLE`: no hay comparación entre fuentes. Los desbordamientos se rechazan; valores por debajo de la resolución binaria pueden perderse por subdesbordamiento.
 - **Memoria:** por región se conserva un buffer de ventana, acumuladores y un espectro medio, además de la memoria transitoria de FFT. Depende de la configuración de ventanas y cantidad de regiones/bandas, no de la duración de la canción; no almacena una matriz STFT.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6815ab30dfacb5af3bded52709f4ea304aaa0e659ff936c2f017796cfebd8209 -->
+
 Pruebas sintéticas: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_mata_observers.py' -v`. Sin calibración operativa ni validación con audio real.
+
+## MATA — módulo 4: comparaciones
+
+Consulta el [contrato de comparación](COMPARACIONES.md): comprueba cobertura, procedencia, semántica y correspondencia antes de calcular diferencias. Las comparaciones de candidatos se abstienen mientras el Módulo 2 no aporte correspondencia operativa verificada.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

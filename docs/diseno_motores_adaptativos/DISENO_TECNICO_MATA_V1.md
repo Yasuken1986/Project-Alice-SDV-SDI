@@ -326,7 +326,13 @@ Antes de una futura evaluación con audio real se necesitarán aprobación, prue
 
 <!-- coderabbit-ai-generated-section:v1:5d09c8694360d91de3e3234b788740b7c577a45e836b564c17e27e131a92c36d -->
 
-**Para Cris y el propietario:** revisar la selección y licencia de medidores, parámetros y precisión exigible por operación, tolerancias justificadas, presupuesto de memoria, versiones del esquema y semántica/procedencia de A/B/D. El [Módulo 2](../../mata/README.md#mata--módulo-2-correspondencia-temporal) implementa la comparación RMS contra el Mix con cobertura de lectura completa y validación sintética. Siguen pendientes la calibración con audio real, la correspondencia estricta para operaciones muestra a muestra y los demás observadores de MATA. La auditoría del Módulo 2 exige distinguir cobertura leída de soporte comparado: la cola parcial se coteja aparte al lag cero. Las pruebas sintéticas producen un diagnóstico separado; el estado operativo se abstiene con evidencia insuficiente mientras falte calibración validada y autorizada.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:2142e11b27807646f5523b386fe5ddd93666732a0af4181ba989f1cc8d0f303f -->
+
+**Para Cris y el propietario:** revisar la selección y licencia de medidores, parámetros y precisión exigible por operación, tolerancias justificadas, presupuesto de memoria, versiones del esquema y semántica/procedencia de A/B/D. El [Módulo 2](../../mata/README.md#mata--módulo-2-correspondencia-temporal) implementa la comparación RMS contra el Mix con cobertura de lectura completa y validación sintética. Siguen pendientes la calibración con audio real, la correspondencia estricta para operaciones muestra a muestra y los demás observadores de MATA. La auditoría del Módulo 2 exige distinguir cobertura leída de soporte comparado: la cola parcial se coteja aparte al lag cero. Las pruebas sintéticas producen un diagnóstico separado; el estado operativo se abstiene con evidencia insuficiente mientras falte calibración validada y autorizada. El [Módulo 4](../../mata/COMPARACIONES.md) compara observaciones estructuradas y se abstiene sin correspondencia operativa suficiente; sus pruebas sintéticas no suplen calibración real.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
