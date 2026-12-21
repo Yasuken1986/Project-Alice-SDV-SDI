@@ -11,7 +11,8 @@ from mata.streaming import Block as MataBlock, _inspect_wav, _reader
 
 from . import compatibility_gate as gate, wav_adapter as wav
 from .numeric_executor import Block, _graph, _simulate
-from .publication import BranchTarget, _FileCommit, _file_destination, _publish_file
+from .publication import (BranchTarget, _FileCommit, _add_note_best_effort,
+                          _file_destination, _publish_file)
 from .route_adapter import PreparedRoute
 from .trusted_host import TrustedHost, _verify_file
 
@@ -99,8 +100,12 @@ class _WavStaging:
         self.stream.truncate()
 
 
-def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: BranchTarget):
-    """Publish a controlled fixture run; never fall back to complete artifact bytes."""
+def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: BranchTarget, *, attempt=None):
+    """Publish a fixture; retain a fresh caller-owned attempt to reconcile at return."""
+    if attempt is None:
+        attempt = _FileCommit()
+    elif type(attempt) is not _FileCommit or attempt.started is not None:
+        raise RouteIntegrationError('fresh publication attempt required')
     if type(route) is not PreparedRoute or type(host) is not TrustedHost:
         raise RouteIntegrationError('prepared route and trusted host required')
     if type(target) is not BranchTarget or target.branch != route.operation.engine:
@@ -115,7 +120,6 @@ def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: Branch
     outcome = host.authorize(route)
     if outcome.status is not gate.Status.ADMISSIBLE or outcome.authorization is None:
         raise RouteIntegrationError(f'authorization refused: {outcome.status.value}')
-    attempt = _FileCommit()
     try:
         with ExitStack() as stack:
             result = _stage(route, host, destination, artifacts, outcome, stack, attempt)
@@ -144,6 +148,6 @@ def _stage(route, host, destination, artifacts, outcome, stack, attempt):
         try:
             os.fsync(stream.fileno())
         except OSError as exc:
-            exc.add_note('not published: WAV synchronization failed')
+            _add_note_best_effort(exc, lambda: 'not published: WAV synchronization failed')
             raise
     return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt)

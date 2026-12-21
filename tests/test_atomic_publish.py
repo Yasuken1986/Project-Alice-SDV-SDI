@@ -291,3 +291,72 @@ class DiskTests(unittest.TestCase):
         self.assertIn('unconfirmed', raised.exception.__notes__[0])
         self.assertIn(self.digest, raised.exception.__notes__[0])
         self.assertEqual(self.target.read_bytes(), changed)
+
+    def test_cleanup_error_survives_broken_add_note(self):
+        class UnannotatableCleanupError(OSError):
+            def add_note(self, note):
+                raise RuntimeError('annotation refused')
+
+        error = UnannotatableCleanupError('cleanup')
+        case = routes.RouteIntegrationTests()
+        self.addCleanup(case.doCleanups)
+        route, registry, target = case.fixture('rr-b')
+        cleanup = TemporaryDirectory.cleanup
+
+        def fail_outer(directory):
+            if Path(directory.name).name.startswith('.alice-'):
+                self.addCleanup(cleanup, directory)
+                raise error
+            cleanup(directory)
+
+        with patch.object(TemporaryDirectory, 'cleanup', fail_outer), self.assertRaises(type(error)) as raised:
+            route_integration._run_synthetic_route(route, routes.TrustedHost(registry), target)
+        self.assertIs(raised.exception, error)
+        self.assertEqual(Path(target.destination).read_bytes(), self.data)
+
+    def test_probe_rejects_dangling_source_after_move(self):
+        def broken_move(source, target):
+            if target.exists():
+                raise FileExistsError(errno.EEXIST, 'synthetic collision')
+            source.rename(target)  # Disposable probe files only.
+            source.symlink_to(source.parent / 'missing')
+
+        with self.assertRaisesRegex(OSError, 'probe failed'):
+            atomic._probe(broken_move, self.root)
+
+    def test_interrupt_at_final_route_return_uses_caller_attempt(self):
+        import sys
+
+        case = routes.RouteIntegrationTests()
+        self.addCleanup(case.doCleanups)
+        route, registry, target = case.fixture('rr-b')
+        destination = Path(target.destination)
+        attempt = publication._FileCommit()
+        runner = route_integration._run_synthetic_route
+        interruption = KeyboardInterrupt('final route return')
+
+        def profile(frame, event, arg):
+            if frame.f_code is runner.__code__ and event == 'return' and arg is not None:
+                self.assertFalse(list(destination.parent.glob('.alice-*')))
+                raise interruption
+
+        previous = sys.getprofile()
+        try:
+            sys.setprofile(profile)
+            with self.assertRaises(KeyboardInterrupt) as raised:
+                runner(route, routes.TrustedHost(registry), target, attempt=attempt)
+        finally:
+            sys.setprofile(previous)
+        self.assertIs(raised.exception, interruption)
+        recovered = attempt.reconcile(raised.exception)
+        self.assertEqual((recovered.path, recovered.attempt_id, recovered.sha256),
+                         (destination, route.operation.attempt_id, self.digest))
+        self.assertIn('published;', raised.exception.__notes__[0])
+        self.assertEqual(destination.read_bytes(), self.data)
+        before = destination.stat()
+        with self.assertRaises(FileExistsError):
+            runner(route, routes.TrustedHost(registry), target, attempt=publication._FileCommit())
+        self.assertTrue(os.path.samestat(before, destination.stat()))
+        self.assertEqual(destination.read_bytes(), self.data)
+        destination.unlink()  # Test-only simulation of a missing result.
+        self.assertIsNone(attempt.confirmed_result())

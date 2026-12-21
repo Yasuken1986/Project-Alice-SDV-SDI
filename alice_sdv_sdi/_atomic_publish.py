@@ -64,7 +64,7 @@ def _probe(move, directory):
             raise OSError(errno.EOPNOTSUPP, 'RENAME_NOREPLACE not enforced')
         free = Path(scratch) / 'free'
         move(source, free)
-        if source.exists() or not os.path.samestat(original, free.lstat()) or free.read_bytes() != source_marker:
+        if os.path.lexists(source) or not os.path.samestat(original, free.lstat()) or free.read_bytes() != source_marker:
             raise OSError(errno.EIO, 'renameat2 probe failed')
 
 

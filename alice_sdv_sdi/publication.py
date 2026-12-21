@@ -282,35 +282,54 @@ class _FileCommit:
     def __init__(self):
         self.started = None
 
-    def reconcile(self, exc):
+    def confirmed_result(self):
+        """Return verified metadata, or None if publication cannot be confirmed."""
         if self.started is None:
-            return
+            return None
         result, verified = self.started
         try:
-            # Do not follow an occupied symlink or read another writer's file.
-            if not os.path.samestat(verified, result.path.lstat()):
-                confirmed = False
-            else:
+            # Do not read another writer's file under the private-directory contract.
+            if os.path.samestat(verified, result.path.lstat()):
                 with result.path.open('rb') as stream:
-                    confirmed = (os.path.samestat(verified, os.fstat(stream.fileno()))
-                                 and hashlib.file_digest(stream, 'sha256').hexdigest() == result.sha256)
+                    if (os.path.samestat(verified, os.fstat(stream.fileno()))
+                            and hashlib.file_digest(stream, 'sha256').hexdigest() == result.sha256):
+                        return result
         except BaseException:
-            # Reconciliation is best effort; it must not replace the original exception.
-            confirmed = False
-        if confirmed:
-            state = 'published'
-        else:
-            reason = {
-                errno.EEXIST: 'destination occupied',
-                errno.EXDEV: 'different mounts',
-                errno.EPERM: 'permission denied',
-                errno.EACCES: 'permission denied',
-                errno.ENOSYS: 'primitive unavailable',
-                errno.EINVAL: 'unsupported flags',
-                errno.EOPNOTSUPP: 'unsupported operation',
-            }.get(getattr(exc, 'errno', None), 'destination not verified')
-            state = f'not published or unconfirmed: {reason}'
-        exc.add_note(f'{state}; attempt={result.attempt_id}; reconcile {result.path} SHA-256={result.sha256}')
+            # Reconciliation must not replace an exception already in flight.
+            pass
+        return None
+
+    def reconcile(self, exc):
+        if self.started is None:
+            return None
+        confirmed = self.confirmed_result()
+        result, _ = self.started
+
+        def note():
+            if confirmed is not None:
+                state = 'published'
+            else:
+                reason = {
+                    errno.EEXIST: 'destination occupied',
+                    errno.EXDEV: 'different mounts',
+                    errno.EPERM: 'permission denied',
+                    errno.EACCES: 'permission denied',
+                    errno.ENOSYS: 'primitive unavailable',
+                    errno.EINVAL: 'unsupported flags',
+                    errno.EOPNOTSUPP: 'unsupported operation',
+                }.get(getattr(exc, 'errno', None), 'destination not verified')
+                state = f'not published or unconfirmed: {reason}'
+            return f'{state}; attempt={result.attempt_id}; reconcile {result.path} SHA-256={result.sha256}'
+
+        _add_note_best_effort(exc, note)
+        return confirmed
+
+
+def _add_note_best_effort(exc, build_note):
+    try:
+        exc.add_note(build_note())
+    except BaseException:
+        pass
 
 
 def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None):

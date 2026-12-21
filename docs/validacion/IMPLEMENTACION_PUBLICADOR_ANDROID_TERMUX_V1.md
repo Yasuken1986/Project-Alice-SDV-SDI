@@ -26,7 +26,37 @@ En el commit auditado se reprodujo la ausencia de nota entre el retorno de `_sta
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:fb66e299e9a34c0d8bdbaa546043c22fdadc04ea9d18575472833ea1f8132676 -->
+
+## Reauditoría A y B
+
+Para cubrir la frontera de retorno de `_run_synthetic_route`, el consumidor sintético debe crear un `_FileCommit` nuevo por llamada y retenerlo en su propio ámbito. El import y el contrato son internos:
+
+```python
+from alice_sdv_sdi.publication import _FileCommit
+from alice_sdv_sdi.route_integration import _run_synthetic_route
+
+attempt = _FileCommit()
+try:
+    result = _run_synthetic_route(route, host, target, attempt=attempt)
+except BaseException as exc:
+    recovered = attempt.reconcile(exc)
+    # Metadatos de publicación confirmada, o None si no pudo confirmarse.
+    # Registrar el estado por separado; propagar la excepción original.
+    raise
+```
+
+La identidad, ruta y SHA-256 se registran en memoria antes del commit. `confirmed_result()` también permite consultar el estado sin depender de una nota. Solo devuelve metadatos si coinciden el inode y el hash; `None` no autoriza a declarar éxito. Si el consumidor omite el intento, conserva la conciliación interna pero no tiene acceso al intento en la frontera de retorno final. La conciliación no cambia el destino y un reintento con un nuevo intento no sobrescribe. Construir y adjuntar notas es de mejor esfuerzo; un fallo de anotación no sustituye la excepción. Esto requiere que el proceso siga vivo y que el consumidor conserve el objeto; no cubre SIGKILL, cierre abrupto ni pérdida de energía.
+
+El sondeo usa `lexists` para comprobar que el nombre de origen quedó libre, incluido el caso de un enlace colgante. La regresión inyecta una primitiva simulada defectuosa; no atribuye ese comportamiento a `renameat2` real.
+
+Se reprodujeron A, B y el defecto del sondeo en la base `7fb8ddb`. Pasaron 26 pruebas focalizadas (19 del adaptador y 7 de integración) en Ubuntu 26.04.1 x86_64, Python 3.14.4 y glibc 2.43, incluida la regresión H1 original. No se repitieron publicación en memoria, perfiles de memoria ni suites generales. Android/Bionic queda pendiente. Los resultados siguientes corresponden a la implementación inicial.
+
 ## Evidencia reproducible
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Ubuntu 26.04.1 x86_64, glibc 2.43, Python 3.14.4, SoundFile 0.13.1, libsndfile 1.2.2, NumPy 2.5.5 y cryptography 51.0.1. Desde la raíz:
 
