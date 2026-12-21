@@ -207,10 +207,16 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
             raise _Invalid("authorization expired during simulation")
         session.finish()
         return ExecutionReceipt("SYNTHETIC_COMPLETE", "simulation only", offset)
-    except Exception as exc:
+    except BaseException as exc:
         if session is not None:
             try:
                 session.abort()
-            except Exception:
+            except BaseException as cleanup_error:
+                if not isinstance(exc, Exception):
+                    raise exc from cleanup_error
+                if not isinstance(cleanup_error, Exception):
+                    raise
                 return ExecutionReceipt("FAILED", "simulation failed; staging cleanup failed")
+        if not isinstance(exc, Exception):
+            raise
         return ExecutionReceipt("ABSTENTION", str(exc) if isinstance(exc, _Invalid) else "simulation failed")

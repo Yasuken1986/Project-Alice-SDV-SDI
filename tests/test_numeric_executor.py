@@ -243,6 +243,72 @@ class ExecutorTests(unittest.TestCase):
         self.assertTrue(sink.sessions[0].aborted)
         self.assertEqual(sink.sessions[0].parts, [])
 
+    def test_keyboard_interrupt_during_block_read_aborts_owned_staging(self):
+        route, policy, auth = self.setup_route()
+        source, sink = MemorySource(route.operation), MemorySink()
+        source.chunks = {'mix': (2, 6), 'rr-B': (2, 6)}
+        original_blocks = source.blocks
+        interruption = KeyboardInterrupt()
+
+        def interrupted(artifact):
+            yield next(original_blocks(artifact))
+            self.assertTrue(sink.sessions[0].parts)
+            raise interruption
+
+        source.blocks = interrupted
+        with self.assertRaises(KeyboardInterrupt) as caught:
+            _simulate(self.fixture.coordinator, auth, route, policy, source, sink)
+        self.assertIs(caught.exception, interruption)
+        self.assertTrue(sink.sessions[0].aborted)
+        self.assertFalse(sink.sessions[0].complete)
+        self.assertEqual(sink.sessions[0].parts, [])
+        self.assertEqual(sink.other_data, ['unrelated'])
+
+    def test_process_interruption_in_cancellation_callback_aborts_owned_staging(self):
+        route, policy, auth = self.setup_route()
+        for kind in (KeyboardInterrupt, SystemExit, GeneratorExit):
+            with self.subTest(kind=kind.__name__):
+                source, sink = MemorySource(route.operation), MemorySink()
+                source.chunks = {'mix': (2, 6), 'rr-B': (2, 6)}
+                interruption = kind()
+
+                def cancelled():
+                    if sink.sessions[0].parts:
+                        raise interruption
+                    return False
+
+                with self.assertRaises(kind) as caught:
+                    _simulate(self.fixture.coordinator, auth, route, policy, source, sink,
+                              cancelled=cancelled)
+                self.assertIs(caught.exception, interruption)
+                self.assertTrue(sink.sessions[0].aborted)
+                self.assertFalse(sink.sessions[0].complete)
+                self.assertEqual(sink.sessions[0].parts, [])
+                self.assertEqual(sink.other_data, ['unrelated'])
+
+    def test_cleanup_failure_does_not_replace_process_interruption(self):
+        route, policy, auth = self.setup_route()
+        for cleanup_error in (OSError('abort failed'), SystemExit('abort interrupted')):
+            with self.subTest(cleanup=type(cleanup_error).__name__):
+                source, sink = MemorySource(route.operation), MemorySink()
+                source.chunks = {'mix': (2, 6), 'rr-B': (2, 6)}
+                interruption = KeyboardInterrupt()
+
+                def cancelled():
+                    if sink.sessions[0].parts:
+                        raise interruption
+                    return False
+
+                with patch.object(MemorySession, 'abort', side_effect=cleanup_error) as abort:
+                    with self.assertRaises(KeyboardInterrupt) as caught:
+                        _simulate(self.fixture.coordinator, auth, route, policy, source, sink,
+                                  cancelled=cancelled)
+                    abort.assert_called_once_with()
+                self.assertIs(caught.exception, interruption)
+                self.assertIs(caught.exception.__cause__, cleanup_error)
+                self.assertFalse(sink.sessions[0].complete)
+                self.assertEqual(sink.other_data, ['unrelated'])
+
     def test_authorization_is_scoped_and_revalidated(self):
         route, policy, auth = self.setup_route()
         cases = [
