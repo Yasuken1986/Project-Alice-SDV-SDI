@@ -8,6 +8,7 @@ import threading
 
 from .numeric_executor import ExecutionReceipt
 from .route_adapter import PreparedRoute
+from .wav_adapter import _header
 
 
 @dataclass(frozen=True)
@@ -20,6 +21,8 @@ class SyntheticOutput:
     route: PreparedRoute
     blocks: tuple[tuple[int, bytes], ...]
     expected_sha256: str
+    wav_header: bytes | None = None
+    expected_wav_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -47,6 +50,12 @@ class PublishedArtifact:
     verification: str = 'VERIFIED_SYNTHETIC'
     status: str = 'PUBLISHED_SYNTHETIC'
     domain: str = 'SYNTHETIC'
+    wav_header: bytes | None = None
+    wav_sha256: str | None = None
+
+    @property
+    def wav_bytes(self) -> bytes | None:
+        return None if self.wav_header is None else self.wav_header + self.content
 
 
 @dataclass(frozen=True)
@@ -198,10 +207,20 @@ def publish(output: SyntheticOutput, target: BranchTarget, store: SyntheticStore
         closed = bytes(temporary)
         if len(closed) != op.frame_count * 8 or hashlib.sha256(closed).hexdigest() != digest:
             raise _Failure('synthetic closure verification failed')
+        wav_digest = None
+        if output.wav_header is not None or output.expected_wav_sha256 is not None:
+            if type(output.wav_header) is not bytes or output.wav_header != _header(len(closed)):
+                raise _Failure('invalid synthetic WAV header')
+            container_hash = hashlib.sha256(output.wav_header)
+            container_hash.update(closed)
+            wav_digest = container_hash.hexdigest()
+            if wav_digest != output.expected_wav_sha256:
+                raise _Failure('synthetic WAV hash mismatch')
         store._fault('record')
         artifact = PublishedArtifact(target.destination, op.song_id, op.run_id, op.attempt_id, op.engine,
                                      op.candidate_id, op.recipe_revision, output.receipt_ref, output.receipt,
-                                     output.source_id, output.evidence_ref, digest, offset, closed)
+                                     output.source_id, output.evidence_ref, digest, offset, closed,
+                                     wav_header=output.wav_header, wav_sha256=wav_digest)
         store._commit(target.destination, token, artifact)
         token = None
         return artifact

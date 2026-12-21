@@ -147,7 +147,7 @@ class _Cursor:
 
 def _simulate(coordinator: BranchCoordinator, authorization: Authorization, route: PreparedRoute,
               policy: BranchPolicy, source: ImmutableBlockSource, sink: StagingSink,
-              *, cancelled=lambda: False) -> ExecutionReceipt:
+              *, cancelled=lambda: False, float64_staging=False) -> ExecutionReceipt:
     """Internal test-only composition; never returns or creates operational authority."""
     session = None
     try:
@@ -185,11 +185,14 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
                     calculated[step.id] = values
                 try:
                     values = calculated[op.steps[-1].id]
-                    encoded = struct.pack("<ff", *values)
-                    decoded = struct.unpack("<ff", encoded)
-                    if any(not math.isfinite(out) or (original != 0.0 and out == 0.0)
-                           for original, out in zip(values, decoded)):
-                        raise _Invalid("result not representable in float32")
+                    if float64_staging:
+                        encoded = struct.pack("<dd", *values)
+                    else:
+                        encoded = struct.pack("<ff", *values)
+                        decoded = struct.unpack("<ff", encoded)
+                        if any(not math.isfinite(out) or (original != 0.0 and out == 0.0)
+                               for original, out in zip(values, decoded)):
+                            raise _Invalid("result not representable in float32")
                     packed.extend(encoded)
                 except (OverflowError, struct.error):
                     raise _Invalid("result not representable in float32") from None

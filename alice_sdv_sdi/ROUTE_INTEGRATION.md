@@ -1,12 +1,19 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:413d4c0dcc145643b99ce04ed2b7dfc2a2e0d103e6280906a2f82fbae1dc4742 -->
+
 # Enlace interno de rutas SDV/SDI
 
-El anfitrión prepara una ruta mediante route_adapter.prepare a partir del manifiesto vinculado. Para pruebas con fixtures generados, _run_synthetic_route recibe esa ruta, el TrustedHost configurado, un BranchTarget y un SyntheticStore. Comprueba el grafo sintético antes de solicitar bytes, autentica la autorización, fija instantáneas WAV con sus referencias y SHA-256, y usa el decodificador del adaptador WAV. El ejecutor revalida la autorización al comenzar y entrega el staging cerrado al publicador existente. La operación conserva rama, candidato, receta, pasada, artefactos e intento; no selecciona ni combina rutas.
+El anfitrión prepara una ruta mediante `route_adapter.prepare`. El enlace privado `_run_synthetic_route` exige un `TrustedHost`, un destino de la rama y un `SyntheticStore`. Conserva el grafo, los operandos, la pasada y el intento. El host autentica la autorización y el ejecutor la revalida al empezar. Cada entrada se fija como bytes inmutables y se comprueban su referencia y SHA-256 antes de decodificarla.
 
 - rr-b, rr-a-minus-d y k-e: integradas y probadas con WAV asimétricos generados en memoria.
 - k-c-plus-d: bloqueada en este enlace. La sección 16.3 del maestro describe E = C + D como relación ideal de Karaoke; no acredita por sí sola los signos de una pasada real. Las firmas de prueba no levantan ese bloqueo.
 
-La representación de muestras y el contenido publicado son float32 estéreo L/R a 44.100 Hz. Se conserva el cálculo interno existente del ejecutor (float64 de Python, redondeo final a float32), sin añadir DSP ni forzar reconstrucción del Mix. El resultado se publica exclusivamente en memoria. No se leen rutas del dispositivo y execute() público sigue en ABSTENTION.
+El Mix y los operandos admiten WAV PCM16/24/32, WAV IEEE Float32/64 y FLAC PCM16/24 con el lector de MATA y SoundFile/libsndfile (ver `mata/requirements.txt`). Se exige estéreo L/R, 44.100 Hz y la geometría autorizada. El límite es de 100 MB decimales (100.000.000 bytes comprimidos o sin comprimir, según el archivo), por entrada. La decodificación usa bloques de hasta 4.096 frames; las pasadas de SDV y SDI pueden leer el Mix original sin derivarlo de una salida redondeada. FLAC PCM32 no está disponible en el decodificador actual y se rechaza.
 
-Para una etapa real faltan autorización expresa, un registro real de confianza y revocación, acreditación de artefactos y pasadas, y una salida persistente. El enlace actual no admite FLAC y aplica el límite WAV de 64 MiB por archivo; los 15.758.400 frames citados ocuparían 126.067.200 bytes solo en muestras estéreo float32, por lo que hará falta una estrategia de lectura acotada. No se ha inspeccionado el inventario ni el material musical.
+El cálculo y el transporte al escritor utilizan float64. Solo al escribir el WAV se redondea a IEEE Float32, sin normalización, ganancia ni clipping. Si el valor no es finito, se desborda o uno no nulo se redondea a cero, se rechaza la salida. Antes de publicar se comprueban el subtipo real, los frames, la frecuencia y los canales del WAV temporal. El publicador coteja SHA-256 tanto de las muestras como del WAV completo; en este flujo `PublishedArtifact.wav_bytes` recupera el contenedor completo y `wav_sha256` identifica esos bytes.
+
+La publicación sigue siendo sintética y volátil. El registro aún entrega los bytes codificados completos y el almacén conserva en memoria las muestras publicadas; solo la decodificación, el cálculo y la escritura temporal trabajan por bloques. Consultar `wav_bytes` materializa una copia completa. `execute()` público sigue en `ABSTENTION`; una etapa operativa requiere autorización, un registro real de confianza y una salida persistente.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
