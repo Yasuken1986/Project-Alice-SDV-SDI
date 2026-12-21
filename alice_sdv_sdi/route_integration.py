@@ -104,8 +104,6 @@ def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: Branch
     """Publish a controlled fixture run; never fall back to complete artifact bytes."""
     if type(route) is not PreparedRoute or type(host) is not TrustedHost:
         raise RouteIntegrationError('prepared route and trusted host required')
-    if route.plan.recipe.id == 'k-c-plus-d':
-        raise RouteIntegrationError('k-c-plus-d disabled: actual Karaoke stem signs not confirmed')
     if type(target) is not BranchTarget or target.branch != route.operation.engine:
         raise RouteIntegrationError('matching publication target required')
     if not callable(getattr(host._registry, 'open_artifact', None)):

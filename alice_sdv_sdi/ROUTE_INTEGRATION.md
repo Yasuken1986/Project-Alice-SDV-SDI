@@ -1,6 +1,6 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:9762e5386dba518c97b0dadb9ec1512f0d391e93582f8b3b0538445fefec7ad9 -->
+<!-- coderabbit-ai-generated-section:v1:9c6c06c3be619c7badaf88f0a5138cd1cd132eb8913f5835b7ba761e2c941552 -->
 
 # Enlace interno de rutas SDV/SDI
 
@@ -9,7 +9,7 @@
 `_run_synthetic_route(route, host, target)` es privado y solo admite grafos con metadatos de pruebas sintéticas. Exige un `TrustedHost` cuyo registro implemente `open_artifact(source_id)`: un contexto que entrega la referencia inmutable y un archivo regular, posicionable y abierto exclusivamente para lectura. El host consulta el descriptor real mediante `fcntl.F_GETFL` y exige `(flags & os.O_ACCMODE) == os.O_RDONLY` antes de leer o copiar. Rechaza otros modos y también falla de forma segura si la plataforma no permite comprobarlo. La vía histórica del registro que devuelve bytes se conserva para otros arneses, pero no se admite en este enlace. `execute()` público sigue devolviendo `ABSTENTION`.
 
 
-Las fórmulas siguen siendo `rr-b` (Mix − B), `rr-a-minus-d` (Mix − (A − D)) y `k-e` (Mix − E). `k-c-plus-d` permanece bloqueada hasta confirmar los signos de una pasada real de Karaoke.
+Las rutas sintéticas son `rr-b` (Mix − B), `rr-a-minus-d` (Mix − (A − D)), `k-e` (Mix − E) y `k-c-plus-d` (Mix − (C + D)). Para MVSEP Karaoke, la convención confirmada por la dirección es C = `Vocals-Back` / `vocal_backs`, D = `Vocals-Lead` / `vocal_leads` y E = `Vocals-Full` / `vocals_full`. En `k-c-plus-d`, el grafo suma C y D de la misma pasada y resta esa suma del Mix original en cada canal. La ruta alternativa requiere autorización y no habilita el procesamiento con audio real.
 
 1. El host autentica la ruta y verifica las referencias y SHA-256 por segmentos de hasta 256 KiB. Se aplica el límite de 100.000.000 bytes por archivo antes de leerlo.
 2. El enlace fija en temporales privados los bytes exactos cuyo hash coincide. El ejecutor revalida la autorización al comenzar. El lector de MATA lee esas instantáneas en bloques de hasta 4.096 frames; el cálculo y su entrega al escritor usan float64. El Mix original sirve a ambas ramas por separado.

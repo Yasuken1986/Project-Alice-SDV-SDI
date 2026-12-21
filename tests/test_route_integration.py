@@ -58,7 +58,7 @@ class RouteIntegrationTests(unittest.TestCase):
         sources, records = {}, {}
         samples = {
             'mix': (8, -10), 'rr-B': (2, -3), 'rr-A': (4, -6),
-            'rr-D': (1, -2), 'k-E': (3, -8), 'k-C': (2, -1), 'k-D': (1, -3),
+            'rr-D': (1, -2), 'k-E': (3, -8), 'k-C': (2, -1), 'k-D': (4, -6),
         }
         for item in declarations:
             sid = item['source_id']
@@ -95,8 +95,9 @@ class RouteIntegrationTests(unittest.TestCase):
         self.addCleanup(clock.stop)
         return route, registry, BranchTarget(route.operation.engine, str(root / 'result.wav'))
 
-    def test_three_routes_publish_exact_asymmetric_float32(self):
-        for recipe, pair in (('rr-b', (6, -7)), ('rr-a-minus-d', (5, -6)), ('k-e', (5, -2))):
+    def test_four_routes_publish_exact_asymmetric_float32(self):
+        for recipe, pair in (('rr-b', (6, -7)), ('rr-a-minus-d', (5, -6)),
+                             ('k-e', (5, -2)), ('k-c-plus-d', (2, -3))):
             with self.subTest(recipe=recipe):
                 route, registry, target = self.fixture(recipe)
                 host = TrustedHost(registry)
@@ -116,12 +117,30 @@ class RouteIntegrationTests(unittest.TestCase):
                 self.assertEqual(originals, {sid: file_hash(path) for sid, (_, path) in registry.sources.items()})
                 self.assertFalse(list(result.path.parent.glob('.alice-*')))
 
-    def test_karaoke_derived_route_is_disabled_even_with_fixture_signatures(self):
+    def test_karaoke_derived_route_rejects_incompatible_provenance(self):
         route, registry, target = self.fixture('k-c-plus-d')
+        candidate = route.plan.candidate
+        back, lead = candidate.stems
+        wrong_origin = replace(lead.origin, pass_id='another-karaoke-pass')
+        invalid_candidate = replace(candidate, stems=(back, replace(lead, origin=wrong_origin)))
+        invalid_route = replace(route, plan=replace(route.plan, candidate=invalid_candidate))
         with patch.object(registry, 'open_artifact', side_effect=AssertionError('must not request WAVs')):
-            with self.assertRaisesRegex(RouteIntegrationError, 'signs not confirmed'):
-                _run_synthetic_route(route, TrustedHost(registry), target)
-        self.assertFalse(Path(target.destination).exists())
+            with self.assertRaisesRegex(RouteIntegrationError, 'invalid synthetic route'):
+                _run_synthetic_route(invalid_route, TrustedHost(registry), target)
+        self.assert_clean(target)
+
+    def test_karaoke_derived_route_rejects_substituted_stem_and_revoked_evidence(self):
+        for reason in ('substituted stem', 'revoked'):
+            with self.subTest(reason=reason):
+                route, registry, target = self.fixture('k-c-plus-d')
+                if reason == 'substituted stem':
+                    ref, _ = registry.sources['k-D']
+                    registry.sources['k-D'] = (ref, registry.sources['rr-D'][1])
+                else:
+                    registry.revoked.add(registry.batch[0].signature)
+                with self.assertRaisesRegex(RouteIntegrationError, 'authorization refused'):
+                    _run_synthetic_route(route, TrustedHost(registry), target)
+                self.assert_clean(target)
 
     def test_altered_artifact_or_revoked_evidence_cannot_publish(self):
         for reason in ('hash', 'reference', 'revoked'):
