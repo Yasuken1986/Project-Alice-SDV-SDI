@@ -34,7 +34,24 @@ Solo se devuelve `complete` tras recorrer todos los frames, validar el formato y
 
 El lector usa una cantidad fija de buffers, con bloques de hasta 65.536 frames, buffers de hash de 64 KiB y estado de continuidad acotado. El consumidor debe descartar bloques para mantener esa propiedad. `tracemalloc` compara asignaciones de Python para 20.000 y 300.000 frames de WAV y FLAC; no mide memoria nativa del decodificador, RSS, cachés del sistema ni consumidores que retengan datos.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:e829bdf3a7700c7b9e0b585b5fcb26ba4f059e1f90c706081188224d79d300bc -->
+
 Pruebas sintéticas: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_mata_*.py' -v`. No se ha validado para producción.
+
+## MATA — módulo 2: correspondencia temporal
+
+`mata.correspondence.verify_correspondence(mix_path, output_path, *, window_frames, max_lag_hops, calibration=None, block_frames=4096)` inspecciona un Mix y una salida a la vez, reutilizando el lector de Módulo 1 (WAV y FLAC admitidos, estéreo a 44.100 Hz). Cada llamada verifica la lectura completa y la continuidad, conserva geometría, cobertura y hashes, y exige igual número de frames. Una interrupción, un error de lectura o de almacenamiento temporal, o una medición incompleta bloquea la verificación. Dos lecturas válidas con geometría distinta producen `not_verified`; un archivo que el lector no puede validar queda en `insufficient` con su diagnóstico.
+
+- **Envolvente:** RMS por canal, `sqrt(sum(x²)/n)`, en ventanas rectangulares sin solapamiento: salto y resolución = `window_frames` frames. La rejilla arranca en el frame cero y no depende del tamaño de bloque. Se mide hasta la última muestra; una última ventana corta usa su número real de muestras, sin relleno.
+- **Comparación:** Pearson centrado, `sum((x-x̄)(y-ȳ))/sqrt(sum((x-x̄)²)*sum((y-ȳ)²))`, por canal y por tercio del soporte común. Para cada lag `k` se compara la ventana `i` del Mix con `i+k` de la salida. El lag positivo indica retraso de la salida. El margen es ±`max_lag_hops * window_frames` frames; dividir los frames por 44.100 da segundos. Se exige el mismo soporte del Mix en todos los lags: del total de ventanas completas se reservan las primeras y últimas `max_lag_hops` como guardas. Estas ventanas pueden participar del lado de la salida para ciertos lags. La cola parcial se mide pero no entra en Pearson porque su soporte es distinto. Los lags al borde del margen no acotan lo que sucede fuera de él. Se necesitan al menos tres pares por tercio, porque con dos valores no constantes Pearson da siempre ±1.
+- **Criterio:** varianza nula, pico empatado, puntuaciones indefinidas o evidencia que no cumple la calibración impiden confirmar. `Calibration(min_correlation, min_peak_gap, reference)` exige un mínimo de correlación positiva y una diferencia mínima entre el primer y segundo pico; el llamador debe aportar valores con una referencia de calibración para la operación. No existen umbrales predeterminados ni calibración con audio real en este módulo. Sin calibración devuelve puntuaciones e `insufficient`. Si los seis resultados (L/R por tres regiones) son decisivos y todos dan lag cero, devuelve `verified` **solo en la rejilla RMS**. Si son decisivos pero dan lags no nulos o incompatibles entre sí, devuelve `not_verified`. `sample_exact_verified` siempre es falso: este método no acredita la correspondencia necesaria para restar muestras o comparar fase.
+- **Evidencia y recursos:** `TemporalEvidence` conserva método, rutas, resultados del lector, criterio y seis regiones cuando hay suficientes ventanas. Cada región registra límites del Mix en frames (fin exclusivo), pares por lag, puntuaciones ordenadas de −margen a +margen, lag ganador en frames y separación del siguiente pico. Los RMS se escriben en temporales de disco que se cierran al salir (16 bytes por ventana y archivo); la RAM depende del tamaño del bloque y del número de lags, no de la duración. El coste de lectura de las envolventes aumenta linealmente con el número de lags.
+
+El módulo no modifica ningún archivo de audio. El cálculo opera sobre descriptores y no atribuye un lag, una pérdida de correlación ni un cambio de amplitud a un modelo o fuente. Verificación sintética: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_mata_correspondence.py' -v`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

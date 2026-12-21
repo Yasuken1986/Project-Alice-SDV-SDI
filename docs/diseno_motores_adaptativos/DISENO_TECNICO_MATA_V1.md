@@ -318,6 +318,12 @@ Antes de una futura evaluación con audio real se necesitarán aprobación, prue
 
 <!-- coderabbit-ai-generated-section:v1:a6e199ea956c21a88aca03efff5c3e2428f1738d54227c47af5ec640568bc14b -->
 
-**Para Cris y el propietario:** revisar la selección y licencia de medidores, parámetros y precisión exigible por operación, tolerancias justificadas, presupuesto de memoria, versiones del esquema y semántica/procedencia de A/B/D. Las decisiones de correspondencia contra el Mix, cobertura completa y protocolo de calibración quedan especificadas; su implementación y validación siguen pendientes.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f36bf7c4064bd003c284e2a4dd927db9ab85f466b3ab6f6614f51a0ffe96f1fd -->
+
+**Para Cris y el propietario:** revisar la selección y licencia de medidores, parámetros y precisión exigible por operación, tolerancias justificadas, presupuesto de memoria, versiones del esquema y semántica/procedencia de A/B/D. El [Módulo 2](../../mata/README.md#mata--módulo-2-correspondencia-temporal) implementa la comparación RMS contra el Mix con cobertura de lectura completa y validación sintética. Siguen pendientes la calibración con audio real, la correspondencia estricta para operaciones muestra a muestra y los demás observadores de MATA.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
