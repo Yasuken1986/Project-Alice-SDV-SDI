@@ -1,0 +1,228 @@
+"""Synthetic, in-memory publication experiment. No filesystem or operational authority."""
+from dataclasses import dataclass
+import hashlib
+import math
+import re
+import struct
+import threading
+
+from .numeric_executor import ExecutionReceipt
+from .route_adapter import PreparedRoute
+
+
+@dataclass(frozen=True)
+class SyntheticOutput:
+    """Associations and expected digest are supplied by the trusted test composition."""
+    receipt: ExecutionReceipt
+    receipt_ref: str
+    source_id: str
+    evidence_ref: str
+    route: PreparedRoute
+    blocks: tuple[tuple[int, bytes], ...]
+    expected_sha256: str
+
+
+@dataclass(frozen=True)
+class BranchTarget:
+    branch: str
+    destination: str
+
+
+@dataclass(frozen=True)
+class PublishedArtifact:
+    destination: str
+    song_id: str
+    run_id: str
+    attempt_id: str
+    branch: str
+    candidate_id: str
+    recipe_revision: str
+    receipt_ref: str
+    receipt: ExecutionReceipt
+    source_id: str
+    evidence_ref: str
+    sha256: str
+    frames: int
+    content: bytes
+    verification: str = 'VERIFIED_SYNTHETIC'
+    status: str = 'PUBLISHED_SYNTHETIC'
+    domain: str = 'SYNTHETIC'
+
+
+@dataclass(frozen=True)
+class PublicationFailure:
+    reason: str
+    cleanup: str
+    destination: str | None = None
+    song_id: str | None = None
+    run_id: str | None = None
+    attempt_id: str | None = None
+    branch: str | None = None
+    receipt_ref: str | None = None
+    source_id: str | None = None
+    candidate_id: str | None = None
+    recipe_revision: str | None = None
+    evidence_ref: str | None = None
+    cleanup_reason: str | None = None
+    status: str = 'FAILED_SYNTHETIC'
+    domain: str = 'SYNTHETIC'
+
+
+class _Failure(Exception):
+    pass
+
+
+def _text(value):
+    return type(value) is str and bool(value.strip())
+
+
+class SyntheticStore:
+    """In-memory only. Fault flags are test controls, never an external adapter."""
+    def __init__(self, *, faults=()):
+        self._lock = threading.Lock()
+        self._reservations = {}
+        self._published = {}
+        self._failures = []
+        self.faults = frozenset(faults)
+
+    def _fault(self, phase):
+        if 'interrupt:' + phase in self.faults:
+            raise KeyboardInterrupt('synthetic interruption: ' + phase)
+        if phase in self.faults:
+            raise _Failure('synthetic failure: ' + phase)
+
+    def _reserve(self, destination, branch, attempt_id):
+        with self._lock:
+            if destination in self._published or destination in self._reservations:
+                raise _Failure('destination occupied or reserved')
+            token = (object(), branch, attempt_id)
+            self._reservations[destination] = token
+            return token
+
+    def _cleanup(self, destination, token):
+        self._fault('cleanup')
+        with self._lock:
+            if self._reservations.get(destination) is token:
+                del self._reservations[destination]
+            published = self._published.get(destination)
+            if published is not None and published[0] is token:
+                del self._published[destination]
+
+    def _commit(self, destination, token, artifact):
+        # A single critical section commits the immutable record and its bytes.
+        with self._lock:
+            if self._reservations.get(destination) is not token or destination in self._published:
+                raise _Failure('reservation lost or destination occupied')
+            self._fault('commit')
+            self._published[destination] = (token, artifact)
+            del self._reservations[destination]
+
+    def _record_failure(self, failure):
+        with self._lock:
+            self._failures.append(failure)
+
+    def get(self, destination):
+        with self._lock:
+            record = self._published.get(destination)
+            return record[1] if record is not None else None
+
+    def failures(self):
+        with self._lock:
+            return tuple(self._failures)
+
+
+def _scope(output, target, reason, cleanup, cleanup_reason):
+    op = output.route.operation if type(output) is SyntheticOutput and type(output.route) is PreparedRoute else None
+    return PublicationFailure(reason, cleanup,
+        target.destination if type(target) is BranchTarget and _text(target.destination) else None,
+        getattr(op, 'song_id', None), getattr(op, 'run_id', None), getattr(op, 'attempt_id', None),
+        getattr(op, 'engine', None), getattr(output, 'receipt_ref', None), getattr(output, 'source_id', None),
+        getattr(op, 'candidate_id', None), getattr(op, 'recipe_revision', None), getattr(output, 'evidence_ref', None),
+        cleanup_reason)
+
+
+def publish(output: SyntheticOutput, target: BranchTarget, store: SyntheticStore):
+    """Publish in a synthetic memory store. Context provenance is declared, not authenticated."""
+    token = None
+    try:
+        if type(store) is not SyntheticStore:
+            raise _Failure('synthetic memory store required')
+        if (type(output) is not SyntheticOutput or type(output.receipt) is not ExecutionReceipt
+                or type(output.receipt.domain) is not str or output.receipt.domain != 'SYNTHETIC'
+                or type(output.receipt.status) is not str or output.receipt.status != 'SYNTHETIC_COMPLETE'
+                or type(output.route) is not PreparedRoute):
+            raise _Failure('complete synthetic execution receipt and route required')
+        op = output.route.operation
+        plan = output.route.plan
+        origin = plan.candidate.origin
+        if (op.candidate_id != plan.candidate.id or op.provider_pass_id != origin.pass_id
+                or op.run_id != origin.run.run_id or op.song_id != origin.run.song_id
+                or plan.recipe is None or plan.recipe.id != plan.candidate.recipe_id
+                or op.recipe_revision != 'engines:v1:' + plan.recipe.id
+                or op.engine != plan.recipe.engine.value):
+            raise _Failure('route operation and plan provenance differ')
+        if (type(target) is not BranchTarget or not _text(target.destination)
+                or target.branch not in ('SDV', 'SDI') or type(target.branch) is not str
+                or target.branch != op.engine or type(op.engine) is not str):
+            raise _Failure('target branch does not match the route')
+        if (not all(_text(v) for v in (output.receipt_ref, output.source_id, output.evidence_ref,
+                                      op.song_id, op.run_id, op.attempt_id, op.candidate_id, op.recipe_revision))
+                or type(op.frame_count) is not int or op.frame_count <= 0
+                or type(output.receipt.frames) is not int or output.receipt.frames != op.frame_count
+                or type(op.sample_rate) is not int or op.sample_rate != 44100
+                or type(op.channels) is not tuple or op.channels != ('L', 'R')
+                or type(output.blocks) is not tuple or type(output.expected_sha256) is not str
+                or re.fullmatch(r'[0-9a-f]{64}', output.expected_sha256) is None):
+            raise _Failure('invalid synthetic provenance or geometry')
+        token = store._reserve(target.destination, target.branch, op.attempt_id)
+        temporary = bytearray()
+        offset = 0
+        for block in output.blocks:
+            store._fault('write')
+            if (type(block) is not tuple or len(block) != 2 or type(block[0]) is not int
+                    or block[0] != offset or type(block[1]) is not bytes
+                    or not block[1] or len(block[1]) % 8):
+                raise _Failure('invalid or discontinuous synthetic blocks')
+            offset += len(block[1]) // 8
+            if offset > op.frame_count:
+                raise _Failure('synthetic coverage exceeds receipt')
+            temporary.extend(block[1])
+        store._fault('verify')
+        if offset != op.frame_count or any(not math.isfinite(v) for pair in struct.iter_unpack('<ff', temporary) for v in pair):
+            raise _Failure('synthetic coverage or numerical integrity failed')
+        store._fault('hash')
+        digest = hashlib.sha256(temporary).hexdigest()
+        if digest != output.expected_sha256:
+            raise _Failure('synthetic content hash mismatch')
+        store._fault('close')
+        closed = bytes(temporary)
+        if len(closed) != op.frame_count * 8 or hashlib.sha256(closed).hexdigest() != digest:
+            raise _Failure('synthetic closure verification failed')
+        store._fault('record')
+        artifact = PublishedArtifact(target.destination, op.song_id, op.run_id, op.attempt_id, op.engine,
+                                     op.candidate_id, op.recipe_revision, output.receipt_ref, output.receipt,
+                                     output.source_id, output.evidence_ref, digest, offset, closed)
+        store._commit(target.destination, token, artifact)
+        token = None
+        return artifact
+    except BaseException as exc:
+        cleanup = 'NOT_NEEDED'
+        cleanup_error = None
+        if token is not None:
+            try:
+                store._cleanup(target.destination, token)
+                cleanup = 'CLEANED'
+            except BaseException as error:
+                cleanup, cleanup_error = 'FAILED', error
+        cleanup_reason = (f'{type(cleanup_error).__name__}: {cleanup_error}' if cleanup_error else None)
+        failure = _scope(output, target, str(exc) if isinstance(exc, _Failure) else type(exc).__name__, cleanup,
+                         cleanup_reason)
+        if type(store) is SyntheticStore:
+            store._record_failure(failure)
+        if not isinstance(exc, Exception):
+            if cleanup_error is not None:
+                raise exc from cleanup_error
+            raise
+        if cleanup_error is not None and not isinstance(cleanup_error, Exception):
+            raise cleanup_error from exc
+        return failure
