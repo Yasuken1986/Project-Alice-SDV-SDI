@@ -24,12 +24,18 @@ C en Reverb Removal es el componente reverberante y puede contener aportes no vo
 
 BS-Roformer, Mel-Band RoFormer, BS PolarFormer y SubRoformer admiten el registro de salidas directas con receta `direct` y el identificador nativo del stem. Para SDV se requiere una estimación instrumental y para SDI una estimación vocal completa. La salida parcial o con semántica desconocida no se puede registrar como un componente completo.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:af290f8c53a0c50f4ff76cd0066d6ad29424df3c0eb233f99c22c14ded5c1528 -->
+
 ## Compuerta y elección
 
 1. `operations_for` comprueba el ámbito, los roles, la trazabilidad y la geometría de lecturas completas; devuelve diagnósticos de incompatibilidad o de evidencia no acreditada. La operación contiene el Mix, la ruta, los operandos con su orden y signo y el intervalo de frames. Si la estimación es derivada, la resta final referencia esa operación como su segundo operando.
 2. La vía sintética exige, para cada operación, un registro único de fixture con correspondencia a nivel de muestras, estructura, escala, polaridad y fase. Un intervalo, hash, configuración u operación distintos no satisfacen la compuerta. Estas declaraciones se reservan para datos de prueba explícitos; la clase no representa una acreditación operativa.
-3. `decide_sdv` y `decide_sdi` evalúan las rutas de su propia rama. Una política explícita y ligada a los candidatos exactos, la rama y el Mix permite probar el orden de preferencia y respaldo. Si no aplica, se elige en simulación la base admisible única. Si hay varias bases o solo alternativas sin una política aplicable, se requiere revisión. Si ninguna ruta es admisible, se devuelve abstención. El resultado conserva las evaluaciones y motivos individuales.
+3. `decide_sdv` y `decide_sdi` evalúan las rutas de su propia rama. Una política válida pertenece al motor y a la ejecución, cita una referencia de revisión y enumera candidatos exactos de la decisión sin repetirlos. Solo puede seleccionarse la primera ruta admisible de esa lista. Una política inválida requiere revisión; si la lista válida no ofrece una ruta admisible, se requiere revisión cuando existen rutas admisibles fuera de ella y se devuelve abstención si no existe ninguna. Solo en ausencia de política puede seleccionarse automáticamente la base admisible única. Sin una base única, se requiere revisión si existen rutas admisibles; de lo contrario se devuelve abstención. El resultado conserva las evaluaciones y sus motivos.
 4. `render_synthetic` solo ejecuta una decisión sintética admisible sobre bytes fixture float64 L/R cuyo hash y tamaño coinciden. Devuelve pares finitos, incluyendo valores fuera de ±1, sin ajuste ni recorte. Un fallo no devuelve resultados parciales. Esta utilidad de pruebas conserva su resultado en memoria; no es el render por bloques de producción.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 El consumidor puede adjuntar las referencias y estados nativos PRE/POST u otros registros MATA a una decisión. La capa no genera solicitudes ni altera estados. Ni la envolvente o *lag* de M2, ni una comparación de M4, ni un informe completo de M5 pueden autorizar una resta. El adaptador futuro deberá conservar los identificadores de artefactos, la configuración y las operaciones para enlazar esas referencias sin repetir mediciones.
 

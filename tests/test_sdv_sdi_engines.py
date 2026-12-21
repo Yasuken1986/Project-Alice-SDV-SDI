@@ -146,6 +146,46 @@ class EnginesTest(unittest.TestCase):
         self.assertEqual(accepted.state, "SYNTHETIC_BASE")
         self.assertEqual(accepted.selected.candidate, base)
 
+    def test_policy_exhaustion_never_selects_base_outside_policy(self):
+        base = self.candidate(Family.REVERB_REMOVAL, "rr-b",
+                              ("B", Role.INSTRUMENTAL, ((0, 0), (0, 0))))
+        preferred = self.candidate(Family.KARAOKE, "k-b",
+                                   ("B", Role.INSTRUMENTAL, ((1, 0), (1, 0))))
+        policy = Policy(Engine.SDV, self.run, (preferred,), "alternative only")
+        decision = decide_sdv(self.run, [base, preferred],
+                              synthetic_evidence=self.evidence(Engine.SDV, base), policy=policy)
+        self.assertEqual(decision.state, "REVIEW_REQUIRED")
+        self.assertIsNone(decision.selected)
+        self.assertEqual(decision.policy_ref, policy.reference)
+        self.assertIn("policy", decision.reason)
+
+        abstention = decide_sdv(self.run, [base, preferred], policy=policy)
+        self.assertEqual(abstention.state, "ABSTENTION")
+        self.assertIsNone(abstention.selected)
+        self.assertIn("policy", abstention.reason)
+
+    def test_invalid_policy_cannot_select_an_admissible_base(self):
+        base = self.candidate(Family.REVERB_REMOVAL, "rr-b",
+                              ("B", Role.INSTRUMENTAL, ((0, 0), (0, 0))))
+        evidence = self.evidence(Engine.SDV, base)
+        policy = Policy(Engine.SDV, self.run, (base,), "fixture review")
+        external = replace(base, id="external")
+        changed = replace(base, origin=replace(base.origin, pass_id="different-pass"))
+        for bad_policy, reason in (
+            (replace(policy, preferred=(base, external)), "outside"),
+            (replace(policy, preferred=(changed,)), "outside"),
+            (replace(policy, preferred=(base, base)), "duplicate"),
+            (replace(policy, engine=Engine.SDI), "scope"),
+            (replace(policy, run=replace(self.run, run_id="different-run")), "scope"),
+            (replace(policy, reference=" "), "reference"),
+        ):
+            with self.subTest(reason=reason):
+                decision = decide_sdv(self.run, [base], synthetic_evidence=evidence, policy=bad_policy)
+                self.assertEqual(decision.state, "REVIEW_REQUIRED")
+                self.assertIsNone(decision.selected)
+                self.assertIsNone(decision.policy_ref)
+                self.assertIn(reason, decision.reason)
+
     def test_integrity_is_distinct_from_compatible_geometry(self):
         for frames, state in [(((0, 0),), "INCOMPATIBLE"), (((0, 0), (0, 0)), "UNACCREDITED")]:
             candidate = self.candidate(Family.KARAOKE, "k-e", ("E", Role.VOCAL, frames))

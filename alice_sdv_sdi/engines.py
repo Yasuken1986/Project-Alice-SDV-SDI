@@ -325,20 +325,32 @@ def _decide(engine: Engine, run: Run, candidates: Sequence[Candidate], *,
             mata: Sequence[MATAReference] = ()) -> Decision:
     assessments = tuple(_assess(engine, run, candidate, synthetic_evidence) for candidate in candidates)
     active = [item for item in assessments if item.state == "SYNTHETIC_ADMISSIBLE"]
-    valid_policy = (policy is not None and policy.engine is engine and policy.run == run
-                    and _text(policy.reference))
+    by_id = {item.candidate.id: item for item in assessments}
 
-    def result(state: str, reason: str, selected: Assessment | None = None) -> Decision:
-        return Decision(engine, run, state, reason, selected, assessments, tuple(mata),
-                        policy.reference if valid_policy and policy is not None else None)
+    def result(state: str, reason: str, selected: Assessment | None = None, *,
+               policy_ref: str | None = None) -> Decision:
+        return Decision(engine, run, state, reason, selected, assessments, tuple(mata), policy_ref)
 
-    if len({item.id for item in candidates}) != len(candidates):
+    if len(by_id) != len(assessments):
         return result("ABSTENTION", "candidate IDs must be unique within the decision")
-    if valid_policy and policy is not None:
+    if policy is not None:
+        if policy.engine is not engine or policy.run != run:
+            return result("REVIEW_REQUIRED", "policy scope differs from the engine or run")
+        if not _text(policy.reference):
+            return result("REVIEW_REQUIRED", "policy has no review reference")
+        preferred_ids = {preferred.id for preferred in policy.preferred}
+        if len(preferred_ids) != len(policy.preferred):
+            return result("REVIEW_REQUIRED", "policy contains duplicate candidate IDs")
         for preferred in policy.preferred:
-            for item in active:
-                if item.candidate == preferred:
-                    return result("SYNTHETIC_ROUTE", "reviewed route order", item)
+            if preferred.id not in by_id or by_id[preferred.id].candidate != preferred:
+                return result("REVIEW_REQUIRED", "policy references a candidate outside this decision")
+        for preferred in policy.preferred:
+            item = by_id[preferred.id]
+            if item.state == "SYNTHETIC_ADMISSIBLE":
+                return result("SYNTHETIC_ROUTE", "reviewed route order", item,
+                              policy_ref=policy.reference)
+        return result("REVIEW_REQUIRED" if active else "ABSTENTION",
+                      "no admissible route within the policy", policy_ref=policy.reference)
     bases = [item for item in active if item.recipe is not None and item.recipe.primary]
     if len(bases) == 1:
         return result("SYNTHETIC_BASE", "unique admissible base", bases[0])
