@@ -19,20 +19,26 @@ Ambos son los únicos Python presentes en el `main` examinado, commit `077fbfa73
 
 ## 2. Arquitectura y flujo
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8bee1afcadd91da7da1f6aa5e93155d1921c8d71abe0a32321564ec36685137c -->
+
 ```mermaid
 flowchart LR
     C[Coordinador / manifiesto maestro] -->|solicitud PRE| P[MATA PRE]
     P -->|evidencia PRE| C
-    C -->|evidencia PRE| S[Selectores SDV y SDI independientes]
+    C -->|PRE completo| S[Selectores SDV y SDI independientes]
     S -->|decisiones y necesidades| C
     C -->|ejecución autorizada| E[Motores de base y complementos]
     E -->|referencias a candidatos| C
     C -->|solicitud POST| Q[MATA POST]
     Q -->|evidencia POST| C
-    C -->|evidencia comparativa| S
+    C -->|POST completo y comparación verificable| S
     S -->|decisiones y abstenciones| C
     C -->|registro| M[Manifiesto de ejecución]
 ```
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 El diagrama describe **pasos temporales coordinados**, no dependencias de código circulares: MATA recibe solicitudes y devuelve resultados; no importa ni invoca el coordinador, motores o selectores. El manifiesto almacena referencias, decisiones y evidencia; la decisión operativa entre ejecutar una base, invocar un complemento o abstenerse pertenece a los selectores y al coordinador. El motor de ejecución definitivo y su integración quedan abiertos.
 
@@ -128,7 +134,13 @@ No se adoptan límites, pesos ni puntuaciones de referencia como criterios de de
 
 Entrada: muestras finitas en la escala documentada por el lector, con frecuencia nativa, orden de canales, fuente y región solicitada. Los observadores por canal no mezclan L y R; los de par requieren ambos canales con coordenadas comunes. PRE mide la mezcla y POST vuelve a aplicar estos contratos a cada candidato. Un valor individual describe solo su archivo; comparar exige método, versión, unidades, parámetros, canal o par y soporte temporal equivalentes, además de las condiciones de §5. La normalización matemática de una medida (por ventana, tiempo o referencia de escala) no modifica las muestras.
 
-En observadores con ventanas, registrar longitud N y salto H en muestras, tipo de ventana, origen de la rejilla, solapamiento N−H si H ≤ N y huecos si H > N. El diseño propone ventanas completas dentro de la región y sin relleno como política inicial: una cola sin ventana completa no cuenta como observada por ese método. Las alternativas de ventana final más corta o relleno explícito requieren documentar soporte real y validar comparabilidad; no utilizar muestras de fuera de la región sin declararlo. Registrar recuento de ventanas, agregación y soporte efectivo. Las reducciones que no requieren ventana pueden usar toda muestra válida de la región, incluida la cola.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:c1be6b429c3199b881ffda59c4404bde0e70166b0754e1c7da0fa06720185bb6 -->
+
+En observadores con ventanas, registrar longitud N, salto H, ventana, origen de rejilla y solapamiento en muestras. Para mediciones obligatorias, el soporte real de la rejilla y su política de bordes deben cubrir todo el intervalo: no dejar huecos por salto ni omitir una cola corta. Declarar y validar el tratamiento aplicable (por ejemplo, una ventana final anclada al último frame o una ventana más corta con normalización explícita). No contar relleno como soporte real ni inventar datos en discontinuidades. Registrar el recuento y soporte de ventanas; si el método obligatorio no puede completarse, se aplica §4.2. Las reducciones sin ventana incluyen todas las muestras válidas, incluida la cola.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Observador | Algoritmo, escala y agregación | Condiciones y límites |
 |---|---|---|
@@ -144,7 +156,17 @@ En observadores con ventanas, registrar longitud N y salto H en muestras, tipo d
 
 Leer por bloques con un presupuesto de memoria declarado. Cada bloque lleva identificador de fuente, primer frame absoluto, cantidad de frames y canales. Conservar el siguiente índice esperado, el origen de la rejilla y una cola de soporte acotada (ventana solapada, contexto del interpolador, trama previa o meseta en curso). Completar una ventana que cruce bloques una sola vez; el bloque físico no cambia las ventanas analíticas. Ante hueco, salto de coordenadas, error o cambio de fuente, cerrar el tramo válido, registrar el intervalo afectado y reiniciar los estados de continuidad; nunca enlazar ni rellenar el hueco silenciosamente.
 
-Usar acumuladores incrementales por región y canal/par: recuentos, sumas, productos, máximos y espectros agregados por bin o banda. Para distribuciones, elegir resúmenes acotados con error declarado o pasadas adicionales de solo lectura; no almacenar todos los frames espectrales. POST lee bloques correspondientes de las fuentes de una operación (dos candidatos o A/B/D), acumula y descarta cada bloque; no requiere PCM completo simultáneo, una matriz tiempo–frecuencia completa ni exportar Δ. Si el presupuesto impide una medida, devolver resultados parciales con soporte real, motivo y huecos. El análisis no escribe audio.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3de533d6ef25a7879eeeca701a4a207a82280fc4e9d5047ec45fe5b3e7f6529b -->
+
+Usar acumuladores incrementales por región y canal/par: recuentos, sumas, productos, máximos y espectros agregados por bin o banda. Para distribuciones usar resúmenes acotados con error declarado o pasadas adicionales de solo lectura. POST mantiene solo los bloques necesarios para la operación (dos candidatos o A/B/D); no carga PCM completo, matrices tiempo–frecuencia completas ni exporta Δ.
+
+**Cobertura completa obligatoria; política FAIL-CLOSED.** PRE y POST deben abarcar la canción completa, desde el primer hasta el último frame del Mix, con cada medición obligatoria declarada antes de iniciar. Los cortes por sección son vistas del análisis completo. Registrar por fuente, canal/par y medición los frames esperados, los tramos efectivamente cubiertos, el último bloque e índice absoluto, el avance y el estado de cada acumulador. El silencio leído y medido cuenta como cobertura; un cociente indefinido se registra como tal y no se usa como valor. Antes de publicar evidencia operativa, el coordinador debe comprobar cobertura completa y finalización de cada medición obligatoria; no rebajar requisitos después de un fallo.
+
+Si una interrupción, error de lectura, falta de recursos u otro fallo impide completar una medición obligatoria, detener el análisis operativo e impedir que los selectores consuman ese análisis. Emitir un informe de fallo con causa, fuente, bloque o intervalo alcanzado y mediciones completadas o pendientes. Los resultados parciales, si se conservan, son solo diagnóstico interno marcado como incompleto, sin ruta hacia decisiones adaptativas. No se escribe audio.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
@@ -152,7 +174,20 @@ Usar acumuladores incrementales por región y canal/par: recuentos, sumas, produ
 
 Medir cada archivo individualmente mediante PRE sobre su propia procedencia; añadir rol, modelo, checkpoint, componente, configuración y origen declarados por el coordinador. Para comparar, exigir que los candidatos y la operación tengan semántica pertinente, escala y representación conocidas, intervalos y canales comparables y correspondencia temporal suficiente. Validación individual de un candidato no implica compatibilidad para comparación o fusión. La evaluación de compatibilidad de una eventual fusión pertenece a S06 y no equivale a calidad.
 
-**Correspondencia temporal declarada**: el manifiesto informa origen, rango, tasa, orden L/R y cualquier offset documentado. **Correspondencia verificada**: evidencia para la operación concreta confirma que la muestra o región comparada corresponde al mismo instante y canal; la igualdad de tasas, nombres o longitudes no basta. Registrar método, señales, región, resolución, resultado y limitaciones. Si los datos no permiten verificarla, marcar `DESCONOCIDO` o `NO_COMPARABLE`, sin corrección automática. Para una región común explícitamente solicitada pueden medirse solo sus muestras cubiertas; registrar todo lo omitido. No truncar a la longitud mínima como si fuera cobertura completa. No alterar señales, cambiar fase ni compensar alineación.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b180784a42dc4fd29e9bd7964502d90aa47843286a3f04c1bae78fdad21f9d98 -->
+
+**Verificación temporal respecto al Mix original.** Antes de admitir una salida en POST, verificar cada archivo contra el Mix identificado en el manifiesto. La referencia declarada describe la procedencia y la rejilla temporal; no acredita correspondencia.
+
+1. Contrastar frecuencia nativa, número y orden de canales, frames y duración (frames/fs), con metadatos y lectura efectiva. Registrar discrepancias; la coincidencia de cabeceras no acredita alineación y una geometría incompatible no se corrige.
+2. Estimar el lag a partir de envolventes RMS calculadas con la misma ventana y salto sobre canales correspondientes, sin alterar las muestras. Comparar descriptores mediante correlación sobre ventanas informativas distribuidas en inicio, centro y final; declarar el margen de lags y usar soporte comparable para los lags evaluados. Registrar el signo (positivo: la salida llega después del Mix), la resolución temporal (el salto de la envolvente), el lag por canal o región cuando proceda, y si hay picos ambiguos, falta de actividad o discrepancias que sugieran deriva. La separación puede cambiar la envolvente: una correlación débil por sí sola no demuestra desfase.
+3. Registrar **verificada** si la evidencia confirma correspondencia para la operación a la resolución requerida; **no verificada** si hay evidencia de desplazamiento incompatible, geometría incompatible o discrepancias reproducibles; **evidencia insuficiente** si el método no puede discriminar (por ejemplo, un pico ambiguo o regiones sin contenido común). Un lag cero en una rejilla gruesa no prueba identidad muestra a muestra. Aumentar resolución solo si la operación lo justifica, por ejemplo para una resta o comparación de fase; no exigir resolución submuestral por defecto.
+4. Conservar la evidencia en el manifiesto: identidades y hashes del Mix y la salida, geometría, método y versión, resolución, ventana, salto y margen de búsqueda, canales y regiones, lag obtenido, estado y limitaciones. Las comparaciones posteriores deben referenciar esas comprobaciones para cada salida y verificar que basten para su operación. En caso contrario marcar `NO_COMPARABLE` y comunicar la limitación al coordinador.
+
+La comprobación histórica por envolvente RMS con archivos MVSEP de Epica reportó lag cero para ese caso; no garantiza el comportamiento de otras salidas. La comprobación solo estima y registra: nunca desplaza muestras, aplica SRC, corrige fase ni alinea archivos. La cobertura de la comprobación de lag no sustituye la cobertura acústica completa de §4.2.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Para señales efectivamente comparables, calcular diferencias en memoria solo como representaciones temporales de análisis; no exportar un nuevo candidato. Por canal y región, informar pico absoluto, RMS, energía y distribuciones con unidades y referencia. Espectros de diferencia por banda usan idéntica ventana, escala y fronteras; frecuencias no disponibles por Nyquist son no aplicables. Para fase relativa usar espectro cruzado solo con energía suficiente y correspondencia verificada; para coherencia se requieren varias ventanas o promedios apropiados, pues una trama aislada no aporta una coherencia informativa. Marcar silencio, divisiones indefinidas y estimaciones de baja confianza. Comparar cambios temporales o transitorios sin declarar pérdida de ataque automáticamente.
 
@@ -170,7 +205,13 @@ El residual del proyecto `R = Mix − (SDV + SDI)`, si se calcula fuera de MATA,
 
 ### 5.2 Contrato comparativo POST y prioridades perceptuales
 
-En comparaciones entre candidatos, vincular cada resultado al conjunto exacto de fuentes y a las ventanas efectivamente comunes. Para medidas escalares, registrar valores individuales y diferencia en la misma escala; un cociente requiere referencia explícita y denominador válido. Para diferencias de señal, restar únicamente frames verificados de igual canal y escala; aplicar a la diferencia los mismos acumuladores de nivel, bandas y cambios temporales. En A/B/D, el cruzado entre B y A−D informa su relación donde tiene soporte; no se puede derivar el espectro de Δ restando potencias. Las diferencias se conservan como evidencia de esa operación, no como medidas de una fuente identificada. Una comparación sobre un subconjunto común tiene alcance parcial y no valida una región mayor.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7844c97d9810e50d288909a15d6f333f30333195d9a6129212e886b7af43b735 -->
+
+En comparaciones entre candidatos, vincular cada resultado al conjunto exacto de fuentes y a las ventanas efectivamente comunes. Para medidas escalares, registrar valores individuales y diferencia en la misma escala; un cociente requiere referencia explícita y denominador válido. Para diferencias de señal, restar únicamente frames verificados de igual canal y escala; aplicar a la diferencia los mismos acumuladores de nivel, bandas y cambios temporales. En A/B/D, el cruzado entre B y A−D informa su relación donde tiene soporte; no se puede derivar el espectro de Δ restando potencias. Las diferencias se conservan como evidencia de esa operación, no como medidas de una fuente identificada. Las vistas por región solo derivan de análisis completos admitidos por §4.2; un subconjunto con cobertura insuficiente no se admite como comparación adaptativa.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 | Rama y prioridad protegida | Evidencia MATA útil | Comparación entre candidatos | Escucha humana y límite de atribución |
 |---|---|---|---|
@@ -197,7 +238,13 @@ PRE orienta qué pasajes investigar; una medición POST individual describe el c
 | `ComparisonRequest` / `ComparisonEvidence` | IDs de observaciones y archivos, operación, referencia y prueba de correspondencia | Diferencias y compatibilidad de la comparación o `NO_COMPARABLE`; no decide fusión. |
 | `ManifestAdapter` | Resultados tipados y decisión externa | Referencias de evidencia, incertidumbre, revisiones y decisiones. El coordinador persiste; el adaptador no dirige motores ni selectores. |
 
-Una observación debe incluir `run_id`, `source_id`, hash o estado desconocido, método/versión, parámetros, unidad y escala, canales, inicio/fin, tasa y coordenadas, valor o ausencia, cobertura, incertidumbre, advertencias, configuración y origen. Indicar algoritmo, ventana, salto, banda, agregación, precisión y política de bordes si aplican. Los estados propuestos son `OK`, `PARCIAL`, `NO_DISPONIBLE`, `NO_APLICABLE`, `NO_COMPARABLE` y `ERROR`, con motivo; no serializar NaN o infinito como valores válidos. El manifiesto registra también cobertura no observada, versión del esquema, fecha y referencia de comparación; las rutas son proporcionadas, no inferidas.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:54caeeac798be22fe0c96abe7bb434c75022b8277dc91be23fb9459e5a54d451 -->
+
+Una observación debe incluir `run_id`, `source_id`, hash o estado desconocido, método/versión, parámetros, unidad y escala, canales, inicio/fin, tasa y coordenadas, valor o ausencia, cobertura, incertidumbre, advertencias, configuración y origen. Indicar algoritmo, ventana, salto, banda, agregación, precisión y política de bordes si aplican. PARCIAL se registra únicamente para diagnóstico interno cuando falta cobertura obligatoria (§4.2). Los estados propuestos son `OK`, `PARCIAL`, `NO_DISPONIBLE`, `NO_APLICABLE`, `NO_COMPARABLE` y `ERROR`, con motivo; no serializar NaN o infinito como valores válidos. El manifiesto registra también cobertura no observada, versión del esquema, fecha y referencia de comparación; las rutas son proporcionadas, no inferidas.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 La revisión auditiva consigna revisor o identificador, fecha, candidato, pasajes y canales, prioridades SDV/SDI evaluadas, contexto y resultado; su cobertura no se sustituye por métricas ni por una supuesta revisión de la canción completa. La evidencia incompleta o no comparable conduce a abstención, revisión o conservación de la base válida, nunca a declarar superior un complemento.
 
@@ -226,14 +273,51 @@ En la revisión publicada [`cac7c7402c87aefe499a5bed835cc311a0373490`](https://g
 
 Ejemplo: para `[0,100)`, la lectura corta de 60 frames con EOF confirmado puede aportar una observación parcial sobre `[0,60)` y ausencia confirmada en `[60,100)`. Si el método permite un resultado completo para el prefijo y queda registrado como tal, solo el prefijo se puede marcar completo; el requisito total sigue incompleto. Si el motivo o extensión restante se desconoce, marcar la cola como desconocida, no ausente. Una lectura de cero frames solo se clasifica como no observada cuando la ausencia se confirma. Fusionar soportes solo si son compatibles y acreditan el requisito; solapamientos incompatibles deben quedar explícitos como incertidumbre.
 
-Conservar tres registros distintos: cobertura de observación por fuente, cobertura de comparación en la intersección válida para la operación (incluida verificación temporal cuando proceda) y cobertura de escucha humana. La futura adaptación hacia Fase 2 seguirá siendo conservadora: solo promover a cobertura completa un requisito enteramente acreditado, sin convertir parciales o desconocidos en `OBSERVED`. Una comparación con cobertura incompleta, medidas requeridas indefinidas o correspondencia insuficiente no habilita considerar una alternativa para ese alcance; el selector conserva la base válida o solicita revisión. No se propone corrección automática de alineación ni cambio del catálogo. Esta especificación no modifica los módulos publicados.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1a93f828d716b50851506d4a27f02fce0507fab79cccb6ca6696338dc4adadc1 -->
+
+Conservar tres registros distintos: cobertura de observación por fuente, cobertura de comparación en la intersección válida para la operación y cobertura de escucha humana. Los estados parciales y desconocidos del contrato anterior sirven para diagnosticar el soporte. En la integración con Fase 2, aplicar el control de canción completa de §4.2 antes de entregar cualquier análisis a los selectores. Solo un análisis completo puede alimentar una decisión; si la comparación carece de mediciones utilizables o correspondencia suficiente (§5), registrar la limitación y abstenerse de respaldar una alternativa. La cobertura de escucha sigue siendo evidencia humana independiente.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
 ## 8. Validación futura y decisiones abiertas
 
-**Plan propuesto, no ejecutado:** (1) contratos y cobertura: probar con datos sintéticos la serialización, huecos, canales y ausencia; (2) lectores y medidores: referencias conocidas de silencio, impulso, DC, mesetas y seno, fragmentos vacíos, bordes y bloques, incluida estimación de pico; (3) espectro y estéreo: señales conocidas L/R, antifase, banda y resolución, denominadores nulos y diferencias entre correlaciones; (4) comparación: A/B/D con diferencia conocida por canal y región, omisiones, distintas tasas, orden L/R, duraciones y correspondencia declarada sin verificar; (5) integración: solicitudes del coordinador y abstenciones de selectores independientes, sin escribir o cambiar archivos. Verificar hashes antes y después para demostrar inmutabilidad en esas pruebas. Ensayos de conformidad y precisión de sonoridad/pico requieren referencias apropiadas; no quedan acreditados por los comentarios de los scripts.
+<!-- coderabbit-ai-generated:v1 -->
 
-Antes de una futura evaluación con audio real se necesitarán aprobación, pruebas sintéticas aprobadas, revisión de límites y formatos, trazabilidad y cobertura completas para el alcance solicitado, reproducción de resultados, comprobación de ausencia de escrituras sobre audio, y protocolo de escucha que diferencie SDV y SDI. No se fija todavía una cifra de cobertura ni un umbral de calidad.
+<!-- coderabbit-ai-generated-section:v1:6eb3fe7ab5fb45546fa1e6f2415f3d05dc66c773092cb6b9e74e49a615d79d37 -->
 
-**Para Cris y el propietario:** confirmar licencia y autorización de cualquier reutilización real; definir cómo se prueba correspondencia sin corrección automática; seleccionar métodos y precisión para True Peak, ventanas, energía y fase, y cómo calibrar resultados con referencias; decidir qué regiones y prioridades deben revisarse y cómo describir evidencia incompleta; acordar versiones de esquema y límites de memoria; verificar semántica y procedencia reales de A/B/D; acordar qué metadatos persisten y cómo se integran con el manifiesto maestro. Calidad perceptual, fiabilidad de hipótesis de fuga y suficiencia de evidencia siguen sin determinarse.
+**Protocolo de calibración y validación (futuro, no ejecutado).** Los métodos de referencia se definen a continuación; la implementación no se ha seleccionado, la validación ejecutada para MATA es **ninguna** y la validación indicada permanece **pendiente**. La clasificación de §3.1 identifica candidatos para reutilización selectiva de MVSEP_PRE_v2.py. Inspeccionar entrada, estado entre bloques, escala, tratamiento de bordes y dependencias de cada medidor antes de escogerlo. No incorporar el script completo ni funciones de procesamiento.
+
+| Medición | Método y referencia de contraste | Candidato y comprobación futura |
+|---|---|---|
+| Sample Peak | Máximo absoluto de las muestras por canal; comparar con el máximo calculado directamente. | `SamplePeakMeter`: impulsos positivos/negativos y picos al borde de bloques. |
+| True Peak | Estimar el máximo intersample por sobremuestreo interno del medidor en dBTP; contrastar con vectores de referencia y un medidor independiente apropiado (véase [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770/en)). | `TruePeakMeter`: revisar interpolador, factor, retardo y bordes; usar tonos de fase controlada con picos entre muestras y eventos en los límites. No producir audio remuestreado. |
+| RMS | Raíz de la media cuadrática por canal e intervalo; contrastar con cálculo analítico o directo a partir de la suma de cuadrados y el recuento. | `StereoAccumulator`: silencio, tonos de nivel controlado, niveles escalonados y bloques de tamaños distintos. |
+| Loudness integrado | ITU-R BS.1770 cuando aplique: ponderación K, pesos por canal y compuertas de la edición documentada; comparar LUFS con vectores o medidor independiente. | `LoudnessMeter`: niveles controlados, silencio y continuidad del estado del filtro; inspeccionar ponderación y compuertas. |
+| Loudness Range | [EBU R128](https://tech.ebu.ch/publications/r128) y método [EBU Tech 3342](https://tech.ebu.ch/publications/tech3342) cuando apliquen: sonoridad de corto plazo, compuertas y diferencia de percentiles especificadas, en LU. | No inferir LRA de loudness integrado ni de crest. Selección pendiente; contrastar con secuencias de niveles y referencia independiente conforme a Tech 3342. |
+| Potencia espectral | Periodograma por canal con ventana, escala y unidades de §4.1; contrastar con DFT de referencia y balance de potencia según esa normalización. | `SpectralAccumulator`: tonos dentro y fuera del centro de un bin, impulsos y señales multibanda; revisar cobertura, escala unilateral y banda en Nyquist. |
+| Estéreo / Mid/Side | L/R independientes; comprobar las sumas y diferencias analíticas de §4.1 y sus potencias. | `StereoAccumulator`: solo L, solo R, L=R, L=−R y canal silencioso sin reducir a mono. |
+| Transitorios y dinámica | Contrastar envolventes y crest con cálculos directos sobre ventanas documentadas; usar posiciones y cambios conocidos para verificar los descriptores temporales. | `TransientMeter`: impulsos, ataques y niveles escalonados en bordes de bloques. Distinguir descriptor reproducible de percepción. |
+
+En cada validación futura, registrar medidor y versión, referencia independiente o resultado analítico, configuración, señal y resultado esperado y observado. Justificar tolerancias a partir de la referencia, resolución, precisión numérica y resultados reproducibles; no fijarlas por conveniencia ni ajustar la aceptación para ocultar discrepancias. Comprobar invariancia frente a tamaños de bloque, correspondencia contra el Mix con retardos conocidos y evidencia ambigua, comportamiento A/B/D, inmutabilidad de entradas/salidas y bloqueo de selectores ante interrupciones, huecos y lecturas truncadas.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1654a13419d5e2ed22aaa11dc972952959e9ea079812df4a741b22b0e7f62fba -->
+
+Antes de una futura evaluación con audio real se necesitarán aprobación, pruebas sintéticas aprobadas, trazabilidad y cobertura de la canción completa, comprobación de ausencia de escrituras de audio y protocolo de escucha que diferencie SDV y SDI. No se fija un umbral de calidad.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a6e199ea956c21a88aca03efff5c3e2428f1738d54227c47af5ec640568bc14b -->
+
+**Para Cris y el propietario:** revisar la selección y licencia de medidores, parámetros y precisión exigible por operación, tolerancias justificadas, presupuesto de memoria, versiones del esquema y semántica/procedencia de A/B/D. Las decisiones de correspondencia contra el Mix, cobertura completa y protocolo de calibración quedan especificadas; su implementación y validación siguen pendientes.
+
+<!-- /coderabbit-ai-generated:v1 -->
