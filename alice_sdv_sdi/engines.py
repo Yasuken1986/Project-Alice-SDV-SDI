@@ -351,12 +351,14 @@ def _decide(engine: Engine, run: Run, candidates: Sequence[Candidate], *,
                               policy_ref=policy.reference)
         return result("REVIEW_REQUIRED" if active else "ABSTENTION",
                       "no admissible route within the policy", policy_ref=policy.reference)
-    bases = [item for item in active if item.recipe is not None and item.recipe.primary]
-    if len(bases) == 1:
-        return result("SYNTHETIC_BASE", "unique admissible base", bases[0])
-    if active:
-        return result("REVIEW_REQUIRED", "no unique admissible base or applicable route order")
-    return result("ABSTENTION", "no route with sufficient evidence")
+    if not active:
+        return result("ABSTENTION", "no route with sufficient evidence")
+    if len(active) > 1:
+        return result("REVIEW_REQUIRED", "multiple admissible routes without a policy")
+    sole = active[0]
+    if sole.recipe is not None and sole.recipe.primary:
+        return result("SYNTHETIC_BASE", "only admissible route is the base", sole)
+    return result("REVIEW_REQUIRED", "only admissible route is not a base and no policy was supplied")
 
 
 def decide_sdv(run: Run, candidates: Sequence[Candidate], *,

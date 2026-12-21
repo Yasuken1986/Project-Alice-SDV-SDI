@@ -1,6 +1,7 @@
 """Synthetic in-memory fixtures; no audio files, MATA runs or model calls."""
 from dataclasses import replace
 from hashlib import sha256
+from itertools import permutations
 import struct
 import unittest
 
@@ -142,9 +143,42 @@ class EnginesTest(unittest.TestCase):
         self.assertEqual(chosen.selected.candidate, alternative)
         self.assertEqual(chosen.assessments[0].state, "UNACCREDITED")
         accepted = decide_sdv(self.run, [alternative, base],
-                              synthetic_evidence=evidence + self.evidence(Engine.SDV, base))
+                              synthetic_evidence=self.evidence(Engine.SDV, base))
         self.assertEqual(accepted.state, "SYNTHETIC_BASE")
         self.assertEqual(accepted.selected.candidate, base)
+
+    def test_no_policy_requires_a_sole_admissible_base(self):
+        signal = ((1, 0), (1, 0))
+        base = self.candidate(Family.REVERB_REMOVAL, "rr-b", ("B", Role.INSTRUMENTAL, signal))
+        alternative = self.candidate(Family.KARAOKE, "k-b", ("B", Role.INSTRUMENTAL, signal))
+        complement = self.candidate(Family.BS_ROFORMER, "direct", ("instrumental", Role.INSTRUMENTAL, signal))
+        for eligible, expected, selected in (
+            ((), "ABSTENTION", None),
+            ((base,), "SYNTHETIC_BASE", base),
+            ((alternative,), "REVIEW_REQUIRED", None),
+            ((base, alternative), "REVIEW_REQUIRED", None),
+            ((alternative, complement), "REVIEW_REQUIRED", None),
+            ((base, alternative, complement), "REVIEW_REQUIRED", None),
+        ):
+            evidence = tuple(item for candidate in eligible for item in self.evidence(Engine.SDV, candidate))
+            for candidates in permutations((base, alternative, complement)):
+                with self.subTest(eligible=[c.id for c in eligible], order=[c.id for c in candidates]):
+                    decision = decide_sdv(self.run, candidates, synthetic_evidence=evidence)
+                    self.assertEqual(decision.state, expected)
+                    self.assertEqual(decision.selected.candidate if decision.selected else None, selected)
+
+    def test_explicit_policy_order_wins_with_multiple_admissible_routes(self):
+        signal = ((1, 0), (1, 0))
+        base = self.candidate(Family.REVERB_REMOVAL, "rr-b", ("B", Role.INSTRUMENTAL, signal))
+        alternative = self.candidate(Family.KARAOKE, "k-b", ("B", Role.INSTRUMENTAL, signal))
+        evidence = self.evidence(Engine.SDV, base) + self.evidence(Engine.SDV, alternative)
+        for preferred in permutations((base, alternative)):
+            policy = Policy(Engine.SDV, self.run, preferred, "ordered fixture")
+            for candidates in permutations((base, alternative)):
+                with self.subTest(preferred=[c.id for c in preferred], order=[c.id for c in candidates]):
+                    decision = decide_sdv(self.run, candidates, synthetic_evidence=evidence, policy=policy)
+                    self.assertEqual(decision.state, "SYNTHETIC_ROUTE")
+                    self.assertEqual(decision.selected.candidate, preferred[0])
 
     def test_policy_exhaustion_never_selects_base_outside_policy(self):
         base = self.candidate(Family.REVERB_REMOVAL, "rr-b",

@@ -26,13 +26,13 @@ BS-Roformer, Mel-Band RoFormer, BS PolarFormer y SubRoformer admiten el registro
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:af290f8c53a0c50f4ff76cd0066d6ad29424df3c0eb233f99c22c14ded5c1528 -->
+<!-- coderabbit-ai-generated-section:v1:3599afc157aeba886cc9a8478593e31a9ebe7fe93ddd0f88ea3103a84e32f126 -->
 
 ## Compuerta y elección
 
 1. `operations_for` comprueba el ámbito, los roles, la trazabilidad y la geometría de lecturas completas; devuelve diagnósticos de incompatibilidad o de evidencia no acreditada. La operación contiene el Mix, la ruta, los operandos con su orden y signo y el intervalo de frames. Si la estimación es derivada, la resta final referencia esa operación como su segundo operando.
 2. La vía sintética exige, para cada operación, un registro único de fixture con correspondencia a nivel de muestras, estructura, escala, polaridad y fase. Un intervalo, hash, configuración u operación distintos no satisfacen la compuerta. Estas declaraciones se reservan para datos de prueba explícitos; la clase no representa una acreditación operativa.
-3. `decide_sdv` y `decide_sdi` evalúan las rutas de su propia rama. Una política válida pertenece al motor y a la ejecución, cita una referencia de revisión y enumera candidatos exactos de la decisión sin repetirlos. Solo puede seleccionarse la primera ruta admisible de esa lista. Una política inválida requiere revisión; si la lista válida no ofrece una ruta admisible, se requiere revisión cuando existen rutas admisibles fuera de ella y se devuelve abstención si no existe ninguna. Solo en ausencia de política puede seleccionarse automáticamente la base admisible única. Sin una base única, se requiere revisión si existen rutas admisibles; de lo contrario se devuelve abstención. El resultado conserva las evaluaciones y sus motivos.
+3. `decide_sdv` y `decide_sdi` evalúan las rutas de su propia rama. Una política válida pertenece al motor y a la ejecución, cita una referencia de revisión y enumera candidatos exactos de la decisión sin repetirlos. Solo puede seleccionarse la primera ruta admisible de esa lista. Una política inválida requiere revisión; si la lista válida no ofrece una ruta admisible, se requiere revisión cuando existen rutas admisibles fuera de ella y se devuelve abstención si no existe ninguna. Sin política, si no hay rutas admisibles se devuelve `ABSTENTION`. Solo se selecciona automáticamente la base (`SYNTHETIC_BASE`) si es la única ruta admisible. Una alternativa admisible única o cualquier conjunto con dos o más rutas admisibles requiere `REVIEW_REQUIRED`, incluso si incluye la base. El orden de los candidatos no altera esa decisión. El resultado conserva las evaluaciones y sus motivos.
 4. `render_synthetic` solo ejecuta una decisión sintética admisible sobre bytes fixture float64 L/R cuyo hash y tamaño coinciden. Devuelve pares finitos, incluyendo valores fuera de ±1, sin ajuste ni recorte. Un fallo no devuelve resultados parciales. Esta utilidad de pruebas conserva su resultado en memoria; no es el render por bloques de producción.
 
 <!-- /coderabbit-ai-generated:v1 -->
