@@ -82,9 +82,63 @@ class PruebaBTests(unittest.TestCase):
         result = self._prepare()
         candidates = result["branches"]["SDI"]["candidates"]
         self.assertEqual(candidates["subroformer"]["missing_fields"], ["checkpoint", "vocals.semantics_ref"])
+        self.assertEqual(candidates["subroformer"]["provenance"]["status"], "PARTIAL")
         self.assertNotIn("operations", candidates["subroformer"])
         self.assertEqual(result["sources"]["subroformer:vocals"]["status"], "OK")
         self.assertEqual(candidates["mel-band-roformer"]["status"], "MISSING_INPUT")
+        self.assertEqual(candidates["mel-band-roformer"]["provenance"]["status"], "UNKNOWN")
+
+    def test_elis_example_preserves_model_identity_without_accrediting_operations(self):
+        example = Path(__file__).resolve().parents[1] / "docs/validacion/elis-prueba-b.example.json"
+        self.data = json.loads(example.read_text(encoding="utf-8"))
+        self.data["mix"] = "mix.wav"
+        for slug, spec in self.data["families"].items():
+            for index, slot in enumerate(("instrumental", "vocals"), 1):
+                spec[slot]["path"] = self._wav(f"{slug}-{slot}.wav", 0.25 / index)
+        for route in self.data["prueba_a"]:
+            self.data["prueba_a"][route] = self._wav(f"A-{route}.wav", 0.5)
+        before = {p.name: p.read_bytes() for p in self.root.glob("*.wav")}
+        report = self._prepare()
+        self.assertEqual(len(report["sources"]), 13)
+        self.assertTrue(all(source["status"] == "OK" for source in report["sources"].values()))
+        self.assertFalse(report["audio_written"])
+        for field in ("samplewise_compatibility", "acoustic_alignment", "phase_fidelity", "polarity", "scale"):
+            self.assertEqual(report[field], "NOT_VERIFIED")
+        expected = {
+            "bs-polarformer": ("mt_163", "BS-PolarFormer", None),
+            "bs-roformer-124": ("mt_171", "BS-Roformer 124 bands", None),
+            "mel-band-roformer": ("mt_4", "Mel-Band v2024.10", "2024.10"),
+            "subroformer": ("mt_189", "SubRoformer", None),
+        }
+        for engine, slot in (("SDV", "instrumental"), ("SDI", "vocals")):
+            branch = report["branches"][engine]
+            self.assertEqual(branch["decision"], "ABSTAIN")
+            for slug, (model_id, model, version) in expected.items():
+                with self.subTest(engine=engine, slug=slug):
+                    candidate = branch["candidates"][slug]
+                    self.assertEqual(candidate["source"], f"{slug}:{slot}")
+                    self.assertEqual(candidate["provenance"], {
+                        "status": "IDENTIFIED", "model": model, "provider": "MVSEP",
+                        "model_id": model_id, "slot": slot, "version": version,
+                        "pass_id": None, "checkpoint": None, "config_sha256": None,
+                        "semantics_ref": self.data["families"][slug][slot]["semantics_ref"],
+                    })
+                    self.assertEqual(candidate["status"], "UNACCREDITED")
+                    self.assertEqual(candidate["missing_fields"], [
+                        "pass_id", "checkpoint", *([] if version else ["version"]), "config_sha256"
+                    ])
+                    self.assertNotIn("operations", candidate)
+        self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.glob("*.wav")})
+
+    def test_mvsep_rejects_model_id_as_pass_and_swapped_roles(self):
+        spec = self._family("bs-polarformer")
+        spec.update(provider="MVSEP", model_id="mt_163", pass_id="mt_163")
+        with self.assertRaisesRegex(ValueError, "model_id is not a pass identifier"):
+            self._prepare()
+        del spec["pass_id"]
+        spec["instrumental"]["slot"] = "vocals"
+        with self.assertRaisesRegex(ValueError, "expected instrumental"):
+            self._prepare()
 
     def test_mata_blocks_wrong_frame_count_and_truncation_per_source(self):
         spec = self._family("bs-polarformer")

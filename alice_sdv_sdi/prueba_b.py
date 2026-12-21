@@ -3,6 +3,7 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
+import re
 import stat
 import sys
 
@@ -24,6 +25,8 @@ _ROLES = {
 _BASELINES = {motor.Engine.SDV: ("rr-b", "rr-a-minus-d"),
               motor.Engine.SDI: ("k-e", "k-c-plus-d")}
 _PASS_FIELDS = ("pass_id", "provider", "model", "checkpoint", "version", "config_sha256")
+_PROVENANCE_FIELDS = (*_PASS_FIELDS, "model_id")
+_IDENTITY_FIELDS = ("provider", "model", "model_id", "slot", "semantics_ref")
 _AUDIO_SUBTYPES = {"PCM_16", "PCM_24", "PCM_32", "FLOAT", "DOUBLE"}
 
 
@@ -50,20 +53,39 @@ def _load(path):
     _text(job["song_id"], "song_id")
     _text(job["mix"], "mix")
     for slug, spec in _fields(job["families"], (), _FAMILIES, "families").items():
-        _fields(spec, (), (*_PASS_FIELDS, "instrumental", "vocals"), slug)
-        for field in _PASS_FIELDS:
+        _fields(spec, (), (*_PROVENANCE_FIELDS, "instrumental", "vocals"), slug)
+        for field in _PROVENANCE_FIELDS:
             if field in spec:
                 _text(spec[field], f"{slug}.{field}")
+        mvsep = spec.get("provider") == "MVSEP" and "model_id" in spec
+        if mvsep and not re.fullmatch(r"mt_[0-9]+", spec["model_id"]):
+            raise ValueError(f"{slug}.model_id: expected MVSEP mt_<digits>")
+        if "model_id" in spec and spec.get("pass_id") == spec["model_id"]:
+            raise ValueError(f"{slug}.pass_id: model_id is not a pass identifier")
         for key, _ in _ROLES.values():
             if key in spec:
                 stem = _fields(spec[key], ("path",), ("slot", "semantics_ref"), f"{slug}.{key}")
                 for field, value in stem.items():
                     _text(value, f"{slug}.{key}.{field}")
+                if mvsep and "slot" in stem and stem["slot"] != key:
+                    raise ValueError(f"{slug}.{key}.slot: expected {key}")
     references = _fields(job.get("prueba_a", {}), (),
                          (r for names in _BASELINES.values() for r in names), "prueba_a")
     for route, path in references.items():
         _text(path, f"prueba_a.{route}")
     return job
+
+
+def _provenance(spec, stem):
+    details = {field: spec.get(field) for field in _PROVENANCE_FIELDS}
+    details.update(slot=stem.get("slot"), semantics_ref=stem.get("semantics_ref"))
+    if all(details[field] is not None for field in _IDENTITY_FIELDS):
+        status = "IDENTIFIED"
+    elif any(value is not None for value in details.values()):
+        status = "PARTIAL"
+    else:
+        status = "UNKNOWN"
+    return {"status": status, **details}
 
 
 def prepare(path, config):
@@ -120,6 +142,7 @@ def prepare(path, config):
         "song_id": job["song_id"], "status": "REVIEW_REQUIRED", "sources": sources, "branches": {},
         "provenance": "USER_DECLARED", "samplewise_compatibility": "NOT_VERIFIED",
         "acoustic_alignment": "NOT_VERIFIED", "phase_fidelity": "NOT_VERIFIED",
+        "polarity": "NOT_VERIFIED", "scale": "NOT_VERIFIED",
         "spectrum_config": asdict(config),
         "audio_written": False,
     }
@@ -142,9 +165,11 @@ def prepare(path, config):
         for slug, family in _FAMILIES.items():
             spec = job["families"].get(slug, {})
             stem = spec.get(stem_key)
+            provenance = _provenance(spec, stem or {})
             result = branch["candidates"][slug] = {
                 "family": family.value, "required_role": role.value, "recipe_id": "direct",
                 "pass": {field: spec[field] for field in _PASS_FIELDS if field in spec},
+                "provenance": provenance,
             }
             if stem is None:
                 result.update(status="MISSING_INPUT", reason=f"Missing {stem_key} stem.")
@@ -159,7 +184,11 @@ def prepare(path, config):
             missing = [field for field in _PASS_FIELDS if field not in spec]
             missing.extend(f"{stem_key}.{field}" for field in ("slot", "semantics_ref") if field not in stem)
             if missing:
-                result.update(status="MISSING_PROVENANCE", missing_fields=missing)
+                if provenance["status"] == "IDENTIFIED":
+                    result.update(status="UNACCREDITED", missing_fields=missing,
+                                  reason="Model and role identified; execution provenance incomplete.")
+                else:
+                    result.update(status="MISSING_PROVENANCE", missing_fields=missing)
                 continue
             origin = motor.ModelRun(run=run, family=family, **{field: spec[field] for field in _PASS_FIELDS})
             candidate = motor.Candidate(

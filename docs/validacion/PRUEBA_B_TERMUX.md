@@ -21,27 +21,28 @@ El motor ya tiene la receta `direct`: para SDV planifica `Mix − instrumental`;
 
 Desde la raíz del checkout, usa un entorno Python con NumPy (MATA M3 se verificó con `numpy==2.5.5`); si hay FLAC, instala también los requisitos de lectura existentes en `mata/requirements.txt`. Reutiliza el Python de Termux que ejecutó la Prueba A. La versión concreta de NumPy disponible en tu dispositivo todavía no se probó con este comando.
 
-Crea `elis-prueba-b.json` en tu directorio de trabajo. Este ejemplo muestra la estructura, con un solo stem declarado. Sustituye las rutas por archivos de Elis; las rutas relativas se interpretan desde el JSON. Añade las otras familias con las claves de la tabla y sus pares `instrumental` y `vocals` por separado. Puedes empezar solo con `song_id`, `mix` y `"families": {}` para verificar el Mix.
+<!-- coderabbit-ai-generated:v1 -->
 
-```json
-{
-  "song_id": "Elis - Die Stadt",
-  "mix": "RUTA/Elis - Die Stadt.flac",
-  "families": {
-    "bs-roformer-124": {
-      "instrumental": {"path": "RUTA/stem-instrumental.wav"}
-    }
-  },
-  "prueba_a": {
-    "rr-b": "RUTA/SDV_rr-b.wav",
-    "rr-a-minus-d": "RUTA/SDV_rr-a-minus-d.wav",
-    "k-e": "RUTA/SDI_k-e.wav",
-    "k-c-plus-d": "RUTA/SDI_k-c-plus-d.wav"
-  }
-}
-```
+<!-- coderabbit-ai-generated-section:v1:f37669df09637d059a1975cc369b1f08726ae2896f500c96c4e32f4aebd30071 -->
 
-Para armar el plan canónico de cada candidato, completa bajo su familia: `pass_id`, `provider`, `model` (incluida la variante exacta), `checkpoint`, `version` y `config_sha256` (SHA-256 de la configuración efectiva). En cada stem, añade `slot` (identificador nativo) y `semantics_ref` (referencia al registro que identifica su rol completo). No rellenes estos campos con valores de otras canciones ni inventes metadatos. `prueba_a` es opcional y solo admite esos cuatro nombres.
+Copia el [ejemplo con los metadatos de Elis](elis-prueba-b.example.json) a `$HOME/elis-prueba-b.json`. Sustituye las rutas de ejemplo por tus archivos; las rutas relativas se interpretan desde el JSON. `prueba_a` es opcional. Para verificar solo el Mix, usa `"families": {}` y omite `prueba_a`.
+
+| Modelo declarado para Elis | `model_id` de MVSEP | `version` |
+|---|---|---|
+| BS-PolarFormer | `mt_163` | desconocida |
+| BS-Roformer 124 bands | `mt_171` | desconocida |
+| Mel-Band v2024.10 | `mt_4` | `2024.10` |
+| SubRoformer | `mt_189` | desconocida |
+
+Cada familia declara `provider`, `model` y `model_id`. Cada stem declara su propio `slot` (`instrumental` o `vocals`) y `semantics_ref`, que cita la convención del nombre como evidencia del rol declarado. El programa conserva esa referencia y no deduce una pasada a partir del nombre, del identificador `mt_…` ni del hash del WAV.
+
+El campo `provenance.status` del candidato informa si se identificaron modelo y rol (`IDENTIFIED`), si solo se aportó parte de la información (`PARTIAL`) o si no se aportaron datos de procedencia (`UNKNOWN`). Los valores no declarados salen como `null`, incluidos `pass_id`, `checkpoint`, `config_sha256` y `version` cuando no se conocen. No se inventan a partir de los nombres. Un candidato puede estar `IDENTIFIED` y resultar `UNACCREDITED`: si no están los datos de ejecución exigidos por el motor, `missing_fields` indica cuáles y no se construye la operación. Aunque los datos estén completos, sigue faltando la acreditación técnica y la decisión S02.
+
+Los ocho WAV de Elis se reportaron como FLOAT, estéreo y 44.100 Hz. La CLI conserva las verificaciones MATA originales; estos metadatos declarados no sustituyen una lectura ni acreditan polaridad, escala, alineación acústica o fidelidad de fase.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```sh
 job="$HOME/elis-prueba-b.json"
