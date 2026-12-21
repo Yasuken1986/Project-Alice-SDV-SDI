@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 import math
+import re
 from pathlib import Path
 import struct
 from tempfile import TemporaryFile
@@ -12,7 +13,7 @@ from typing import BinaryIO
 from .streaming import Block, ReadFailure, ReadInterrupted, Result, Status, read_audio
 
 _PAIR = struct.Struct("<dd")
-METHOD = "rms-pearson-thirds-v1"
+METHOD = "rms-pearson-thirds-v2"
 
 
 class Correspondence(str, Enum):
@@ -21,18 +22,48 @@ class Correspondence(str, Enum):
     INSUFFICIENT = "insufficient"
 
 
+class Provenance(str, Enum):
+    SYNTHETIC = "synthetic"
+    INDEPENDENT_REFERENCE = "independent_reference"
+
+
+class Scope(str, Enum):
+    SYNTHETIC_TEST = "synthetic_test"
+    REFERENCE_VALIDATION = "reference_validation"
+    REAL_OUTPUT = "real_output"
+
+
 @dataclass(frozen=True)
 class Calibration:
-    """Decision criteria supplied by the caller, with a calibration reference."""
+    """Criteria and claimed provenance; an artifact digest is not authorization."""
 
     min_correlation: float
     min_peak_gap: float
-    reference: str
+    provenance: Provenance
+    scope: Scope
+    artifact_sha256: str
 
     def __post_init__(self) -> None:
         if (not 0 < self.min_correlation <= 1 or not 0 < self.min_peak_gap <= 2
-                or not self.reference.strip()):
-            raise ValueError("positive correlation and peak gap cutoffs and calibration reference required")
+                or not isinstance(self.provenance, Provenance) or not isinstance(self.scope, Scope)
+                or not re.fullmatch(r"[0-9a-f]{64}", self.artifact_sha256)):
+            raise ValueError("calibration needs cutoffs, structured provenance and scope, and an artifact SHA-256")
+        if self.provenance is Provenance.SYNTHETIC and self.scope is not Scope.SYNTHETIC_TEST:
+            raise ValueError("synthetic provenance is restricted to synthetic tests")
+
+
+@dataclass(frozen=True)
+class TailEvidence:
+    start_frame: int
+    end_frame: int
+    compared_frames: int
+    equal: tuple[bool, bool]
+    active: tuple[bool, bool]
+
+    @property
+    def consistent(self) -> bool:
+        return (self.compared_frames == self.end_frame - self.start_frame
+                and all(self.equal) and all(self.active))
 
 
 @dataclass(frozen=True)
@@ -59,8 +90,18 @@ class TemporalEvidence:
     max_lag_hops: int
     calibration: Calibration | None
     regions: tuple[RegionEvidence, ...] = ()
+    tail: TailEvidence | None = None
+    synthetic_outcome: Correspondence | None = None
     method: str = METHOD
     sample_exact_verified: bool = False
+
+    @property
+    def comparison_intervals(self) -> tuple[tuple[int, int], ...]:
+        """Mix support for the lag grid, plus the paired zero-lag tail."""
+        intervals = tuple((r.start_frame, r.end_frame) for r in self.regions if r.channel == "L")
+        if self.tail:
+            intervals += ((self.tail.start_frame, self.tail.start_frame + self.tail.compared_frames),)
+        return intervals
 
     @property
     def hop_frames(self) -> int:
@@ -70,8 +111,9 @@ class TemporalEvidence:
 class _Envelope:
     """Write one pair of RMS values per window, including a partial tail."""
 
-    def __init__(self, spool: BinaryIO, window: int):
+    def __init__(self, spool: BinaryIO, window: int, tail_spool: BinaryIO | None = None):
         self.spool = spool
+        self.tail_spool = tail_spool
         self.window = window
         self.frames = self.count = self.windows = 0
         self.peak = [0.0, 0.0]
@@ -81,7 +123,11 @@ class _Envelope:
     def consume(self, block: Block) -> None:
         if block.start != self.frames or block.continuity != "contiguous":
             raise ValueError("discontinuous RMS input")
-        for pair in block.frames():
+        tail_bytes = bytearray()
+        tail_start = block.info.frames // self.window * self.window if block.info else block.end
+        for frame, pair in enumerate(block.frames(), block.start):
+            if self.tail_spool is not None and frame >= tail_start:
+                tail_bytes.extend(_PAIR.pack(*pair))
             self.count += 1
             for ch, value in enumerate(pair):
                 # Scaled sum of squares avoids overflow for finite float64 WAV.
@@ -94,6 +140,8 @@ class _Envelope:
                     self.squares[ch] += (magnitude / scale) ** 2
             if self.count == self.window:
                 self.flush()
+        if tail_bytes and self.tail_spool.write(tail_bytes) != len(tail_bytes):
+            raise OSError("incomplete tail scratch write")
         self.frames += block.count
 
     def flush(self) -> None:
@@ -160,6 +208,22 @@ def _scores(mix: _Envelope, output: _Envelope, start: int, stop: int,
     return tuple(evidence)
 
 
+def _compare_tail(mix: BinaryIO, output: BinaryIO, start: int, end: int) -> TailEvidence:
+    mix.seek(0)
+    output.seek(0)
+    equal, active = [True, True], [False, False]
+    compared = 0
+    for _ in range(start, end):
+        x, y = mix.read(_PAIR.size), output.read(_PAIR.size)
+        if len(x) != _PAIR.size or len(y) != _PAIR.size:
+            break
+        for ch, (left, right) in enumerate(zip(_PAIR.unpack(x), _PAIR.unpack(y))):
+            equal[ch] &= left == right
+            active[ch] |= left != 0 and right != 0
+        compared += 1
+    return TailEvidence(start, end, compared, tuple(equal), tuple(active))
+
+
 def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
                           window_frames: int, max_lag_hops: int,
                           calibration: Calibration | None = None,
@@ -170,15 +234,20 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
     if type(max_lag_hops) is not int or max_lag_hops < 1:
         raise ValueError("max_lag_hops must be a positive integer")
     mix = output = None
+    tail = None
+    criteria = calibration if calibration and calibration.scope is Scope.SYNTHETIC_TEST else None
 
     def report(status: Correspondence, reason: str,
-               regions: tuple[RegionEvidence, ...] = ()) -> TemporalEvidence:
+               regions: tuple[RegionEvidence, ...] = (),
+               synthetic: Correspondence | None = None) -> TemporalEvidence:
         return TemporalEvidence(status, reason, str(mix_path), str(output_path), mix, output,
-                                window_frames, max_lag_hops, calibration, regions)
+                                window_frames, max_lag_hops, calibration, regions, tail, synthetic)
 
     try:
-        with TemporaryFile() as mix_spool, TemporaryFile() as output_spool:
-            envelopes = (_Envelope(mix_spool, window_frames), _Envelope(output_spool, window_frames))
+        with (TemporaryFile() as mix_spool, TemporaryFile() as output_spool,
+              TemporaryFile() as mix_tail, TemporaryFile() as output_tail):
+            envelopes = (_Envelope(mix_spool, window_frames, mix_tail),
+                         _Envelope(output_spool, window_frames, output_tail))
             for index, (path, envelope) in enumerate(zip((mix_path, output_path), envelopes)):
                 try:
                     result = read_audio(path, envelope.consume, block_frames=block_frames)
@@ -201,6 +270,9 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
                     output.info.sample_rate, output.info.channels, output.info.frames):
                 return report(Correspondence.NOT_VERIFIED, "incompatible geometry")
             total = mix.info.frames // window_frames
+            tail_start = total * window_frames
+            if tail_start < mix.info.frames:
+                tail = _compare_tail(mix_tail, output_tail, tail_start, mix.info.frames)
             margin = max_lag_hops
             usable = total - 2 * margin
             # Two pairs give |r|=1 whenever defined; require at least three
@@ -209,14 +281,21 @@ def verify_correspondence(mix_path: str | Path, output_path: str | Path, *,
                 return report(Correspondence.INSUFFICIENT, "too few comparable full windows per region")
             bounds = [margin + usable * i // 3 for i in range(4)]
             regions = tuple(e for a, b in zip(bounds, bounds[1:])
-                            for e in _scores(*envelopes, a, b, margin, calibration))
-            if calibration is None:
-                return report(Correspondence.INSUFFICIENT, "no calibrated decision criteria", regions)
-            if not all(e.decisive for e in regions):
-                return report(Correspondence.INSUFFICIENT, "ambiguous or insufficient channel/region evidence", regions)
-            lags = {e.best_lag_frames for e in regions}
-            if lags != {0}:
-                return report(Correspondence.NOT_VERIFIED, "nonzero or inconsistent regional lags", regions)
-            return report(Correspondence.VERIFIED, "zero lag on the RMS grid only", regions)
+                            for e in _scores(*envelopes, a, b, margin, criteria))
+            status = Correspondence.INSUFFICIENT
+            if criteria is None:
+                reason = "no validated and authorized operational calibration"
+            elif not all(e.decisive for e in regions):
+                reason = "ambiguous or insufficient channel/region evidence"
+            elif {e.best_lag_frames for e in regions} != {0}:
+                status = Correspondence.NOT_VERIFIED
+                reason = "nonzero or inconsistent regional lags in synthetic diagnostic"
+            elif tail is not None and not tail.consistent:
+                reason = "partial tail lacks consistent active zero-lag evidence"
+            else:
+                status = Correspondence.VERIFIED
+                reason = "zero lag on the RMS grid in synthetic diagnostic only"
+            return report(Correspondence.INSUFFICIENT, reason, regions,
+                          status if criteria is not None else None)
     except (OSError, struct.error, KeyboardInterrupt) as exc:
         return report(Correspondence.INSUFFICIENT, f"measurement interrupted or failed: {type(exc).__name__}: {exc}")

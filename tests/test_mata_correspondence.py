@@ -26,7 +26,9 @@ class CorrespondenceTest(unittest.TestCase):
                        for _ in range(90)]
         # Synthetic-only: planted peaks have r=1 and independently generated
         # neighboring windows are decorrelated. These are not MVSEP cutoffs.
-        self.calibration = temporal.Calibration(.99, .1, "planted synthetic lags only")
+        self.calibration = temporal.Calibration(
+            .99, .1, temporal.Provenance.SYNTHETIC, temporal.Scope.SYNTHETIC_TEST,
+            hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
 
     def write(self, path, values, tail=0):
         last = values[-1] if values else (0, 0)
@@ -48,7 +50,10 @@ class CorrespondenceTest(unittest.TestCase):
         self.write(self.output, [(l * 4, r / 2) for l, r in self.signal], tail=5)
         before = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.mix, self.output)]
         a, b = self.verify(), self.verify(block_frames=64)
-        self.assertIs(a.status, temporal.Correspondence.VERIFIED)
+        self.assertIs(a.status, temporal.Correspondence.INSUFFICIENT)
+        self.assertIs(a.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+        self.assertEqual(a.tail, b.tail)
+        self.assertEqual(a.tail.equal, (False, False))
         self.assertFalse(a.sample_exact_verified)
         self.assertEqual(a.regions, b.regions)
         self.assertEqual([e.best_lag_frames for e in a.regions], [0] * 6)
@@ -65,7 +70,8 @@ class CorrespondenceTest(unittest.TestCase):
                                      * self.window, dtype="int32")
         self.write(self.output, self.signal)
         result = self.verify()
-        self.assertIs(result.status, temporal.Correspondence.VERIFIED)
+        self.assertIs(result.status, temporal.Correspondence.INSUFFICIENT)
+        self.assertIs(result.synthetic_outcome, temporal.Correspondence.VERIFIED)
         self.assertEqual((result.mix.info.container, result.output.info.container), ("FLAC", "WAV"))
 
     def test_known_positive_and_negative_lags_including_search_boundary(self):
@@ -76,7 +82,7 @@ class CorrespondenceTest(unittest.TestCase):
             self.write(self.output, shifted)
             with self.subTest(lag=lag):
                 result = self.verify()
-                self.assertIs(result.status, temporal.Correspondence.NOT_VERIFIED)
+                self.assertIs(result.synthetic_outcome, temporal.Correspondence.NOT_VERIFIED)
                 self.assertEqual([r.best_lag_frames for r in result.regions], [8 * lag] * 6)
                 self.assertEqual({r.pairs_per_lag for r in result.regions}, {28})
                 self.assertTrue(all(len(r.scores) == 7 for r in result.regions))
@@ -86,10 +92,10 @@ class CorrespondenceTest(unittest.TestCase):
         delayed = [(0, 0)] + self.signal[:-1]
         self.write(self.output, [(l, dr) for (l, _), (_, dr) in zip(self.signal, delayed)])
         result = self.verify()
-        self.assertIs(result.status, temporal.Correspondence.NOT_VERIFIED)
+        self.assertIs(result.synthetic_outcome, temporal.Correspondence.NOT_VERIFIED)
         self.assertEqual([r.best_lag_frames for r in result.regions], [0, 8] * 3)
         self.write(self.output, self.signal)
-        self.assertIs(self.verify().status, temporal.Correspondence.VERIFIED)
+        self.assertIs(self.verify().synthetic_outcome, temporal.Correspondence.VERIFIED)
 
     def test_periodic_ties_and_silence_abstain(self):
         for signal in ([(0, 0)] * 90, [(1, 0), (0, 1)] * 45):
@@ -113,6 +119,60 @@ class CorrespondenceTest(unittest.TestCase):
         self.write(self.mix, self.signal)
         self.write(self.output, self.signal, tail=1)
         self.assertIs(self.verify().status, temporal.Correspondence.NOT_VERIFIED)
+
+    def test_divisible_and_partial_coverage_at_song_limits(self):
+        for tail in (0, 1, 5):
+            with self.subTest(tail=tail):
+                self.write(self.mix, self.signal, tail=tail)
+                self.write(self.output, self.signal, tail=tail)
+                a, b = self.verify(block_frames=1), self.verify(block_frames=721)
+                self.assertIs(a.status, temporal.Correspondence.INSUFFICIENT)
+                self.assertIs(a.synthetic_outcome, temporal.Correspondence.VERIFIED)
+                self.assertEqual(a.regions, b.regions)
+                self.assertEqual(a.comparison_intervals, b.comparison_intervals)
+                self.assertEqual(a.tail, b.tail)
+                self.assertEqual(a.mix.completed_frames, 720 + tail)
+                self.assertEqual(a.comparison_intervals[:3], ((24, 248), (248, 472), (472, 696)))
+                if tail:
+                    self.assertEqual(a.comparison_intervals[-1], (720, 720 + tail))
+                    self.assertEqual(a.tail.compared_frames, tail)
+                    self.assertTrue(a.tail.consistent)
+                else:
+                    self.assertIsNone(a.tail)
+                    self.assertEqual(len(a.comparison_intervals), 3)
+
+    def test_only_tail_differs_even_when_its_rms_is_identical(self):
+        self.write(self.mix, self.signal, tail=1)
+        frames = [pair for pair in self.signal for _ in range(self.window)]
+        l, r = self.signal[-1]
+        self.write_frames(self.output, frames + [(l, -r)])
+        result = self.verify()
+        self.assertTrue(all(e.decisive and e.best_lag_frames == 0 for e in result.regions))
+        self.assertEqual(result.tail.equal, (True, False))
+        self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+
+    def test_silent_tail_is_inconclusive(self):
+        frames = [pair for pair in self.signal for _ in range(self.window)]
+        self.write_frames(self.mix, frames + [(0, 0)])
+        self.write_frames(self.output, frames + [(0, 0)])
+        result = self.verify()
+        self.assertEqual(result.tail.active, (False, False))
+        self.assertIs(result.synthetic_outcome, temporal.Correspondence.INSUFFICIENT)
+
+    def test_claimed_real_calibration_cannot_enable_operational_verification(self):
+        with self.assertRaises(ValueError):
+            replace(self.calibration, scope=temporal.Scope.REAL_OUTPUT)
+        with self.assertRaises(ValueError):
+            replace(self.calibration, artifact_sha256="free text")
+        real_claim = replace(self.calibration, scope=temporal.Scope.REAL_OUTPUT,
+                             provenance=temporal.Provenance.INDEPENDENT_REFERENCE)
+        self.write(self.mix, self.signal, tail=1)
+        self.write(self.output, self.signal, tail=1)
+        result = self.verify(calibration=real_claim)
+        self.assertIs(result.status, temporal.Correspondence.INSUFFICIENT)
+        self.assertIsNone(result.synthetic_outcome)
+        self.assertTrue(result.tail.consistent)
+        self.assertFalse(any(e.decisive for e in result.regions))
 
     def test_partial_final_window_is_measured_without_padding(self):
         self.write_frames(self.mix, [(0, 0)] * 8 + [(3, 4), (3, 4)])
