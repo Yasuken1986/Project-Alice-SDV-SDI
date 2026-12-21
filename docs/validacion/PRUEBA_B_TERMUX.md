@@ -34,9 +34,32 @@ Copia el [ejemplo con los metadatos de Elis](elis-prueba-b.example.json) a `$HOM
 | Mel-Band v2024.10 | `mt_4` | `2024.10` |
 | SubRoformer | `mt_189` | desconocida |
 
-Cada familia declara `provider`, `model` y `model_id`. Cada stem declara su propio `slot` (`instrumental` o `vocals`) y `semantics_ref`, que cita la convención del nombre como evidencia del rol declarado. El programa conserva esa referencia y no deduce una pasada a partir del nombre, del identificador `mt_…` ni del hash del WAV.
+<!-- coderabbit-ai-generated:v1 -->
 
-El campo `provenance.status` del candidato informa si se identificaron modelo y rol (`IDENTIFIED`), si solo se aportó parte de la información (`PARTIAL`) o si no se aportaron datos de procedencia (`UNKNOWN`). Los valores no declarados salen como `null`, incluidos `pass_id`, `checkpoint`, `config_sha256` y `version` cuando no se conocen. No se inventan a partir de los nombres. Un candidato puede estar `IDENTIFIED` y resultar `UNACCREDITED`: si no están los datos de ejecución exigidos por el motor, `missing_fields` indica cuáles y no se construye la operación. Aunque los datos estén completos, sigue faltando la acreditación técnica y la decisión S02.
+<!-- coderabbit-ai-generated-section:v1:0d12a8be327a24dd6fa8cdbe568ea29d864aa6ddee41789bca69c75e68af8a29 -->
+
+### Dónde declarar la procedencia
+
+La configuración exige `song_id`, `mix` y `families`, y admite `prueba_a`. No hay una sección de entrada llamada `provenance`: ese objeto se genera en el informe. Si las ocho entradas de los stems solo tienen `path` y sus familias tampoco declaran datos de procedencia, las ocho saldrán como `UNKNOWN`. Conserva las rutas de tu configuración y agrega solo los campos verificables del ejemplo.
+
+| Ubicación en el JSON | Campos y significado |
+|---|---|
+| `families.<familia>` | `provider`, `model` y `model_id` identifican el modelo declarado. Un identificador MVSEP como `mt_163` identifica el modelo; no identifica el pase que produjo el archivo. |
+| `families.<familia>.pass_id` | Identidad de ese pase concreto, si la tienes registrada. |
+| `families.<familia>` | `checkpoint` identifica el artefacto del modelo; `version` es la versión registrada; `config_sha256` es el SHA-256 de la configuración efectiva (64 caracteres hexadecimales en minúscula, no el hash del WAV). Declara cada campo solo si cuentas con su evidencia. |
+| `families.<familia>.instrumental` / `families.<familia>.vocals` | Cada rol tiene su propio `path` obligatorio. `slot` declara el rol de esa salida. `semantics_ref` referencia la fuente concreta que confirma su significado, como un manifiesto del proveedor o el nombre exacto acompañado de una convención que confirme el rol. Si no tienes esa referencia, usa `null`. |
+
+Para los campos de procedencia, omitirlos equivale a `null`. Un campo de ruta obligatorio no puede ser `null`. El [ejemplo de Elis](elis-prueba-b.example.json) deja sin completar los pases, checkpoints, hashes de configuración y referencias semánticas. Solo Mel-Band declara una versión, `2024.10`.
+
+- `IDENTIFIED`: constan proveedor, modelo, ID del modelo, rol y su referencia semántica. Este estado describe la identidad declarada y no exige que se conozcan el pase, el checkpoint o la configuración.
+- `PARTIAL`: hay algún dato, pero no todos los anteriores. Por ejemplo, el modelo y el rol figuran en la configuración, pero `semantics_ref` es `null`.
+- `UNKNOWN`: no se declaró ningún dato de procedencia.
+
+`enrich` recalcula solo `provenance`. La decisión `ABSTAIN`, el estado histórico del candidato y sus `missing_fields` siguen tal como quedaron en el informe original. Ninguno de los tres estados acredita compatibilidad acústica ni habilita una resta.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Los ocho WAV de Elis se reportaron como FLOAT, estéreo y 44.100 Hz. La CLI conserva las verificaciones MATA originales; estos metadatos declarados no sustituyen una lectura ni acreditan polaridad, escala, alineación acústica o fidelidad de fase.
 

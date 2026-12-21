@@ -6,61 +6,76 @@
       "provider": "MVSEP",
       "model": "BS-PolarFormer",
       "model_id": "mt_163",
+      "pass_id": null,
+      "checkpoint": null,
+      "version": null,
+      "config_sha256": null,
       "instrumental": {
         "path": "RUTA/bs-polarformer-instrumental.wav",
         "slot": "instrumental",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_163, rol instrumental."
+        "semantics_ref": null
       },
       "vocals": {
         "path": "RUTA/bs-polarformer-vocals.wav",
         "slot": "vocals",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_163, rol vocals."
+        "semantics_ref": null
       }
     },
     "bs-roformer-124": {
       "provider": "MVSEP",
       "model": "BS-Roformer 124 bands",
       "model_id": "mt_171",
+      "pass_id": null,
+      "checkpoint": null,
+      "version": null,
+      "config_sha256": null,
       "instrumental": {
         "path": "RUTA/bs-roformer-124-instrumental.wav",
         "slot": "instrumental",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_171, rol instrumental."
+        "semantics_ref": null
       },
       "vocals": {
         "path": "RUTA/bs-roformer-124-vocals.wav",
         "slot": "vocals",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_171, rol vocals."
+        "semantics_ref": null
       }
     },
     "mel-band-roformer": {
       "provider": "MVSEP",
       "model": "Mel-Band v2024.10",
       "model_id": "mt_4",
+      "pass_id": null,
+      "checkpoint": null,
       "version": "2024.10",
+      "config_sha256": null,
       "instrumental": {
         "path": "RUTA/mel-band-roformer-instrumental.wav",
         "slot": "instrumental",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_4, rol instrumental."
+        "semantics_ref": null
       },
       "vocals": {
         "path": "RUTA/mel-band-roformer-vocals.wav",
         "slot": "vocals",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_4, rol vocals."
+        "semantics_ref": null
       }
     },
     "subroformer": {
       "provider": "MVSEP",
       "model": "SubRoformer",
       "model_id": "mt_189",
+      "pass_id": null,
+      "checkpoint": null,
+      "version": null,
+      "config_sha256": null,
       "instrumental": {
         "path": "RUTA/subroformer-instrumental.wav",
         "slot": "instrumental",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_189, rol instrumental."
+        "semantics_ref": null
       },
       "vocals": {
         "path": "RUTA/subroformer-vocals.wav",
         "slot": "vocals",
-        "semantics_ref": "Convención del nombre del WAV MVSEP de Elis - Die Stadt: mt_189, rol vocals."
+        "semantics_ref": null
       }
     }
   },

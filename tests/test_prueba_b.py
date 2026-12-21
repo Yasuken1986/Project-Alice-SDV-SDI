@@ -118,14 +118,15 @@ class PruebaBTests(unittest.TestCase):
                     candidate = branch["candidates"][slug]
                     self.assertEqual(candidate["source"], f"{slug}:{slot}")
                     self.assertEqual(candidate["provenance"], {
-                        "status": "IDENTIFIED", "model": model, "provider": "MVSEP",
+                        "status": "PARTIAL", "model": model, "provider": "MVSEP",
                         "model_id": model_id, "slot": slot, "version": version,
                         "pass_id": None, "checkpoint": None, "config_sha256": None,
-                        "semantics_ref": self.data["families"][slug][slot]["semantics_ref"],
+                        "semantics_ref": None,
                     })
-                    self.assertEqual(candidate["status"], "UNACCREDITED")
+                    self.assertEqual(candidate["status"], "MISSING_PROVENANCE")
                     self.assertEqual(candidate["missing_fields"], [
-                        "pass_id", "checkpoint", *([] if version else ["version"]), "config_sha256"
+                        "pass_id", "checkpoint", *([] if version else ["version"]), "config_sha256",
+                        f"{slot}.semantics_ref",
                     ])
                     self.assertNotIn("operations", candidate)
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.glob("*.wav")})

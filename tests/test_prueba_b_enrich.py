@@ -54,7 +54,10 @@ class EnrichTests(unittest.TestCase):
         self.report.write_text(json.dumps(self.saved), encoding="utf-8")
 
     def test_only_nested_provenance_changes_and_only_json_is_opened(self):
-        del self.config["families"]["subroformer"]["vocals"]["semantics_ref"]
+        for spec in self.config["families"].values():
+            for slot in ("instrumental", "vocals"):
+                spec[slot]["semantics_ref"] = f"fixture:verified-{slot}"
+        self.config["families"]["subroformer"]["vocals"]["semantics_ref"] = None
         self._write()
         original = self.report.read_bytes()
         real_open = Path.open
@@ -86,6 +89,25 @@ class EnrichTests(unittest.TestCase):
                 self.assertEqual(p["status"], "PARTIAL" if p["semantics_ref"] is None else "IDENTIFIED")
         self.assertEqual(result, self.saved)
         self.assertEqual(self.report.read_bytes(), original)
+
+    def test_path_only_and_explicit_nulls_both_report_unknown(self):
+        for slug, spec in self.config["families"].items():
+            stems = {slot: {"path": spec[slot]["path"]} for slot in ("instrumental", "vocals")}
+            if slug == "subroformer":
+                for stem in stems.values():
+                    stem.update(slot=None, semantics_ref=None)
+                stems.update(provider=None, model=None, model_id=None, pass_id=None,
+                             checkpoint=None, version=None, config_sha256=None)
+            self.config["families"][slug] = stems
+        self._write()
+        prueba_b.enrich(self.report, self.job, self.out)
+        result = json.loads(self.out.read_text())
+        for branch in result["branches"].values():
+            self.assertEqual(branch["decision"], "ABSTAIN")
+            for candidate in branch["candidates"].values():
+                provenance = candidate["provenance"]
+                self.assertEqual(provenance["status"], "UNKNOWN")
+                self.assertTrue(all(value is None for key, value in provenance.items() if key != "status"))
 
     def test_legacy_report_via_cli_preserves_absent_flags(self):
         del self.saved["polarity"], self.saved["scale"]
@@ -119,6 +141,8 @@ class EnrichTests(unittest.TestCase):
             ("candidates", lambda: self.saved["branches"]["SDI"].update(candidates=[])),
             ("family", lambda: self.config["families"].update(other={})),
             ("model_id", lambda: self.config["families"]["subroformer"].update(model_id="fake")),
+            ("configuration digest", lambda: self.config["families"]["subroformer"].update(config_sha256="fake")),
+            ("null path", lambda: self.config["families"]["subroformer"]["vocals"].update(path=None)),
             ("file mismatch", lambda: self.config["families"]["subroformer"]["vocals"].update(path="else.wav")),
         ):
             with self.subTest(label=label):

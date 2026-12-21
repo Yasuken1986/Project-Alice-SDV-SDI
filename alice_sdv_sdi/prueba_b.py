@@ -45,6 +45,13 @@ def _text(value, label):
     return value
 
 
+def _drop_unknown_fields(record, fields):
+    # Internally use a single representation for omitted and explicitly null fields.
+    for field in fields:
+        if field in record and record[field] is None:
+            del record[field]
+
+
 def _load(path):
     with path.open("rb") as stream:
         raw = stream.read(65_537)
@@ -56,6 +63,7 @@ def _load(path):
     _text(job["mix"], "mix")
     for slug, spec in _fields(job["families"], (), _FAMILIES, "families").items():
         _fields(spec, (), (*_PROVENANCE_FIELDS, "instrumental", "vocals"), slug)
+        _drop_unknown_fields(spec, _PROVENANCE_FIELDS)
         for field in _PROVENANCE_FIELDS:
             if field in spec:
                 _text(spec[field], f"{slug}.{field}")
@@ -64,9 +72,12 @@ def _load(path):
             raise ValueError(f"{slug}.model_id: expected MVSEP mt_<digits>")
         if "model_id" in spec and spec.get("pass_id") == spec["model_id"]:
             raise ValueError(f"{slug}.pass_id: model_id is not a pass identifier")
+        if "config_sha256" in spec and not re.fullmatch(r"[0-9a-f]{64}", spec["config_sha256"]):
+            raise ValueError(f"{slug}.config_sha256: expected 64 lowercase hexadecimal digits")
         for key, _ in _ROLES.values():
             if key in spec:
                 stem = _fields(spec[key], ("path",), ("slot", "semantics_ref"), f"{slug}.{key}")
+                _drop_unknown_fields(stem, ("slot", "semantics_ref"))
                 for field, value in stem.items():
                     _text(value, f"{slug}.{key}.{field}")
                 if mvsep and "slot" in stem and stem["slot"] != key:
