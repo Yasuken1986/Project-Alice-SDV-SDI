@@ -10,7 +10,7 @@ from unittest.mock import patch
 from mata.streaming import Block, Continuity, MAX_BLOCK_FRAMES, ReadFailure, ReadInterrupted, Status, read_wav
 
 
-def wav(path, frames, rate=48000):
+def wav(path, frames, rate=44100):
     data = b"".join(struct.pack("<ff", *frame) for frame in frames)
     path.write_bytes(struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + len(data), b"WAVE",
                                  b"fmt ", 16, 3, 2, rate, rate * 8, 8, 32,
@@ -18,7 +18,7 @@ def wav(path, frames, rate=48000):
 
 
 def block(index, start, count=2):
-    return Block(index, start, count, 48000, struct.pack("<ff", 0.25, -0.5) * count)
+    return Block(index, start, count, 44100, struct.pack("<ff", 0.25, -0.5) * count)
 
 
 class StreamingTest(unittest.TestCase):
@@ -39,33 +39,33 @@ class StreamingTest(unittest.TestCase):
                          [(0, 0, 2, 2, "contiguous"), (1, 2, 4, 2, "contiguous"),
                           (2, 4, 5, 1, "contiguous")])
         self.assertEqual([frame for b in blocks for frame in b.frames()], frames)
-        self.assertTrue(all(b.channels == ("L", "R") and b.sample_rate == 48000 for b in blocks))
+        self.assertTrue(all(b.channels == ("L", "R") and b.sample_rate == 44100 for b in blocks))
         self.assertEqual(result.sha256, before)
         self.assertEqual(hashlib.sha256(self.path.read_bytes()).hexdigest(), before)
 
     def test_valid_continuity_and_exact_end(self):
-        tracker = Continuity(4, 48000)
+        tracker = Continuity(4, 44100)
         tracker.accept(block(0, 0))
         tracker.accept(block(1, 2))
         self.assertEqual(tracker.finish(end_verified=True).status, Status.COMPLETE)
 
     def test_partial_and_unverified_end_are_incomplete(self):
-        t = Continuity(4, 48000)
+        t = Continuity(4, 44100)
         t.accept(block(0, 0))
         result = t.finish(end_verified=True)
         self.assertEqual((result.status, result.completed_frames, result.affected_start, result.affected_end),
                          (Status.INCOMPLETE, 2, 2, 4))
-        t = Continuity(2, 48000)
+        t = Continuity(2, 44100)
         t.accept(block(0, 0))
         self.assertEqual(t.finish(end_verified=False).status, Status.INCOMPLETE)
 
     def test_unknown_expected_length(self):
-        t = Continuity(None, 48000)
+        t = Continuity(None, 44100)
         t.accept(block(0, 0))
         self.assertEqual(t.finish(end_verified=True).status, Status.UNKNOWN)
 
     def assert_anomaly(self, sequence, message, prefix):
-        tracker = Continuity(10, 48000)
+        tracker = Continuity(10, 44100)
         with self.assertRaises(ReadFailure) as caught:
             for item in sequence:
                 tracker.accept(item)
@@ -94,12 +94,12 @@ class StreamingTest(unittest.TestCase):
         self.assert_anomaly([block(0, 0), block(2, 2)], "skipped block index", 2)
 
     def test_invalid_and_nonfinite_blocks(self):
-        self.assert_anomaly([Block(0, 0, 0, 48000, b"")], "invalid block", 0)
-        self.assert_anomaly([Block(0, 0, 1, 48000, struct.pack("<ff", float("nan"), 0.0))],
+        self.assert_anomaly([Block(0, 0, 0, 44100, b"")], "invalid block", 0)
+        self.assert_anomaly([Block(0, 0, 1, 44100, struct.pack("<ff", float("nan"), 0.0))],
                             "non-finite sample", 0)
 
     def test_beyond_expected(self):
-        t = Continuity(1, 48000)
+        t = Continuity(1, 44100)
         with self.assertRaises(ReadFailure) as caught:
             t.accept(block(0, 0))
         self.assertEqual(caught.exception.result.reason, "block beyond expected end")
@@ -185,7 +185,7 @@ class StreamingTest(unittest.TestCase):
             payload = struct.pack("<ff", 0.25, -0.5) * 1000
             with self.path.open("wb") as stream:
                 stream.write(struct.pack("<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + n * 8, b"WAVE",
-                                         b"fmt ", 16, 3, 2, 48000, 384000, 8, 32, b"data", n * 8))
+                                         b"fmt ", 16, 3, 2, 44100, 352800, 8, 32, b"data", n * 8))
                 for _ in range(n // 1000):
                     stream.write(payload)
         def peak(n):

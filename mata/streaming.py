@@ -1,11 +1,12 @@
-"""Read-only, bounded-memory stereo WAV streaming and fail-closed coverage.
+"""Read-only, bounded-memory stereo WAV and FLAC streaming.
 
-This module supports RIFF/WAVE IEEE float32 stereo at its native sample rate.
-The input format is intentionally limited; unsupported formats fail explicitly.
+The file reader supports 44.1 kHz stereo and validates coverage independently
+of acoustic analysis or presentation. Unsupported encodings fail explicitly.
 Frame intervals are zero-based and half-open. A complete result certifies only
 this read, never acoustic analysis, temporal alignment or adaptive eligibility.
 
-At most one configured block (<= MAX_BLOCK_FRAMES), fixed-size hash buffers,
+A fixed number of configured block buffers (<= MAX_BLOCK_FRAMES each),
+fixed-size hash buffers,
 and constant-sized progress/first-failure metadata are retained here. The
 consumer must not retain blocks if it needs the same memory bound. Hashing and
 metadata checks detect changes but cannot guarantee an immutable input against
@@ -13,18 +14,39 @@ an adversary modifying and restoring it during the read.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from contextlib import contextmanager
+from dataclasses import dataclass, replace
 from enum import Enum
 import hashlib
 import math
 import os
 from pathlib import Path
+from stat import S_ISREG
 import struct
+import sys
 from typing import Callable, Iterator
 
 MAX_BLOCK_FRAMES = 65536
 FRAME_BYTES = 8
 FORMAT = "wav-ieee-float32-le-stereo"
+RATE = 44100
+
+
+@dataclass(frozen=True)
+class AudioInfo:
+    container: str
+    subtype: str
+    bits: int
+    sample_rate: int
+    channels: int
+    frames: int
+    size_bytes: int
+    storage_bits: int
+    numeric_type: str = "float64"
+
+    @property
+    def frame_bytes(self) -> int:
+        return self.storage_bits // 8 * self.channels
 
 
 class Status(str, Enum):
@@ -46,13 +68,29 @@ class Block:
     format: str = FORMAT
     continuity: str = "contiguous"
 
+    info: AudioInfo | None = None
+
     @property
     def end(self) -> int:
         return self.start + self.count
 
     def frames(self) -> Iterator[tuple[float, float]]:
         """Yield original L/R pairs without changing gain or channel order."""
-        return struct.iter_unpack("<ff", self.data)
+        if self.info is None or self.info.subtype == "FLOAT":
+            return struct.iter_unpack("<ff", self.data)
+        if self.info.subtype == "DOUBLE":
+            return struct.iter_unpack("<dd", self.data)
+        width = self.info.storage_bits // 8
+        scale = 1 << (self.info.storage_bits - 1)
+        order = sys.byteorder if self.info.container == "FLAC" else "little"
+
+        def sample(offset: int) -> float:
+            raw = self.data[offset:offset + width]
+            value = raw[0] - 128 if self.info.subtype == "PCM_U8" else int.from_bytes(
+                raw, order, signed=True)
+            return value / scale
+
+        return ((sample(i), sample(i + width)) for i in range(0, len(self.data), 2 * width))
 
 
 @dataclass(frozen=True)
@@ -67,6 +105,7 @@ class Result:
     reason: str | None = None
     sample_rate: int | None = None
     sha256: str | None = None
+    info: AudioInfo | None = None
 
 
 class ReadFailure(Exception):
@@ -88,12 +127,14 @@ class ReadInterrupted(KeyboardInterrupt):
 class Continuity:
     """Validate one block at a time; stop permanently at the first anomaly."""
 
-    def __init__(self, expected_frames: int | None, sample_rate: int):
+    def __init__(self, expected_frames: int | None, sample_rate: int, *,
+                 info: AudioInfo | None = None):
         if (expected_frames is not None and
                 (type(expected_frames) is not int or expected_frames <= 0)):
             raise ValueError("expected frames must be positive or unknown")
         if type(sample_rate) is not int or sample_rate <= 0:
             raise ValueError("sample rate must be positive")
+        self.info = info
         self.expected = expected_frames
         self.rate = sample_rate
         self.next_frame = 0
@@ -106,7 +147,7 @@ class Continuity:
                 index: int | None = None, start: int | None = None,
                 end: int | None = None) -> Result:
         return Result(status, self.expected, self.next_frame, self.next_block,
-                      index, start, end, reason, self.rate)
+                      index, start, end, reason, self.rate, info=self.info)
 
     def accept(self, block: Block) -> None:
         if self.failure or self.finished:
@@ -117,9 +158,9 @@ class Continuity:
         elif (type(block.index) is not int or type(block.start) is not int or
               type(block.count) is not int or block.index < 0 or block.start < 0 or
               block.count <= 0 or block.count > MAX_BLOCK_FRAMES or
-              type(block.data) is not bytes or len(block.data) != block.count * FRAME_BYTES or
+              type(block.data) is not bytes or len(block.data) != block.count * (self.info.frame_bytes if self.info else FRAME_BYTES) or
               block.sample_rate != self.rate or block.channels != ("L", "R") or
-              block.format != FORMAT or block.continuity != "contiguous"):
+              block.info != self.info or block.format != _format(self.info) or block.continuity != "contiguous"):
             reason = "invalid block"
         elif block.index == self.next_block - 1 and block.start == self.previous_start:
             reason = "repeated block"
@@ -176,7 +217,7 @@ def _hash(stream, size: int | None = None) -> str:
     return digest.hexdigest()
 
 
-def _inspect(stream, size: int) -> tuple[int, int, int]:
+def _inspect_wav(stream, size: int) -> tuple[int, AudioInfo]:
     stream.seek(0)
     header = stream.read(12)
     if len(header) != 12:
@@ -197,6 +238,15 @@ def _inspect(stream, size: int) -> tuple[int, int, int]:
             if fmt is not None or length < 16:
                 raise ValueError("invalid format chunk")
             fmt = struct.unpack("<HHIIHH", stream.read(16))
+            valid_bits = fmt[-1]
+            if fmt[0] == 0xFFFE:
+                if length < 40:
+                    raise ValueError("truncated WAVE extensible format")
+                extension, valid_bits, mask, guid = struct.unpack("<HHI16s", stream.read(24))
+                if (extension < 22 or extension + 18 > length or mask not in (0, 3) or
+                        guid[4:] != bytes.fromhex("00001000800000aa00389b71")):
+                    raise ValueError("unsupported WAVE extensible layout")
+                fmt = (int.from_bytes(guid[:4], "little"), *fmt[1:])
         elif kind == b"data":
             if data is not None:
                 raise ValueError("multiple data chunks")
@@ -205,17 +255,115 @@ def _inspect(stream, size: int) -> tuple[int, int, int]:
     if fmt is None or data is None:
         raise ValueError("missing format or data chunk")
     encoding, channels, rate, byte_rate, align, bits = fmt
-    if (encoding != 3 or channels != 2 or rate <= 0 or bits != 32 or
-            align != FRAME_BYTES or byte_rate != rate * FRAME_BYTES):
-        raise ValueError("unsupported WAV: expected stereo IEEE float32")
+    subtype = {8: "PCM_U8", 16: "PCM_16", 24: "PCM_24", 32: "PCM_32"}.get(bits) if encoding == 1 else (
+        {32: "FLOAT", 64: "DOUBLE"}.get(bits) if encoding == 3 else None)
+    if (subtype is None or not 0 < valid_bits <= bits or
+            (encoding == 3 and valid_bits != bits)):
+        raise ValueError("unsupported WAV coding or sample depth")
+    _validate_layout(rate, channels)
+    if align != channels * (bits // 8) or byte_rate != rate * align:
+        raise ValueError("invalid WAV frame size or byte rate")
     offset, length = data
-    if not length or length % FRAME_BYTES:
+    if not length or length % align:
         raise ValueError("empty or incomplete stereo frames")
-    return offset, length // FRAME_BYTES, rate
+    return offset, AudioInfo("WAV", subtype, valid_bits, rate, channels,
+                             length // align, size, bits)
+
+
+def _validate_layout(rate: int, channels: int) -> None:
+    if rate != RATE or channels != 2:
+        raise ValueError("expected 44100 Hz and two channels")
+
+
+def _format(info: AudioInfo | None) -> str:
+    if info is None or (info.container == "WAV" and info.subtype == "FLOAT"):
+        return FORMAT
+    return f"{info.container.lower()}-{info.subtype.lower()}-stereo"
+
+
+@contextmanager
+def _reader(stream, size: int, wav_only: bool):
+    stream.seek(0)
+    if wav_only or stream.read(4) != b"fLaC":
+        offset, info = _inspect_wav(stream, size)
+        stream.seek(offset)
+        observed = hashlib.sha256()
+
+        def read(count):
+            raw = stream.read(count * info.frame_bytes)
+            observed.update(raw)
+            return raw
+
+        def verify():
+            stream.seek(offset)
+            if _hash(stream, info.frames * info.frame_bytes) != observed.hexdigest():
+                raise ValueError("audio data changed during reading")
+
+        yield info, read, verify
+        return
+
+    # STREAMINFO declares exact depth and frame count; do not infer them
+    # from a filename or round the effective bit depth to a decoder subtype.
+    header = stream.read(4)
+    metadata = stream.read(34)
+    if (len(header) != 4 or header[0] & 0x7F or
+            int.from_bytes(header[1:], "big") != 34 or len(metadata) != 34):
+        raise ValueError("missing or truncated FLAC STREAMINFO")
+    packed = int.from_bytes(metadata[10:18], "big")
+    rate, channels = packed >> 44, ((packed >> 41) & 7) + 1
+    bits, total = ((packed >> 36) & 31) + 1, packed & ((1 << 36) - 1)
+    _validate_layout(rate, channels)
+    if not total or bits not in (8, 16, 24):
+        raise ValueError("FLAC requires a known nonzero length and 8, 16 or 24-bit PCM")
+    subtype = "PCM_S8" if bits == 8 else f"PCM_{bits}"
+    info = AudioInfo("FLAC", subtype, bits, rate, channels, total, size, 32)
+    try:
+        import soundfile
+    except ImportError as exc:
+        raise ValueError("FLAC requires SoundFile (see mata/requirements.txt)") from exc
+    stream.seek(0)
+    expected_md5 = metadata[18:34]
+    # FLAC defines MD5 over its decoded, interleaved little-endian PCM.
+    digest = hashlib.md5(usedforsecurity=False) if any(expected_md5) else None
+    with soundfile.SoundFile(stream, mode="r") as decoder:
+        if (decoder.format, decoder.subtype, decoder.samplerate, decoder.channels, decoder.frames) != (
+                "FLAC", subtype, rate, channels, total):
+            raise ValueError("FLAC decoder and STREAMINFO disagree")
+
+        def read(count):
+            # libsndfile left-aligns the signed PCM in native int32.
+            raw = bytes(decoder.buffer_read(count, dtype="int32"))
+            if digest is not None:
+                width = bits // 8
+                pcm = bytearray(len(raw) // 4 * width)
+                for i in range(width):
+                    byte = 4 - width + i if sys.byteorder == "little" else width - 1 - i
+                    pcm[i::width] = raw[byte::4]
+                digest.update(pcm)
+            return raw
+
+        def verify():
+            if decoder.buffer_read(1, dtype="int32"):
+                raise ValueError("unexpected frames after FLAC end")
+            if digest is not None and digest.digest() != expected_md5:
+                raise ValueError("FLAC decoded PCM checksum mismatch")
+
+        yield info, read, verify
 
 
 def read_wav(path: str | Path, consume: Callable[[Block], object], *,
              block_frames: int = 4096) -> Result:
+    """Read supported WAV only; use read_audio for WAV or FLAC."""
+    return _read_audio(path, consume, block_frames, wav_only=True)
+
+
+def read_audio(path: str | Path, consume: Callable[[Block], object], *,
+               block_frames: int = 4096) -> Result:
+    return _read_audio(path, consume, block_frames, wav_only=False)
+
+
+def _read_audio(path: str | Path, consume: Callable[[Block], object],
+                block_frames: int, *, wav_only: bool) -> Result:
     """Read the entire file, invoking consume per block; False cancels the read.
 
     A cancelled result is diagnostic only. Read, validation, and consumer
@@ -229,30 +377,25 @@ def read_wav(path: str | Path, consume: Callable[[Block], object], *,
     try:
         with Path(path).open("rb") as stream:
             stat = os.fstat(stream.fileno())
-            if not os.path.isfile(path):
+            if not S_ISREG(stat.st_mode):
                 raise ValueError("input must be a regular file")
-            offset, expected, rate = _inspect(stream, stat.st_size)
-            tracker = Continuity(expected, rate)
-            stream.seek(0)
             original_hash = _hash(stream)
-            stream.seek(offset)
-            observed_hash = hashlib.sha256()
-            while tracker.next_frame < expected:
-                count = min(block_frames, expected - tracker.next_frame)
-                affected = (tracker.next_block, tracker.next_frame, tracker.next_frame + count)
-                raw = stream.read(count * FRAME_BYTES)
-                if len(raw) != count * FRAME_BYTES:
-                    raise EOFError("truncated data while reading")
-                block = Block(tracker.next_block, tracker.next_frame, count, rate, raw)
-                tracker.accept(block)
-                observed_hash.update(raw)
-                if consume(block) is False:
-                    return tracker._result(Status.INCOMPLETE, "consumer stopped read",
-                                           index=block.index, start=block.start, end=block.end)
-                affected = None
-            stream.seek(offset)
-            if _hash(stream, expected * FRAME_BYTES) != observed_hash.hexdigest():
-                raise ValueError("audio data changed during reading")
+            with _reader(stream, stat.st_size, wav_only) as (info, read, verify):
+                tracker = Continuity(info.frames, info.sample_rate, info=info)
+                while tracker.next_frame < info.frames:
+                    count = min(block_frames, info.frames - tracker.next_frame)
+                    affected = (tracker.next_block, tracker.next_frame, tracker.next_frame + count)
+                    raw = read(count)
+                    if len(raw) != count * info.frame_bytes:
+                        raise EOFError("truncated data while reading")
+                    block = Block(tracker.next_block, tracker.next_frame, count, info.sample_rate,
+                                  raw, format=_format(info), info=info)
+                    tracker.accept(block)
+                    if consume(block) is False:
+                        return tracker._result(Status.INCOMPLETE, "consumer stopped read",
+                                               index=block.index, start=block.start, end=block.end)
+                    affected = None
+                verify()
             stream.seek(0)
             if _hash(stream) != original_hash:
                 raise ValueError("file changed during reading")
@@ -263,7 +406,7 @@ def read_wav(path: str | Path, consume: Callable[[Block], object], *,
                    for s in (end_stat, path_stat)):
                 raise ValueError("file identity or metadata changed")
             result = tracker.finish(end_verified=True)
-            return Result(**{**result.__dict__, "sha256": original_hash})
+            return replace(result, sha256=original_hash)
     except KeyboardInterrupt as exc:
         result = (tracker._result(Status.INTERRUPTED, str(exc) or "read interrupted",
                                   index=affected[0] if affected else None,
