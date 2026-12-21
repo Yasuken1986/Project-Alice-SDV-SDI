@@ -1,10 +1,12 @@
 import json
 from pathlib import Path
+import struct
 import unittest
 from unittest.mock import patch
 
 from alice_sdv_sdi import prueba_b as b
 from alice_sdv_sdi.prueba_b_dossier import dossier
+from mata.streaming import AudioInfo, Block, Result, Status
 import test_prueba_b_evaluate as evaluate
 
 
@@ -90,3 +92,86 @@ class DossierTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "base MATA does not match"):
             dossier(f.report_path, f.output, base_check=self.check, base_mata=self.mata)
         self.assertFalse(f.output.exists())
+
+    def _base_command(self):
+        f = self.fixture
+        f.report["spectrum_config"] = {
+            "window_frames": 8, "hop_frames": 4, "fft_frames": 16, "window": "sine",
+            "bands": [{"name": "low", "low_hz": 0, "high_hz": 5512.5}],
+        }
+        f._save()
+        job = f.root / "trabajo_elis.json"
+        job.write_text(json.dumps({sid: Path(row["path"]).name
+                                   for sid, row in self.data["inputs"].items()}))
+        out = f.root / "elis-mata-base.json"
+        return out, ["base-mata", "--job", str(job), "--report", str(f.report_path),
+                     "--output", str(out)]
+
+    def _read_synthetic(self, path, consume, *, block_frames):
+        self.assertEqual(block_frames, 4096)
+        sid = Path(path).stem
+        self.assertNotEqual(sid, "mix")
+        info = AudioInfo("WAV", "FLOAT", 32, 44100, 2, 16, 172, 32)
+        frames = struct.pack("<ff", 0.5, -0.25) * 16
+        consume(Block(0, 0, 16, 44100, frames, info=info))
+        return Result(Status.COMPLETE, 16, 16, 1, sample_rate=44100,
+                      sha256=self.data["inputs"][sid]["sha256"], info=info)
+
+    def test_base_launcher_round_trips_real_observer_output_into_dossier(self):
+        f = self.fixture
+        out, command = self._base_command()
+        before = {p: p.read_bytes() for p in f.root.iterdir()}
+        with patch("mata.observers.read_audio", side_effect=self._read_synthetic) as reader:
+            self.assertEqual(b.main(command), 0)
+        expected = ("rr_a", "rr_b", "rr_d", "k_e", "k_c", "k_d")
+        self.assertEqual(tuple(Path(call.args[0]).stem for call in reader.call_args_list), expected)
+        payload = json.loads(out.read_text())
+        self.assertEqual(tuple(payload), expected)
+        for sid, analysis in payload.items():
+            self.assertEqual(analysis["source"], self.data["inputs"][sid]["path"])
+            self.assertEqual(analysis["read"]["sha256"], self.data["inputs"][sid]["sha256"])
+            self.assertEqual(analysis["read"]["info"]["channels"], 2)
+            self.assertEqual(analysis["read"]["info"]["sample_rate"], 44100)
+            rms = {row["channel"]: row["value"] for row in analysis["observations"]
+                   if row["method"] == "rms"}
+            self.assertEqual((rms["L"], rms["R"]), (0.5, 0.25))
+            spectrum = next(row for row in analysis["observations"] if row["method"] == "mean_periodogram")
+            self.assertEqual(spectrum["grid"]["config"], f.report["spectrum_config"])
+        only_json = set(before) | {out, f.output}
+        original = Path.open
+
+        def json_only(path, *args, **kwargs):
+            self.assertIn(path, only_json)
+            return original(path, *args, **kwargs)
+
+        with patch.object(Path, "open", json_only):
+            self.assertEqual(b.main(["dossier", "--report", str(f.report_path), "--base-check",
+                                     str(self.check), "--base-mata", str(out),
+                                     "--output", str(f.output)]), 0)
+        self.assertEqual(set(f.root.iterdir()), only_json)
+        self.assertTrue(all(p.read_bytes() == data for p, data in before.items()))
+        self.assertEqual(json.loads(f.output.read_text())["coverage"]["base_with_saved_levels"], 6)
+
+    def test_incomplete_last_stem_does_not_publish_json(self):
+        out, command = self._base_command()
+
+        def read(path, consume, **kwargs):
+            if Path(path).stem == "k_d":
+                return Result(Status.INCOMPLETE, 16, 0, 0, reason="synthetic read interrupted")
+            return self._read_synthetic(path, consume, **kwargs)
+
+        with (patch("mata.observers.read_audio", side_effect=read),
+              patch.object(b.sys, "stderr") as stderr):
+            self.assertEqual(b.main(command), 1)
+        diagnostic = "".join(call.args[0] for call in stderr.write.call_args_list)
+        self.assertIn("k_d", diagnostic)
+        self.assertIn("synthetic read interrupted", diagnostic)
+        self.assertFalse(out.exists())
+
+    def test_existing_output_is_not_overwritten_or_analyzed(self):
+        out, command = self._base_command()
+        out.write_text("existing")
+        with (patch("mata.observers.read_audio", side_effect=AssertionError("unexpected read")),
+              patch.object(b.sys, "stderr")):
+            self.assertEqual(b.main(command), 1)
+        self.assertEqual(out.read_text(), "existing")

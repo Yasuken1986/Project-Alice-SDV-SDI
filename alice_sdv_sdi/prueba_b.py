@@ -409,6 +409,21 @@ def prepare(path, config):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "base-mata":
+        parser = argparse.ArgumentParser(description="Measure the six Prueba A stem WAVs; write JSON only.")
+        parser.add_argument("--job", required=True, type=Path)
+        parser.add_argument("--report", required=True, type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        args = parser.parse_args(argv[1:])
+        try:
+            from .prueba_b_dossier import analyze_base
+            analyze_base(args.job, args.report, args.output)
+        except (OSError, ValueError, RecursionError, ImportError) as exc:
+            print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        return 0
     if argv and argv[0] == "dossier":
         parser = argparse.ArgumentParser(description="Build a base + support dossier from saved JSON.")
         parser.add_argument("--report", required=True, type=Path)

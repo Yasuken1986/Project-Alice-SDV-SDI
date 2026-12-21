@@ -171,7 +171,28 @@ python -m alice_sdv_sdi.prueba_b dossier \
 - Se conservan las relaciones exploratorias por familia, con las letras no registradas en esa familia marcadas explícitamente. `rr_a` es una pieza compuesta; `rr_b` instrumental y `rr_d` vocal. Las tres piezas de Karaoke son vocales con alcances distintos. Un ID de ejecución local de Prueba A no identifica la pasada MVSEP. Cuando no está registrado, el modelo concreto o la pasada quedan en `null`.
 - Para SDV se muestran los niveles de cada instrumental de soporte junto a B de Reverb Removal cuando ambos existen; para SDI, los niveles de cada vocal de soporte junto a E, C y D de Karaoke. Es una comparación descriptiva, sin equiparar los roles ni medir complementariedad. Los indicadores de aporte, redundancia, contradicciones y pérdidas quedan en `null`. Las ramas se conservan en `ABSTAIN`.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:326de505fdd616cbd5f436f79fb1731b534bb435a8f23e9bd45a8d82d9cba760 -->
+
+## Medir los seis WAV base con MATA en Termux
+
+Desde la raíz del repositorio, con NumPy disponible y usando las rutas reales de tus JSON:
+
+```sh
+python -m alice_sdv_sdi.prueba_b base-mata \
+  --job "$HOME/alice-termux/trabajo_elis.json" \
+  --report "$HOME/alice-termux/elis-prueba-b-informe-20261221-03-enriquecido-v2.json" \
+  --output "$HOME/alice-termux/elis-mata-base.json"
+```
+
+El lanzador recupera `spectrum_config` del informe B y procesa por separado `rr_a`, `rr_b`, `rr_d`, `k_e`, `k_c` y `k_d`. Las rutas relativas se interpretan desde el directorio del manifiesto. No abre el Mix ni los stems de soporte. Conserva L/R y mide la canción completa. Crea el JSON indicado en `--output` solo después de validar los seis análisis, y rechaza salidas existentes.
+
+Para incorporarlo, añade `--base-mata "$HOME/alice-termux/elis-mata-base.json"` al comando `dossier`. Incluye `--base-check` con el informe guardado de Prueba A: el dossier verifica que corresponde al mismo Mix y que rutas, SHA-256 y frames coinciden.
+
 ## Evaluar candidatos PARTIAL con un informe ya guardado
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 

@@ -1,4 +1,5 @@
 """Assemble a full Prueba B dossier from saved JSON; never open media."""
+from dataclasses import asdict
 import json
 import os
 import re
@@ -74,6 +75,56 @@ def _base_inputs(check_path, job_path, mix):
     return inputs, runs, "SAVED_MIX_HASH_MATCH"
 
 
+def _base_levels(sid, analysis):
+    entry = {"path": analysis.get("source"), "status": analysis.get("state"),
+             "stage": "POST_BASE", "m1": analysis.get("read"),
+             "observations": analysis.get("observations")}
+    return b._level_evidence({sid: entry}, sid, "POST_BASE")
+
+
+def analyze_base(job, report_path, output):
+    """Measure the six base WAVs with the saved Prueba B spectral settings."""
+    from mata.observers import Band, SpectrumConfig, State, analyze
+
+    b._check_json_paths(output, job, report_path)
+    if os.path.lexists(output):
+        raise FileExistsError(output)
+    ids = tuple(sid for _, stems, _ in BASE.values() for sid, _, _ in stems.values())
+    paths = b._fields(_json(job), ids, ("mix",), "base job")
+    report = b._load_abstaining_report(report_path)
+    mix = b._level_evidence(report["sources"], "mix", "PRE")
+    spec = b._fields(report.get("spectrum_config"),
+                     ("window_frames", "hop_frames", "fft_frames", "window"), ("bands",),
+                     "saved spectrum_config")
+    bands = spec.get("bands", [])
+    if not isinstance(bands, list):
+        raise ValueError("spectrum_config.bands must be an array")
+    try:
+        config = SpectrumConfig(**{**spec, "bands": tuple(Band(**row) for row in bands)})
+    except (TypeError, AttributeError, ValueError) as exc:
+        raise ValueError(f"invalid saved spectrum_config: {exc}") from exc
+    resolved = {sid: (job.parent / b._text(paths[sid], sid)).resolve() for sid in ids}
+    results = {}
+    for sid, path in resolved.items():
+        result = analyze(path, config)
+        if not result.complete:
+            raise ValueError(f"{sid}: {path}: {result.reason or result.state.value}")
+        if result.source != str(path) or result.read is None or result.read.info is None:
+            raise ValueError(f"{sid}: {path}: missing or mismatched source metadata")
+        if result.read.info.container != "WAV":
+            raise ValueError(f"{sid}: {path}: expected a WAV source")
+        for obs in result.observations:
+            if obs.state in (State.ERROR, State.PARTIAL):
+                raise ValueError(f"{sid}: {path}: {obs.method}/{obs.channel}: "
+                                 f"{obs.reason or obs.state.value}")
+        saved = asdict(result)
+        saved["observations"] = list(saved["observations"])
+        if _base_levels(sid, saved)["frames"] != mix["frames"]:
+            raise ValueError(f"{sid}: {path}: frame count differs from the saved Mix")
+        results[sid] = saved
+    b._write_json(output, results)
+
+
 def dossier(report_path, output, *, base_check=None, base_job=None, base_mata=None):
     inputs = [path for path in (report_path, base_check, base_job, base_mata) if path is not None]
     b._check_json_paths(output, *inputs)
@@ -107,11 +158,8 @@ def dossier(report_path, output, *, base_check=None, base_job=None, base_mata=No
             if sid in mata:
                 if geometry != "SAVED_MATCH" or not isinstance(analysis, dict):
                     raise ValueError(f"{sid}: base MATA analysis lacks a matching base input")
-                entry = {"path": analysis.get("source"), "status": analysis.get("state"),
-                         "stage": "POST_BASE", "m1": analysis.get("read"),
-                         "observations": analysis.get("observations")}
-                levels = b._level_evidence({sid: entry}, sid, "POST_BASE")
-                if (entry["path"], levels["sha256"], levels["frames"]) != (
+                levels = _base_levels(sid, analysis)
+                if (analysis["source"], levels["sha256"], levels["frames"]) != (
                         saved["path"], saved["sha256"], saved["frames"]):
                     raise ValueError(f"{sid}: base MATA does not match the saved check")
             records[letter] = {
