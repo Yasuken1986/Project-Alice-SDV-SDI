@@ -1,6 +1,6 @@
 """Independent, fail-closed evidence gate. Does not read or render signals."""
 
-from collections import Counter
+from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
 import re
@@ -98,7 +98,7 @@ class ReviewAction:
 
 @dataclass(frozen=True)
 class VerifiedEvidence:
-    """Record emitted by the application's trusted operational verifier."""
+    """Data record; its type and fields do not authenticate its provenance."""
 
     id: str
     operation: Operation
@@ -132,6 +132,12 @@ class Criterion:
 
 
 @dataclass(frozen=True)
+class EvidenceConflict:
+    id: str
+    records: tuple[VerifiedEvidence, ...]
+
+
+@dataclass(frozen=True)
 class Decision:
     status: Status
     operation: Operation
@@ -139,6 +145,7 @@ class Decision:
     evidence: tuple[VerifiedEvidence, ...]
     ignored_evidence: tuple[str, ...]
     reason: str
+    conflicts: tuple[EvidenceConflict, ...] = ()
 
 
 def _text(value: str) -> bool:
@@ -209,7 +216,14 @@ def _classify(criteria: tuple[Criterion, ...]) -> Status:
     return Status.ABSTENTION
 
 
-def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...]) -> tuple[Criterion, ...]:
+def _review_actions(records: tuple[VerifiedEvidence, ...]) -> tuple[ReviewAction, ...]:
+    return tuple(dict.fromkeys(item.review for item in records
+                              if type(item.review) is ReviewAction
+                              and _text(item.review.action) and _text(item.review.evidence_source)))
+
+
+def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...],
+              conflicts: tuple[EvidenceConflict, ...] = ()) -> tuple[Criterion, ...]:
     findings = []
     for step in op.steps:
         records = tuple(item for item in evidence if item.step_id == step.id)
@@ -218,24 +232,27 @@ def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...]) -> tuple[Cr
         for prop in Property:
             matching = tuple(item for item in records if item.property is prop)
             negative = any(item.finding is Finding.VIOLATION for item in matching)
-            positive = not any(item.finding is Finding.UNRESOLVED for item in matching) and any(
+            disputed = tuple(item for conflict in conflicts for item in conflict.records
+                             if item.step_id == step.id and item.property is prop)
+            positive = not disputed and not any(item.finding is Finding.UNRESOLVED
+                                                 for item in matching) and any(
                            item.finding is Finding.ACCREDITED and
                            (prop is not Property.PASSAGE or item.path_evidence_id in good_paths)
                            for item in matching)
             finding = (Finding.VIOLATION if negative else
                        Finding.ACCREDITED if positive else Finding.UNRESOLVED)
-            actions = tuple(item.review for item in matching
-                            if item.finding is Finding.UNRESOLVED and type(item.review) is ReviewAction
-                            and _text(item.review.action) and _text(item.review.evidence_source))
+            actions = _review_actions(tuple(item for item in matching if item.finding is Finding.UNRESOLVED)
+                                      + disputed)
             reason = {
                 Finding.VIOLATION: "scoped evidence confirms a violation",
                 Finding.ACCREDITED: "property accredited for this step",
-                Finding.UNRESOLVED: ("passage lacks a linked path accreditation"
+                Finding.UNRESOLVED: ("conflicting verifier record ID; reconciliation required" if disputed
+                                     else "passage lacks a linked path accreditation"
                                      if matching and prop is Property.PASSAGE
                                      else "no conclusive evidence for this property"),
             }[finding]
             findings.append(Criterion(step.id, prop, finding, reason,
-                                      tuple(item.id for item in matching), actions))
+                                      tuple(dict.fromkeys(item.id for item in matching + disputed)), actions))
     return tuple(findings)
 
 
@@ -244,26 +261,38 @@ def _check_record(op: Operation, item: VerifiedEvidence) -> str | None:
         return "not an operational verifier record"
     if item.operation != op or item.step_id not in {step.id for step in op.steps}:
         return f"{item.id}: evidence scope does not match the operation"
-    if (not isinstance(item.finding, Finding) or not isinstance(item.property, Property)
-            or not all(map(_text, (item.id, item.authority, item.method_revision, item.record_ref, item.reason)))):
+    if not isinstance(item.finding, Finding):
+        return f"{item.id}: invalid finding"
+    if not isinstance(item.property, Property):
+        return f"{item.id}: invalid property"
+    if not all(map(_text, (item.id, item.authority, item.method_revision, item.record_ref, item.reason))):
         return f"{item.id}: incomplete verifier record"
     if item.path_evidence_id is not None and not _text(item.path_evidence_id):
         return f"{item.id}: invalid path evidence reference"
+    if (type(item.interval) is not tuple or len(item.interval) != 2
+            or any(type(index) is not int for index in item.interval)):
+        return f"{item.id}: invalid interval; expected two integer frame indices"
     start, stop = item.interval
-    if not (type(item.interval) is tuple and type(start) is int and type(stop) is int
-            and 0 <= start < stop <= op.frame_count and item.channels in (("L",), ("R",), op.channels)):
+    if not 0 <= start < stop <= op.frame_count:
         return f"{item.id}: coverage outside the operation"
+    if type(item.channels) is not tuple or item.channels not in (("L",), ("R",), op.channels):
+        return f"{item.id}: invalid channels"
     if item.finding is Finding.ACCREDITED and (item.interval != (0, op.frame_count)
                                                 or item.channels != op.channels):
         return f"{item.id}: accreditation does not cover both channels and all frames"
     return None
 
 
-def evaluate(operation: Operation, *, verifier: Verifier | None = None) -> Decision:
-    """Evaluate only findings from a trusted verifier installed by the host.
+def evaluate(operation: Operation) -> Decision:
+    """Unconfigured public entry point: there is no operational verifier."""
+    return _evaluate_with_verifier(operation, verifier=None)
 
-    Application callers must not route user-supplied records into the verifier.
-    No operational verifier is shipped or installed by default.
+
+def _evaluate_with_verifier(operation: Operation, *, verifier: Verifier | None) -> Decision:
+    """Internal adapter hook, reserved for trusted host composition.
+
+    Python privacy, the callback, and the returned records do not authenticate
+    anything. Never expose this hook or its verifier choice to request data.
     """
     try:
         problem = _problem(operation)
@@ -271,22 +300,30 @@ def evaluate(operation: Operation, *, verifier: Verifier | None = None) -> Decis
         problem = "malformed operation"
     if problem:
         return Decision(Status.ABSTENTION, operation, (), (), (), problem)
-    accepted = ()
+    groups = defaultdict(list)
     ignored = []
     if verifier is not None:
         try:
             records = tuple(verifier(operation))
-            checks = tuple(_check_record(operation, item) for item in records)
-            admissible_records = tuple(item for item, problem in zip(records, checks) if problem is None)
-            counts = Counter(item.id for item in admissible_records)
-            duplicates = {item_id for item_id, count in counts.items() if count > 1}
-            accepted = tuple(sorted((item for item in admissible_records if item.id not in duplicates),
-                                    key=lambda item: item.id))
-            ignored.extend(problem for problem in checks if problem is not None)
-            ignored.extend(f"{item_id}: duplicate verifier record ID" for item_id in duplicates)
         except Exception as exc:
             ignored.append(f"operational verifier failed ({type(exc).__name__})")
-    criteria = _criteria(operation, accepted)
+        else:
+            for index, item in enumerate(records):
+                try:
+                    problem = _check_record(operation, item)
+                except Exception as exc:
+                    ignored.append(f"record {index}: validation failed ({type(exc).__name__})")
+                    continue
+                if problem is not None:
+                    ignored.append(problem)
+                    continue
+                groups[item.id].append(item)
+    accepted = tuple(items[0] for _, items in sorted(groups.items()) if len(items) == 1)
+    conflicts = tuple(EvidenceConflict(record_id, tuple(sorted(
+        items, key=lambda item: (item.step_id, item.property.value, item.finding.value,
+                                 item.record_ref, item.reason, item.authority, item.method_revision))))
+                      for record_id, items in sorted(groups.items()) if len(items) > 1)
+    criteria = _criteria(operation, accepted, conflicts)
     status = _classify(criteria)
     reason = {
         Status.ADMISSIBLE: "all required properties accredited for every step",
@@ -295,4 +332,4 @@ def evaluate(operation: Operation, *, verifier: Verifier | None = None) -> Decis
         Status.ABSTENTION: ("no operational verifier configured" if verifier is None
                             else "insufficient operational evidence with no identified review action"),
     }[status]
-    return Decision(status, operation, criteria, accepted, tuple(sorted(ignored)), reason)
+    return Decision(status, operation, criteria, accepted, tuple(sorted(ignored)), reason, conflicts)

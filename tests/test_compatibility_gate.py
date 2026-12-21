@@ -1,11 +1,12 @@
 """Isolated synthetic state simulations; this suite issues no operational permits."""
 
 from dataclasses import fields, replace
+from itertools import permutations
 import unittest
 
 from alice_sdv_sdi.compatibility_gate import (
     Artifact, Configuration, EvidenceDomain, Finding, Operand, Operation, Property, ReviewAction,
-    Status, Step, VerifiedEvidence, _classify, _criteria, evaluate,
+    Status, Step, VerifiedEvidence, _classify, _criteria, _evaluate_with_verifier, evaluate,
 )
 
 
@@ -37,13 +38,13 @@ class CompatibilityGateTest(unittest.TestCase):
     def test_fully_accredited_simulation_and_operational_isolation(self):
         records = self.fixtures()
         self.assertEqual(_classify(_criteria(self.operation, records)), Status.ADMISSIBLE)
-        decision = evaluate(self.operation, verifier=lambda _: records)
+        decision = _evaluate_with_verifier(self.operation, verifier=lambda _: records)
         self.assertEqual(decision.status, Status.ABSTENTION)
         self.assertFalse(decision.evidence)
         self.assertEqual(len(decision.ignored_evidence), len(records))
         copied = tuple(VerifiedEvidence(**{field.name: getattr(item, field.name)
                                            for field in fields(VerifiedEvidence)}) for item in records)
-        decision = evaluate(self.operation, verifier=lambda _: copied)
+        decision = _evaluate_with_verifier(self.operation, verifier=lambda _: copied)
         self.assertEqual(decision.status, Status.ABSTENTION)
         self.assertFalse(decision.evidence)
 
@@ -106,7 +107,7 @@ class CompatibilityGateTest(unittest.TestCase):
                         replace(op, configuration=replace(op.configuration, effective_config_sha256="e" * 64)),
                         replace(op, provider_pass_id="another-pass")):
             with self.subTest(changed=changed):
-                decision = evaluate(changed, verifier=lambda _: (record,))
+                decision = _evaluate_with_verifier(changed, verifier=lambda _: (record,))
                 self.assertEqual(decision.status, Status.ABSTENTION)
                 self.assertEqual(decision.ignored_evidence, ("bound: evidence scope does not match the operation",))
                 self.assertFalse(decision.evidence)
@@ -116,21 +117,102 @@ class CompatibilityGateTest(unittest.TestCase):
         record = VerifiedEvidence("bound", op, "final", Property.TIME, Finding.ACCREDITED,
                                   "mock", "mock-v1", "fixture:record", "scope check", (0, 12), ("L", "R"),
                                   EvidenceDomain.OPERATIONAL)
-        partial = evaluate(op, verifier=lambda _: (replace(record, channels=("L",)),))
-        duplicate = evaluate(op, verifier=lambda _: (record, replace(record, finding=Finding.VIOLATION)))
+        partial = _evaluate_with_verifier(op, verifier=lambda _: (replace(record, channels=("L",)),))
+        duplicate = _evaluate_with_verifier(op, verifier=lambda _: (record, replace(record, finding=Finding.VIOLATION)))
         self.assertEqual(partial.status, Status.ABSTENTION)
         self.assertIn("both channels", partial.ignored_evidence[0])
         self.assertEqual(duplicate.status, Status.ABSTENTION)
-        self.assertEqual(duplicate.ignored_evidence, ("bound: duplicate verifier record ID",))
+        self.assertEqual(duplicate.conflicts[0].id, "bound")
+
+    def test_duplicate_conflicts_block_admission_until_reconciled(self):
+        def operational(item):
+            return VerifiedEvidence(**{**{field.name: getattr(item, field.name)
+                                         for field in fields(VerifiedEvidence)},
+                                       "domain": EvidenceDomain.OPERATIONAL})
+
+        op = self.operation
+        complete = tuple(map(operational, self.fixtures()))
+        phase = next(item for item in complete if item.property is Property.PHASE)
+        independent = replace(phase, id="second-phase")
+        unaffected = tuple(item for item in complete if item != phase)
+        for property_ in (Property.PHASE, Property.SCALE):
+            for action in (None, ReviewAction("compare original reports", "fixture archive")):
+                contradictory = replace(phase, property=property_, finding=Finding.VIOLATION,
+                                        record_ref="fixture:other-report", reason="simulated contradiction",
+                                        review=action)
+                expected = Status.REVIEW_REQUIRED if action else Status.ABSTENTION
+                for arrival in permutations((phase, independent, contradictory)):
+                    with self.subTest(property=property_, action=action, order=arrival):
+                        decision = _evaluate_with_verifier(op, verifier=lambda _: unaffected + arrival)
+                        self.assertEqual(decision.status, expected)
+                        self.assertEqual(set(decision.conflicts[0].records), {phase, contradictory})
+                        unresolved = {item.property for item in decision.criteria
+                                      if item.finding is Finding.UNRESOLVED}
+                        self.assertEqual(unresolved, {Property.PHASE, property_})
+        resolved = _evaluate_with_verifier(op, verifier=lambda _: unaffected + (independent,))
+        self.assertEqual(resolved.status, Status.ADMISSIBLE)
+        self.assertFalse(resolved.conflicts)
+        malformed = replace(phase, id="malformed", interval=(0,))
+        for records in ((malformed,) + complete, complete + (malformed,)):
+            decision = _evaluate_with_verifier(op, verifier=lambda _: records)
+            self.assertEqual(decision.status, Status.ADMISSIBLE)
+            self.assertIn("invalid interval", decision.ignored_evidence[0])
+        unresolved_phase = replace(phase, finding=Finding.VIOLATION, record_ref="fixture:other-report")
+        independent_violation = replace(independent, finding=Finding.VIOLATION)
+        decision = _evaluate_with_verifier(op, verifier=lambda _: (
+            phase, unresolved_phase, independent_violation))
+        self.assertEqual(decision.status, Status.INCOMPATIBLE)
+        self.assertEqual(decision.evidence, (independent_violation,))
+
+    def test_malformed_records_do_not_discard_usable_findings(self):
+        op = self.operation
+        positive = VerifiedEvidence("good", op, "final", Property.TIME, Finding.ACCREDITED,
+                                    "mock", "mock-v1", "fixture:record", "test finding", (0, 12), ("L", "R"),
+                                    EvidenceDomain.OPERATIONAL)
+        negative = replace(positive, finding=Finding.VIOLATION)
+        malformed = replace(positive, id="bad")
+        cases = (
+            (replace(malformed, interval=(0,)), "interval"),
+            (replace(malformed, interval=None), "interval"),
+            (replace(malformed, interval=[0, 12]), "interval"),
+            (replace(malformed, interval=(True, 12)), "interval"),
+            (replace(malformed, interval=(0, 13)), "coverage"),
+            (replace(malformed, channels=("R", "L")), "channels"),
+            (replace(malformed, channels=["L", "R"]), "channels"),
+            (replace(malformed, finding="accredited"), "finding"),
+            ({"id": "unexpected"}, "not an operational"),
+        )
+        for valid, status in ((positive, Status.ABSTENTION), (negative, Status.INCOMPATIBLE)):
+            for bad, reason in cases:
+                for arrival in ((valid, bad), (bad, valid)):
+                    with self.subTest(status=status, reason=reason, order=arrival):
+                        decision = _evaluate_with_verifier(op, verifier=lambda _: arrival)
+                        self.assertEqual(decision.status, status)
+                        self.assertEqual(decision.evidence, (valid,))
+                        self.assertEqual(len(decision.ignored_evidence), 1)
+                        self.assertIn(reason, decision.ignored_evidence[0])
+                        self.assertNotIn("verifier failed", decision.ignored_evidence[0])
 
     def test_no_verifier_and_verifier_failure_abstain(self):
         def broken(_):
             raise RuntimeError("backend unavailable")
 
         self.assertEqual(evaluate(self.operation).status, Status.ABSTENTION)
-        decision = evaluate(self.operation, verifier=broken)
+        decision = _evaluate_with_verifier(self.operation, verifier=broken)
         self.assertEqual(decision.status, Status.ABSTENTION)
         self.assertEqual(decision.ignored_evidence, ("operational verifier failed (RuntimeError)",))
+
+    def test_public_api_cannot_install_a_request_supplied_verifier(self):
+        invoked = []
+
+        def callback(_):
+            invoked.append(True)
+            return ()
+
+        with self.assertRaises(TypeError):
+            evaluate(self.operation, verifier=callback)
+        self.assertFalse(invoked)
+        self.assertEqual(evaluate(self.operation).status, Status.ABSTENTION)
 
     def test_operational_negative_and_review_keep_verified_record_details(self):
         op = self.operation
@@ -138,8 +220,8 @@ class CompatibilityGateTest(unittest.TestCase):
                                   "mock", "mock-v1", "fixture:record", "component phase unresolved",
                                   (0, 12), ("L", "R"), EvidenceDomain.OPERATIONAL, ("calibration unavailable",),
                                   ReviewAction("retrieve report", "archive"))
-        decision = evaluate(op, verifier=lambda _: (record,))
+        decision = _evaluate_with_verifier(op, verifier=lambda _: (record,))
         self.assertEqual(decision.status, Status.REVIEW_REQUIRED)
         self.assertEqual(decision.evidence, (record,))
         negative = replace(record, finding=Finding.VIOLATION, interval=(3, 4), channels=("R",))
-        self.assertEqual(evaluate(op, verifier=lambda _: (negative,)).status, Status.INCOMPATIBLE)
+        self.assertEqual(_evaluate_with_verifier(op, verifier=lambda _: (negative,)).status, Status.INCOMPATIBLE)
