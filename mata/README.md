@@ -68,7 +68,26 @@ Pruebas sintéticas: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s t
 
 <!-- /coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:7dc7e282c9081662d5939ac0bfaa9c4a3af5d2a1176fcf9a5e3594d03d3028ae -->
+
 El módulo no modifica ningún archivo de audio. El cálculo opera sobre descriptores y no atribuye un lag, una pérdida de correlación ni un cambio de amplitud a un modelo o fuente. Verificación sintética: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_mata_correspondence.py' -v`.
+
+## MATA — módulo 3: observadores acústicos
+
+`mata.observers.analyze(path, config, *, regions=(), block_frames=4096)` usa el lector WAV/FLAC de Módulo 1, con L/R a 44.100 Hz. Produce una observación para toda la canción (`song`) y para cada `Region(name, start, end)` pedida (frames absolutos, fin exclusivo). Lee una sola vez a través de la interfaz del lector. No escribe ni modifica archivos. Requiere NumPy (versión en `mata/requirements.txt`) para la FFT. El módulo no compara stems ni valida correspondencia temporal.
+
+- **Nivel:** DC = Σx/n; RMS = √(Σx²/n); pico = max(|x|), en amplitud lineal y con la primera coordenada que alcanza el máximo. Energía = Σx² en amplitud²·frame. Se incluyen todos los frames de la región.
+- **Estéreo:** energía y RMS independientes de L, R y de las combinaciones analíticas M=(L+R)/2 y S=(L−R)/2. Balance = (E(L)−E(R))/(E(L)+E(R)); fracción lateral = E(S)/(E(M)+E(S)); correlación no centrada = ΣLR/(√E(L)·√E(R)). Las tres son adimensionales. Si el denominador es cero se devuelve `NO_DISPONIBLE`, sin valor. M/S no reemplaza los canales.
+- **Espectro:** `SpectrumConfig(window_frames, hop_frames, fft_frames, window, bands=())` exige 1 ≤ salto ≤ longitud de ventana ≤ longitud FFT; ventana rectangular o seno centrado de pesos positivos (sin(π(i+½)/n)). La rejilla comienza en el primer frame de cada región. Si después de la última ventana completa quedan frames sin cubrir, se emite una ventana final más corta con normalización según su soporte real. El tamaño común de FFT fija la rejilla: el relleno matemático de la DFT no se cuenta como muestras ni se materializa como audio. Se promedian los periodogramas con peso igual, incluida esa ventana si existe; con solapamiento, la potencia media no es una suma de energía temporal.
+- **Escala y bandas:** DFT sin escalar, densidad unilateral d(k)|X(k)|²/(fs·Σw²), en amplitud²/Hz. d(k)=2 salvo DC y Nyquist (si existe un bin exacto) donde es 1. Δf=fs/NFFT en Hz. Potencia por banda = Σ(P[k]·Δf), en amplitud²; fracción = potencia de banda / potencia total. Cada `Band(name, low_hz, high_hz)` usa centros de bins en [low, high), con inclusión de Nyquist si coincide con el límite superior. Si la banda excede Nyquist o no contiene centros, se devuelve `NO_APLICABLE` y un motivo. El silencio válido entrega densidad y potencia cero, pero su fracción de banda es indefinida.
+- **Contrato y fallos:** cada observación identifica fuente, hash, método, versión, canal o par, región, cobertura, valor, unidad, estado y motivo de ausencia. Las observaciones espectrales incluyen rejilla, ventana, salto, FFT, frecuencias, resolución, origen, número de ventanas, longitud del último soporte y banda cuando aplica. El análisis entrega todas las observaciones juntas solo después de verificar la fuente, cubrir la canción y finalizar cada región. Ante un error o interrupción devuelve `ERROR` o `PARCIAL` sin observaciones, con causa, intervalo afectado si se conoce y progreso (frames de nivel/estéreo, soporte espectral y regiones finalizadas o pendientes). No emite `NO_COMPARABLE`: no hay comparación entre fuentes. Los desbordamientos se rechazan; valores por debajo de la resolución binaria pueden perderse por subdesbordamiento.
+- **Memoria:** por región se conserva un buffer de ventana, acumuladores y un espectro medio, además de la memoria transitoria de FFT. Depende de la configuración de ventanas y cantidad de regiones/bandas, no de la duración de la canción; no almacena una matriz STFT.
+
+Pruebas sintéticas: `PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests -p 'test_mata_observers.py' -v`. Sin calibración operativa ni validación con audio real.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
 
