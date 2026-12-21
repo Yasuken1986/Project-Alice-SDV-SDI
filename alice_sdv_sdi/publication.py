@@ -1,5 +1,6 @@
-"""Synthetic, in-memory publication experiment. No filesystem or operational authority."""
+"""Synthetic publication in memory or on disk. No operational authority."""
 from dataclasses import dataclass
+import errno
 import hashlib
 import math
 import os
@@ -8,6 +9,7 @@ import re
 import struct
 import threading
 
+from . import _atomic_publish
 from .numeric_executor import ExecutionReceipt
 from .route_adapter import PreparedRoute
 from .wav_adapter import _header
@@ -281,7 +283,8 @@ def _publish_file(pending, destination, route, receipt, expected_digest):
             or receipt.status != 'SYNTHETIC_COMPLETE' or receipt.frames != op.frame_count):
         raise ValueError('complete synthetic execution receipt required')
     with pending.open('rb') as stream:
-        _, info = _inspect_wav(stream, os.fstat(stream.fileno()).st_size)
+        verified = os.fstat(stream.fileno())
+        _, info = _inspect_wav(stream, verified.st_size)
         if (info.subtype, info.bits, info.channels, info.sample_rate, info.frames) != (
                 'FLOAT', 32, 2, op.sample_rate, op.frame_count):
             raise ValueError('invalid staged WAV geometry or encoding')
@@ -293,5 +296,32 @@ def _publish_file(pending, destination, route, receipt, expected_digest):
                                     op.candidate_id, op.attempt_id, op.recipe_revision,
                                     op.frame_count, digest)
     # The only commit point: destination readers see either no new name or a closed WAV.
-    os.link(pending, destination, follow_symlinks=False)
+    if not os.path.samestat(verified, pending.lstat()):
+        raise ValueError('verified staging was replaced')
+    try:
+        _atomic_publish.commit(pending, destination)
+    except BaseException as exc:
+        # An interruption may arrive after the kernel committed the name.
+        try:
+            visible = os.path.samestat(verified, destination.lstat())
+        except FileNotFoundError:
+            visible = False
+        except OSError:
+            visible = None
+        if visible is not False:
+            state = 'published' if visible else 'publication uncertain'
+            exc.add_note(f'{state}; reconcile {destination} SHA-256={digest}')
+        else:
+            code = getattr(exc, 'errno', None)
+            reason = {
+                errno.EEXIST: 'destination occupied',
+                errno.EXDEV: 'different mounts',
+                errno.EPERM: 'permission denied',
+                errno.EACCES: 'permission denied',
+                errno.ENOSYS: 'primitive unavailable',
+                errno.EINVAL: 'unsupported flags',
+                errno.EOPNOTSUPP: 'unsupported operation',
+            }.get(code, 'atomic operation failed')
+            exc.add_note(f'not published: {reason}')
+        raise
     return result

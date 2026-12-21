@@ -2,7 +2,23 @@
 
 # Publicación sintética SDV/SDI V1
 
-`publish(output, target, store)` realiza una publicación simulada dentro de `SyntheticStore`, exclusivamente en memoria. Una publicación `PUBLISHED_SYNTHETIC` no es un WAV, un resultado musical ni una autorización operativa. No hay adaptadores de archivos ni servicios reales. `numeric_executor.execute()` continúa devolviendo `ABSTENTION`.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:de2b8d76bcb6af8a5e8542bbe32161ca34946cd261bd39bb29e0cd779c64ce88 -->
+
+## WAV sintético en disco
+
+La [integración privada](ROUTE_INTEGRATION.md) exige que el anfitrión controle el directorio de destino y excluya cambios externos al temporal. Crea el staging privado dentro de ese directorio. Tras sincronizar y cerrar el WAV, `_publish_file` comprueba recibo sintético completo, formato, geometría, SHA-256 por bloques e identidad del archivo. Construye los metadatos **antes** del punto atómico: si fallan, no se publica.
+
+[`_atomic_publish.commit`](_atomic_publish.py) usa `os.link` si está disponible. Solo en Android sin esa función intenta `renameat2(RENAME_NOREPLACE)`, previo sondeo en el mismo montaje. Un error de cualquiera de las dos operaciones se propaga sin cambiar de mecanismo. El enlace deja dos nombres hasta la limpieza; el movimiento consume el nombre temporal.
+
+Conservar el error original y sus notas. Si la publicación pudo completarse, cotejar el destino con el hash y la geometría esperados antes de cerrar el intento; nunca borrarlo ni sobrescribirlo al reintentar. Un error de limpieza puede dejar temporales propios. No se sincroniza el directorio ni se garantiza recuperación tras pérdida de energía. Véase el [informe de implementación](../docs/validacion/IMPLEMENTACION_PUBLICADOR_ANDROID_TERMUX_V1.md).
+
+## Almacén sintético en memoria
+
+`publish(output, target, store)` realiza una publicación simulada dentro de `SyntheticStore`, exclusivamente en memoria. Una publicación `PUBLISHED_SYNTHETIC` no es un WAV, un resultado musical ni una autorización operativa. `numeric_executor.execute()` continúa devolviendo `ABSTENTION`.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Entradas y límite de confianza
 

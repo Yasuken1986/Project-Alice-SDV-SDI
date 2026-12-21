@@ -91,7 +91,6 @@ class _WavStaging:
         if (info.subtype, info.bits, info.channels, info.sample_rate, info.frames, self.position) != (
                 'FLOAT', 32, 2, wav.RATE, self.frames, self.frames):
             raise RouteIntegrationError('written WAV has unexpected format or length')
-        os.fsync(self.stream.fileno())
         self.offset = offset
 
     def abort(self):
@@ -116,19 +115,36 @@ def _run_synthetic_route(route: PreparedRoute, host: TrustedHost, target: Branch
     outcome = host.authorize(route)
     if outcome.status is not gate.Status.ADMISSIBLE or outcome.authorization is None:
         raise RouteIntegrationError(f'authorization refused: {outcome.status.value}')
+    result = None
+    try:
+        with ExitStack() as stack:
+            result = _stage(route, host, destination, artifacts, outcome, stack)
+        return result
+    except BaseException as exc:
+        if result is not None:
+            exc.add_note(f'published; cleanup failed; reconcile {destination} SHA-256={result.sha256}')
+        raise
+
+
+def _stage(route, host, destination, artifacts, outcome, stack):
     op = route.operation
-    with ExitStack() as stack:
-        private = stack.enter_context(TemporaryDirectory(prefix='.alice-', dir=destination.parent))
+    private = stack.enter_context(TemporaryDirectory(prefix='.alice-', dir=destination.parent))
+    try:
+        source = _AudioSource(artifacts, host._registry, op.frame_count, stack, private)
+    except (OSError, ValueError) as exc:
+        raise RouteIntegrationError('unable to pin verified inputs') from exc
+    pending = Path(private) / 'result.wav'
+    with pending.open('x+b') as stream:
+        staging = _WavStaging(stream, op.frame_count)
+        receipt = _simulate(host._coordinator, outcome.authorization, route,
+                            outcome.authorization.policy, source, staging,
+                            float64_staging=True)
+        if receipt.status != 'SYNTHETIC_COMPLETE':
+            raise RouteIntegrationError(f'execution refused: {receipt.reason}')
+        # Keep the OS cause visible outside the simulation's generic failure receipt.
         try:
-            source = _AudioSource(artifacts, host._registry, op.frame_count, stack, private)
-        except (OSError, ValueError) as exc:
-            raise RouteIntegrationError('unable to pin verified inputs') from exc
-        pending = Path(private) / 'result.wav'
-        with pending.open('x+b') as stream:
-            staging = _WavStaging(stream, op.frame_count)
-            receipt = _simulate(host._coordinator, outcome.authorization, route,
-                                outcome.authorization.policy, source, staging,
-                                float64_staging=True)
-            if receipt.status != 'SYNTHETIC_COMPLETE':
-                raise RouteIntegrationError(f'execution refused: {receipt.reason}')
-        return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest())
+            os.fsync(stream.fileno())
+        except OSError as exc:
+            exc.add_note('not published: WAV synchronization failed')
+            raise
+    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest())
