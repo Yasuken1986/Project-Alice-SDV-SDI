@@ -60,4 +60,24 @@ report="$HOME/elis-prueba-b-informe.json"
 
 **Pendiente para producir WAV adaptativos B:** además de tener los stems reales y sus roles confirmados, falta evidencia de compatibilidad de cada resta (rejilla de muestras, escala, polaridad y fase, vinculadas al Mix y a la pasada) y una regla S02 por rama respaldada por escucha, o una decisión explícita de qué candidato individual evaluar en vez de una regla automática. Incorporar cuatro variantes para observarlas no implica fusionarlas. Conserva los WAV de A como referencias para la escucha; ningún resultado de este diagnóstico los reemplaza.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:6500266642224acc9d470c99d698d87cd6884b0ae261b0e1f47114ea829c3ba1 -->
+
+## Enriquecer un informe existente sin repetir MATA
+
+Desde la raíz del repositorio, ejecuta:
+
+```sh
+python -m alice_sdv_sdi.prueba_b enrich   --report "$HOME/elis-prueba-b-informe-20261221-03.json"   --job "$HOME/elis-prueba-b.json"   --output "$HOME/elis-prueba-b-informe-20261221-03-enriquecido.json"
+```
+
+Usa la configuración del mismo informe con la procedencia añadida. El comando comprueba el identificador de la canción y compara las rutas de Mix y stems con las registradas. Si la configuración incluye referencias de Prueba A, compara también sus rutas. Si el informe guardó una ruta resuelta a través de un enlace de almacenamiento, copia la ruta que figura en `sources` al JSON de configuración. La comparación es textual tras normalizar rutas relativas al directorio de la configuración; no consulta los archivos de audio.
+
+Solo cambia el objeto `provenance` de cada candidato. Los campos no declarados quedan como `null`. Los resultados MATA, hashes, geometría, rutas, los campos históricos como `pass` y `missing_fields`, y las decisiones y estados originales se conservan. Si el informe antiguo no contiene polaridad o escala, esas claves siguen ausentes. Los nuevos datos identifican procedencia declarada, sin acreditar ninguna operación. Esta modalidad solo lee JSON: no requiere NumPy ni SoundFile, y puede ejecutarse aunque los WAV ya no estén disponibles.
+
+La salida debe ser un JSON nuevo y distinto del informe y de la configuración. Si existe, el comando lo rechaza.
+
 Referencias: [Integración de consensos V1.1, S01–S04 y S06](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md), [Arquitectura Gemini](../investigacion_consensos_gemini/PROPUESTA_ARQUITECTURA_ADAPTATIVA_GEMINI_V1.md), [Contrato MATA–motores](../diseno_motores_adaptativos/CONTRATO_INTEGRACION_MATA_MOTORES_SDV_SDI_V1.md) y [recetas del motor](../../alice_sdv_sdi/README.md). El observador M3 se incorpora sin modificaciones desde el commit `e9305350d9df9b59ae1ac1f5f0dd39a54586318f`.
+
+<!-- /coderabbit-ai-generated:v1 -->

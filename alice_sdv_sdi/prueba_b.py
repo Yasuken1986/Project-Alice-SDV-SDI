@@ -2,6 +2,7 @@
 import argparse
 from dataclasses import asdict
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -28,6 +29,7 @@ _PASS_FIELDS = ("pass_id", "provider", "model", "checkpoint", "version", "config
 _PROVENANCE_FIELDS = (*_PASS_FIELDS, "model_id")
 _IDENTITY_FIELDS = ("provider", "model", "model_id", "slot", "semantics_ref")
 _AUDIO_SUBTYPES = {"PCM_16", "PCM_24", "PCM_32", "FLOAT", "DOUBLE"}
+_REPORT_SCHEMA = "alice-prueba-b-preflight-v1"
 
 
 def _fields(value, required, optional, label):
@@ -88,6 +90,78 @@ def _provenance(spec, stem):
     return {"status": status, **details}
 
 
+def _reject_constant(value):
+    raise ValueError(f"invalid JSON number: {value}")
+
+
+def enrich(report_path: Path, job_path: Path, output: Path) -> None:
+    """Rebind declared provenance in a report using JSON only."""
+    for path in (report_path, job_path, output):
+        if path.suffix.lower() != ".json":
+            raise ValueError("report, job and output must be JSON paths")
+    if output.resolve() in (report_path.resolve(), job_path.resolve()):
+        raise ValueError("output must differ from both inputs")
+    job = _load(job_path)
+    with report_path.open(encoding="utf-8") as stream:
+        report = json.load(stream, object_pairs_hook=_unique, parse_constant=_reject_constant)
+    if (type(report) is not dict or report.get("schema") != _REPORT_SCHEMA
+            or report.get("song_id") != job["song_id"]
+            or report.get("status") != "REVIEW_REQUIRED"
+            or report.get("audio_written") is not False):
+        raise ValueError("expected an existing Prueba B report for the job's song with no audio output")
+    for key in ("samplewise_compatibility", "acoustic_alignment", "phase_fidelity"):
+        if report.get(key) != "NOT_VERIFIED":
+            raise ValueError(f"unexpected report state: {key}")
+    for key in ("polarity", "scale"):  # Older v1 reports omit these fields.
+        if key in report and report[key] != "NOT_VERIFIED":
+            raise ValueError(f"unexpected report state: {key}")
+    sources = report.get("sources")
+    if type(sources) is not dict:
+        raise ValueError("report sources must be an object")
+    for source_id, source in sources.items():
+        if type(source) is not dict:
+            raise ValueError(f"{source_id}: invalid report source")
+        _text(source.get("path"), f"{source_id}.path")
+        _text(source.get("status"), f"{source_id}.status")
+
+    def match_path(source_id, declared_path):
+        # Compare stored paths as strings; never resolve or stat a media path.
+        if (source_id not in sources or os.path.abspath(job_path.parent / declared_path)
+                != os.path.abspath(sources[source_id]["path"])):
+            raise ValueError(f"{source_id}: job path does not match the report")
+
+    match_path("mix", job["mix"])
+    for route, path in job.get("prueba_a", {}).items():
+        match_path(f"prueba-a:{route}", path)
+    names = tuple(engine.value for engine in _ROLES)
+    branches = _fields(report.get("branches"), names, (), "report branches")
+    for engine, (stem_key, role) in _ROLES.items():
+        branch = branches[engine.value]
+        if type(branch) is not dict or branch.get("decision") != "ABSTAIN":
+            raise ValueError(f"{engine.value}: expected an abstaining branch")
+        candidates = _fields(branch.get("candidates"), _FAMILIES, (), f"{engine.value} candidates")
+        for slug, family in _FAMILIES.items():
+            candidate = candidates[slug]
+            if (type(candidate) is not dict or candidate.get("family") != family.value
+                    or candidate.get("required_role") != role.value or candidate.get("recipe_id") != "direct"):
+                raise ValueError(f"{engine.value}:{slug}: invalid candidate identity")
+            _text(candidate.get("status"), f"{engine.value}:{slug}.status")
+            spec = job["families"].get(slug, {})
+            stem = spec.get(stem_key)
+            if stem is None:
+                if "source" in candidate or candidate["status"] != "MISSING_INPUT":
+                    raise ValueError(f"{slug}:{stem_key}: job lacks the report's stem")
+            else:
+                source_id = f"{slug}:{stem_key}"
+                if candidate.get("source") != source_id or candidate["status"] == "MISSING_INPUT":
+                    raise ValueError(f"{source_id}: candidate source does not match the job")
+                match_path(source_id, stem["path"])
+            candidate["provenance"] = _provenance(spec, stem or {})
+    payload = (json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
+    with output.open("xb") as stream:
+        stream.write(payload)
+
+
 def prepare(path, config):
     from mata.observers import State, analyze
 
@@ -138,7 +212,7 @@ def prepare(path, config):
     mix = observe("mix", job["mix"], stage="PRE")
     run = motor.Run("prueba-b-preflight", job["song_id"], mix) if mix else None
     report = {
-        "schema": "alice-prueba-b-preflight-v1",
+        "schema": _REPORT_SCHEMA,
         "song_id": job["song_id"], "status": "REVIEW_REQUIRED", "sources": sources, "branches": {},
         "provenance": "USER_DECLARED", "samplewise_compatibility": "NOT_VERIFIED",
         "acoustic_alignment": "NOT_VERIFIED", "phase_fidelity": "NOT_VERIFIED",
@@ -206,7 +280,23 @@ def prepare(path, config):
 
 
 def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["enrich"]:
+        parser = argparse.ArgumentParser(description="Enrich a Prueba B report without opening audio.")
+        parser.add_argument("--report", required=True, type=Path)
+        parser.add_argument("--job", required=True, type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        args = parser.parse_args(argv[1:])
+        try:
+            enrich(args.report, args.job, args.output)
+        except (OSError, ValueError, RecursionError) as exc:
+            print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        return 0
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.epilog = "Use 'enrich --help' to update provenance in an existing report without reading audio."
     parser.add_argument("--job", required=True, type=Path)
     parser.add_argument("--window-frames", type=int, default=2048)
     parser.add_argument("--hop-frames", type=int, default=1024)
