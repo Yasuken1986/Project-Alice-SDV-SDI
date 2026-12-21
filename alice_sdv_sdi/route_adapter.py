@@ -173,12 +173,8 @@ def _prepare(binding: Binding, branch: motor.Engine, candidate: motor.Candidate,
     _require(type(provider_input) is gate.Artifact and _text(provider_input.id)
              and _hash(provider_input.sha256) and _text(provider_input.immutable_ref),
              "invalid_provider_input", "provider_input", "exact effective provider input required")
-    # If the provider input reuses an identity already in the graph, all
-    # fields must match. A distinct input remains an explicit host assertion.
-    for leaf in leaves.values():
-        if provider_input.id == leaf.id or provider_input.immutable_ref == leaf.immutable_ref:
-            _require(_exact(provider_input, leaf), "provider_input_mismatch", "provider_input",
-                     "provider input conflicts with a bound source identity")
+    _require(_exact(provider_input, mix), "provider_input_mismatch", "provider_input",
+             "provider input must match the bound original Mix")
     _require(len({leaf.immutable_ref for leaf in leaves.values()}) == len(leaves),
              "host_source_mismatch", "sources", "different graph sources share one immutable reference")
 

@@ -16,7 +16,13 @@ else:
 
 - `binding`: resultado exitoso de `bind_m1_results()`. `branch` es el enum `Engine`; `candidate` es el objeto del catálogo de esa rama; `attempt` es un ID explícito, no vacío.
 - `host_registry`: mapa de ID de candidato a `HostRoute`. Registra candidato, canción, ejecución, pasada y receta. La `Configuration` de la compuerta incluye proveedor, familia, modelo, checkpoint, versión y hash de configuración efectivo, que deben coincidir exactamente con el catálogo. El modo se representa como `"0"` o `"1"` para Karaoke y `None` si `add_opt2` no aplica. `path_revision` es una referencia explícita del anfitrión. `native_stem` usa los slots del plan, en su orden, unidos por comas: `B`, `A,D`, `E` o `C,D` para estas rutas.
-- Las fuentes requeridas tienen exactamente un `HostSource` con `SourceReference` completo y referencia inmutable que coincide con la ubicación del manifiesto vinculada. El anfitrión declara esa ubicación inmutable desde el principio; esta versión no resuelve alias ni rutas mutables. El hash observado y la pasada se cotejan con la evidencia M1, incluidos los campos exactos del resultado. `provider_input` identifica la entrada efectiva usada por el proveedor, incluso si es distinta del Mix; si reutiliza el ID o la referencia de una fuente vinculada, debe igualarla completa.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1b5a9f24539bea53f11e99fea9e0d6c7bc9b1786509af5cd031d6d665fc8f6eb -->
+
+- Las fuentes requeridas tienen exactamente un `HostSource` con `SourceReference` completo y referencia inmutable que coincide con la ubicación del manifiesto vinculada. El anfitrión declara esa ubicación inmutable desde el principio; esta versión no resuelve alias ni rutas mutables. El hash observado y la pasada se cotejan con la evidencia M1, incluidos los campos exactos del resultado. `provider_input` debe coincidir exactamente con el Mix original al que apunta `mix_source_id`: mismo ID, SHA-256 y referencia inmutable. En esta etapa no hay un contrato para sustituir la entrada mediante una transformación.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - `PreparedRoute` conserva el plan del motor y una sola `compatibility_gate.Operation` por intento. La revisión usa `engines:v1:<recipe_id>`, como referencia a la receta existente. La traducción conserva orden, signos, dependencias, identidad y geometría. Para una derivación, el último paso referencia el paso interno por ID; no hay un artefacto intermedio materializado.
 
 ## Rechazos

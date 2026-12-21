@@ -107,8 +107,23 @@ class RouteAdapterTest(unittest.TestCase):
         self.assertEqual(self.invoke(plan, replace(host, sources=(changed_ref, *host.sources[1:]))).code,
                          "host_source_mismatch")
         self.assertEqual(self.invoke(plan, replace(host, sources=())).code, "source_reference_count")
-        self.assertEqual(self.invoke(plan, replace(host, provider_input=replace(
-            host.provider_input, sha256="0" * 64))).code, "provider_input_mismatch")
+    def test_provider_input_must_match_bound_mix_exactly(self):
+        plan, host = self.fixture()
+        accepted = self.invoke(plan, host)
+        self.assertIsInstance(accepted, PreparedRoute)
+        self.assertEqual(accepted.operation.provider_input, accepted.operation.mix)
+
+        for provider_input in (
+            replace(host.provider_input, sha256="0" * 64),
+            replace(host.provider_input, id="another-id"),
+            replace(host.provider_input, immutable_ref="fixture:another-ref"),
+            gate.Artifact("transformed-input", "0" * 64, "fixture:transformed-input"),
+            gate.Artifact("rr-B", self.results["rr-B"].sha256, "fixture:rr-B"),
+        ):
+            with self.subTest(provider_input=provider_input):
+                result = self.invoke(plan, replace(host, provider_input=provider_input))
+                self.assertNotIsInstance(result, PreparedRoute)
+                self.assertEqual((result.code, result.field), ("provider_input_mismatch", "provider_input"))
 
     def test_mixed_pass_and_substituted_candidates_are_rejected(self):
         plan, host = self.fixture("rr-a-minus-d")
