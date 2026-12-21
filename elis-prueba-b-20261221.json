@@ -1,0 +1,44 @@
+{
+  "song_id": "Elis - Die Stadt",
+  "mix": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+  "families": {
+    "bs-roformer-124": {
+      "instrumental": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav"
+      },
+      "vocals": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav"
+      }
+    },
+    "mel-band-roformer": {
+      "instrumental": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav"
+      },
+      "vocals": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav"
+      }
+    },
+    "bs-polarformer": {
+      "instrumental": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav"
+      },
+      "vocals": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav"
+      }
+    },
+    "subroformer": {
+      "instrumental": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav"
+      },
+      "vocals": {
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav"
+      }
+    }
+  },
+  "prueba_a": {
+    "rr-b": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+    "rr-a-minus-d": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+    "k-e": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+    "k-c-plus-d": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav"
+  }
+}
