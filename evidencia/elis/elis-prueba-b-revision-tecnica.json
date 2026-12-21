@@ -1,0 +1,320 @@
+{
+  "schema": "alice-prueba-b-technical-review-v1",
+  "song_id": "Elis - Die Stadt",
+  "input_report": "/data/data/com.termux/files/home/alice-termux/elis-prueba-b-informe-20261221-03-enriquecido-v2.json",
+  "mix": {
+    "source": "mix",
+    "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
+    "frames": 11411904,
+    "sample_rate": 44100,
+    "unit": "amplitude",
+    "mata_observer_version": "1",
+    "levels": {
+      "L": {
+        "rms": 0.3946429797708997,
+        "sample_peak": 1.0
+      },
+      "R": {
+        "rms": 0.37851679792132026,
+        "sample_peak": 1.0
+      }
+    }
+  },
+  "branches": {
+    "SDV": {
+      "decision": "ABSTAIN",
+      "candidates": {
+        "bs-roformer-124": {
+          "source": "bs-roformer-124:instrumental",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "bs-roformer-124:instrumental",
+            "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3399202116978316,
+                "sample_peak": 1.348280668258667
+              },
+              "R": {
+                "rms": 0.32459038406927515,
+                "sample_peak": 1.3138141632080078
+              }
+            }
+          }
+        },
+        "mel-band-roformer": {
+          "source": "mel-band-roformer:instrumental",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "mel-band-roformer:instrumental",
+            "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3432500730231033,
+                "sample_peak": 1.3537567853927612
+              },
+              "R": {
+                "rms": 0.3277141431089893,
+                "sample_peak": 1.3725647926330566
+              }
+            }
+          }
+        },
+        "bs-polarformer": {
+          "source": "bs-polarformer:instrumental",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "bs-polarformer:instrumental",
+            "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.340202892194759,
+                "sample_peak": 1.3487318754196167
+              },
+              "R": {
+                "rms": 0.32492705835117064,
+                "sample_peak": 1.332054853439331
+              }
+            }
+          }
+        },
+        "subroformer": {
+          "source": "subroformer:instrumental",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "subroformer:instrumental",
+            "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3402312679087513,
+                "sample_peak": 1.3526978492736816
+              },
+              "R": {
+                "rms": 0.324848572356012,
+                "sample_peak": 1.3421086072921753
+              }
+            }
+          }
+        }
+      }
+    },
+    "SDI": {
+      "decision": "ABSTAIN",
+      "candidates": {
+        "bs-roformer-124": {
+          "source": "bs-roformer-124:vocals",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "bs-roformer-124:vocals",
+            "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.1813097279306843,
+                "sample_peak": 1.256644606590271
+              },
+              "R": {
+                "rms": 0.1778623766100452,
+                "sample_peak": 1.1371461153030396
+              }
+            }
+          }
+        },
+        "mel-band-roformer": {
+          "source": "mel-band-roformer:vocals",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "mel-band-roformer:vocals",
+            "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.17625405855365184,
+                "sample_peak": 1.2006521224975586
+              },
+              "R": {
+                "rms": 0.17274518817142706,
+                "sample_peak": 1.0799177885055542
+              }
+            }
+          }
+        },
+        "bs-polarformer": {
+          "source": "bs-polarformer:vocals",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "bs-polarformer:vocals",
+            "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.1812990478214639,
+                "sample_peak": 1.2361583709716797
+              },
+              "R": {
+                "rms": 0.17773583755642236,
+                "sample_peak": 1.1157922744750977
+              }
+            }
+          }
+        },
+        "subroformer": {
+          "source": "subroformer:vocals",
+          "candidate_status": "MISSING_PROVENANCE",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "evidence": {
+            "source": "subroformer:vocals",
+            "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.18039425710091722,
+                "sample_peak": 1.2416441440582275
+              },
+              "R": {
+                "rms": 0.1767385375536276,
+                "sample_peak": 1.1390115022659302
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "generation_authorized": false,
+  "audio_written": false,
+  "samplewise_compatibility": "NOT_VERIFIED",
+  "acoustic_alignment": "NOT_VERIFIED",
+  "phase_fidelity": "NOT_VERIFIED"
+}
