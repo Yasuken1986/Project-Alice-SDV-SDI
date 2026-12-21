@@ -26,8 +26,76 @@ No identificar stems solo por nombre. Vincular cada entrada al Mix, pasada, prov
 ## Fases y criterios de avance
 
 1. **Preparar sin audio.** Usar un checkout inmutable por SHA y un directorio de trabajo nuevo bajo `$HOME` privado de Termux. Para el ensayo futuro, mantener originales fuera de ese directorio; usar copias de trabajo verificadas, abiertas solo para lectura. Crear allí `Resultados_SDV-SDI/<id-de-validación>/`, con destinos absolutos inexistentes. No usar almacenamiento compartido, SAF ni tmpfs para publicación: los temporales se crean junto al destino y el publicador usa `os.link` sin reemplazo. Referencia: [entorno de ejecución de Termux](https://github.com/termux/termux-packages/wiki/Termux-execution-environment#file-system-layout).
-2. **Confirmar solo las dependencias y primitivas nuevas para esta ruta.** Registrar Python y arquitectura; comprobar importación de `fcntl`, lectura de `F_GETFL` sobre un archivo de texto desechable, y `fsync` y `os.link` con dos nombres en el directorio privado elegido. Verificar que un segundo enlace al mismo destino falla y lo deja intacto. No repetir pruebas generales de Termux. El host fija [`cryptography==51.0.1`](../../alice_sdv_sdi/requirements-host.txt): comprobar importación y Ed25519 en Termux, incluida CFFI. WAV no necesita SoundFile para el motor; FLAC sí necesita [`soundfile==0.13.1`](../../mata/requirements.txt) y una libsndfile compatible. Registrar la versión nativa que carga; la referencia Linux fue 1.2.2. SoundFile 0.14.0 declarado difiere de la versión fijada: usar la referencia en un entorno aislado si está disponible, o registrar la desviación y evaluarla por separado con FLAC sintético antes de aprobarla. NumPy es dependencia de SoundFile y del arnés que lo usa, no del cálculo del motor. No sustituir bibliotecas ni instalar herramientas de compilación preventivamente: PyPI no lista ruedas Android para las versiones consultadas ([cryptography](https://pypi.org/project/cryptography/51.0.1/#files), [SoundFile fijado](https://pypi.org/project/soundfile/0.13.1/#files), [SoundFile declarado](https://pypi.org/project/soundfile/0.14.0/#files)); disponibilidad nativa y empaquetado Termux quedan por verificar. Ante fallo, guardar la versión y el error exacto, y detener la fase.
-3. **Ensayar en Android solo con fixtures generados**, en una etapa posterior. Desde la raíz del checkout, en el entorno aislado, ejecutar `PYTHONPATH=tests PYTHONDONTWRITEBYTECODE=1 python -m unittest -v test_route_integration.RouteIntegrationTests.test_four_routes_publish_exact_asymmetric_float32`. Comprueba las cuatro salidas con señales L/R distintas, formato, muestras, SHA-256 y ausencia de sobrescritura. Si el Mix previsto será FLAC, añadir solo `test_route_integration.RouteIntegrationTests.test_direct_flac_and_wav_depths_keep_precision_until_export` al mismo comando. Guardar salida y versiones. **Terminar aquí y pedir autorización antes de abrir material real.** Las mediciones sintéticas no acreditan las pasadas del usuario.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4f253201db00eb81530d707e9e36c8214d17964814dcb2f0e35798d5bbd0f192 -->
+
+2. **Confirmar solo las dependencias y primitivas nuevas para esta ruta.** Registrar Python y arquitectura; comprobar importación de `fcntl`, lectura de `F_GETFL` sobre un archivo de texto desechable, y `fsync` y `os.link` con dos nombres en el directorio temporal exclusivo definido abajo. Verificar que un segundo enlace al mismo destino falla y lo deja intacto. No repetir pruebas generales de Termux. El host fija [`cryptography==51.0.1`](../../alice_sdv_sdi/requirements-host.txt): comprobar importación y Ed25519 en Termux, incluida CFFI. WAV no necesita SoundFile para el motor; FLAC sí necesita [`soundfile==0.13.1`](../../mata/requirements.txt) y una libsndfile compatible. Registrar la versión nativa que carga; la referencia Linux fue 1.2.2. SoundFile 0.14.0 declarado difiere de la versión fijada: usar la referencia en un entorno aislado si está disponible, o registrar la desviación y evaluarla por separado con FLAC sintético antes de aprobarla. NumPy es dependencia de SoundFile y del arnés que lo usa, no del cálculo del motor. No sustituir bibliotecas ni instalar herramientas de compilación preventivamente: PyPI no lista ruedas Android para las versiones consultadas ([cryptography](https://pypi.org/project/cryptography/51.0.1/#files), [SoundFile fijado](https://pypi.org/project/soundfile/0.13.1/#files), [SoundFile declarado](https://pypi.org/project/soundfile/0.14.0/#files)); disponibilidad nativa y empaquetado Termux quedan por verificar. Ante fallo, guardar la versión y el error exacto, y detener la fase.
+
+   Crear un directorio exclusivo bajo el `$HOME` privado de Termux y fijar `TMPDIR` **antes de iniciar Python**. El siguiente precontrol crea sus archivos y comprueba `os.link` dentro del mismo árbol privado que usarán los fixtures y su publicación. Se debe detener si falla:
+
+   ```sh
+   umask 077
+   ALICE_TMPDIR="$(mktemp -d "$HOME/alice-sdv-sdi-synthetic.XXXXXXXX")" &&
+   export TMPDIR="$ALICE_TMPDIR" &&
+   PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+   import fcntl
+   import os
+   from pathlib import Path
+   import tempfile
+
+   root = Path(os.environ["TMPDIR"]).resolve(strict=True)
+   if Path(tempfile.gettempdir()).resolve(strict=True) != root:
+       raise RuntimeError("Python no utiliza TMPDIR")
+   with tempfile.TemporaryDirectory(dir=root) as folder:
+       source = Path(folder) / "origen"
+       target = Path(folder) / "destino"
+       with source.open("xb") as stream:
+           stream.write(b"precontrol")
+           stream.flush()
+           os.fsync(stream.fileno())
+       with source.open("rb") as stream:
+           flags = fcntl.fcntl(stream.fileno(), fcntl.F_GETFL)
+           if flags & os.O_ACCMODE != os.O_RDONLY:
+               raise RuntimeError("descriptor incompatible")
+       os.link(source, target)
+       try:
+           os.link(source, target)
+       except FileExistsError:
+           pass
+       else:
+           raise RuntimeError("os.link reemplazó un destino existente")
+       if target.read_bytes() != b"precontrol":
+           raise RuntimeError("destino alterado")
+   print(f"Precontrol correcto en {root}")
+   PY
+   ```
+
+   Conservar `ALICE_TMPDIR` en la misma sesión para el comando siguiente. Los directorios temporales de la prueba se crearán como subdirectorios de `TMPDIR`; el destino y el staging estarán dentro de cada uno. Al terminar y revisar el ensayo, se podrá retirar únicamente este directorio exclusivo cuando esté vacío.
+
+3. **Ensayar en Android solo con fixtures generados**, en una etapa posterior. Tras completar con éxito el precontrol, desde la raíz del checkout y en la misma sesión, ejecutar el comando completo:
+
+   ```sh
+   TMPDIR="$ALICE_TMPDIR" PYTHONPATH=tests PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+   import os
+   from pathlib import Path
+   import tempfile
+   import unittest
+
+   root = Path(os.environ["TMPDIR"]).resolve(strict=True)
+   if Path(tempfile.gettempdir()).resolve(strict=True) != root:
+       raise SystemExit("Python no utiliza TMPDIR; se detiene el ensayo")
+   unittest.main(module=None, argv=[
+       "unittest", "-v",
+       "test_route_integration.RouteIntegrationTests.test_four_routes_publish_exact_asymmetric_float32",
+   ])
+   PY
+   ```
+
+   La prueba comprueba publicación sintética: las cuatro salidas con señales L/R distintas, formato, muestras, SHA-256 y ausencia de sobrescritura. No habilita audio real ni `execute()` público. Si el Mix previsto será FLAC, añadir solo `test_route_integration.RouteIntegrationTests.test_direct_flac_and_wav_depths_keep_precision_until_export` a la lista `argv` anterior, con el mismo `TMPDIR`. Guardar salida y versiones. **Terminar aquí y pedir autorización antes de abrir material real.** Las mediciones sintéticas no acreditan las pasadas del usuario.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 4. **Ensayo real futuro, solo tras autorización e implementación operativa aprobada.** Confirmar manifiesto y evidencias reales vinculadas a la operación exacta y su vigencia. Usar una canción autorizada y ejecutar de forma secuencial: primero `rr-b`, luego `k-e` y, con sus políticas explícitas, `rr-a-minus-d` y `k-c-plus-d`. Validar y registrar cada archivo antes de avanzar. Comparar por separado ambos canales contra la fórmula de referencia en ventanas inicial, central y final, en FLOAT64 con conversión final a Float32. La cabecera por sí sola no demuestra orden L/R. La escucha del usuario, si la autoriza, es complementaria y no sustituye estas verificaciones.
 
 ## Recursos, aceptación y evidencia
