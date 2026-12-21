@@ -329,7 +329,7 @@ class ExecutorTests(unittest.TestCase):
         self.assertEqual(_simulate(self.fixture.coordinator, auth, route, policy, MemorySource(route.operation), sink).status, 'ABSTENTION')
         self.assertEqual(sink.sessions, [])
 
-    def test_revocation_during_execution_discards_staging(self):
+    def test_revocation_during_execution_blocks_only_next_attempt(self):
         route, policy, auth = self.setup_route()
         source, sink = MemorySource(route.operation), MemorySink()
         revoked = self.fixture.host.records[route.operation][0].id
@@ -338,9 +338,12 @@ class ExecutorTests(unittest.TestCase):
                 self.fixture.host.revoked.add(revoked)
             return False
         result = _simulate(self.fixture.coordinator, auth, route, policy, source, sink, cancelled=cancel)
-        self.assertEqual(result.status, 'ABSTENTION')
-        self.assertTrue(sink.sessions[0].aborted)
-        self.assertEqual(sink.sessions[0].parts, [])
+        self.assertEqual(result.status, 'SYNTHETIC_COMPLETE')
+        self.assertTrue(sink.sessions[0].complete)
+        next_sink = MemorySink()
+        next_result = _simulate(self.fixture.coordinator, auth, route, policy, source, next_sink)
+        self.assertEqual(next_result.status, 'ABSTENTION')
+        self.assertFalse(next_sink.sessions)
 
     def test_tampered_graph_even_if_test_host_accepts_is_rejected(self):
         route, policy, _ = self.setup_route('rr-a-minus-d')

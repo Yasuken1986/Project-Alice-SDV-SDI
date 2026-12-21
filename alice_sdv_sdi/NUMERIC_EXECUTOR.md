@@ -1,5 +1,7 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:e1d83ce96725a1f045942cbdab778a0e07fbb3dd0b158dc1c8f7d9395218b806 -->
+
 # Ejecutor numérico SDV/SDI V1 — simulación
 
 La API pública `execute(...)` devuelve siempre `ABSTENTION`: todavía no existe un servicio anfitrión que autentique la evidencia ni una vía autorizada para procesar audio real. El núcleo privado `_simulate(coordinator, authorization, route, policy, source, sink, *, cancelled=...)` se ejercita exclusivamente con adaptadores de prueba en memoria. Devuelve un `ExecutionReceipt` cuyo dominio es siempre `SYNTHETIC`; ni el recibo ni el staging son permisos o resultados operativos. Los adaptadores concretos solo existen en las pruebas. La privacidad de Python y las etiquetas sintéticas no son mecanismos de seguridad frente a código que controla el proceso.
@@ -12,7 +14,7 @@ El sumidero crea una sesión exclusivamente propia con `begin()`. `write(start, 
 
 ## Cálculo y rechazo
 
-Se revalida el recibo mediante la misma instancia del coordinador antes de iniciar y después de leer todas las fuentes. La ruta, intento y política deben coincidir. La comprobación final reduce la ventana de revocación, pero no establece una transacción atómica con un servicio externo. El grafo se coteja con `engines.operations_for` y la traducción de la Etapa 1; únicamente se aceptan las cuatro recetas habilitadas en el adaptador. Además, la simulación requiere metadatos M1 `SYNTHETIC/FLOAT64`; esta etiqueta no acredita el origen real.
+Se revalida el recibo mediante la misma instancia del coordinador antes de iniciar. La ruta, intento y política deben coincidir. Una revocación posterior afecta a ejecuciones futuras; no se consulta de nuevo al coordinador durante el cálculo ni al cerrar el staging. El grafo se coteja con `engines.operations_for` y la traducción de la Etapa 1; únicamente se aceptan las cuatro recetas habilitadas en el adaptador. Además, la simulación requiere metadatos M1 `SYNTHETIC/FLOAT64`; esta etiqueta no acredita el origen real.
 
 El cálculo aplica cada término y signo en orden con `float` de Python (float64 en este entorno), independientemente por canal. Los intermedios solo viven por bloque. La salida se redondea a float32; se rechazan valores no finitos, desbordamientos y valores no nulos que redondean a cero. La cancelación exacta es válida. No hay ganancia, normalización, recorte, remuestreo ni corrección de fase.
 
@@ -21,3 +23,6 @@ Se exige cobertura consecutiva `[0, N)` y geometría acreditada; se rechazan hue
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_numeric_executor.py' -v
 ```
+
+
+<!-- /coderabbit-ai-generated:v1 -->

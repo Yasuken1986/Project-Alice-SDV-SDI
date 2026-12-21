@@ -202,9 +202,6 @@ def _simulate(coordinator: BranchCoordinator, authorization: Authorization, rout
             cursor.finish()
         if cancelled():
             raise _Invalid("cancelled")
-        fresh = coordinator.revalidate(authorization, route, policy)
-        if fresh.status is not gate.Status.ADMISSIBLE or fresh.authorization is None:
-            raise _Invalid("authorization expired during simulation")
         session.finish()
         return ExecutionReceipt("SYNTHETIC_COMPLETE", "simulation only", offset)
     except BaseException as exc:
