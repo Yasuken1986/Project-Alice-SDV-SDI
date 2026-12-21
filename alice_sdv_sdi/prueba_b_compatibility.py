@@ -12,6 +12,8 @@ from mata.streaming import Block, _hash, _reader
 from . import prueba_b as b
 
 WINDOW = 4096
+# Numerical guard for FFT roundoff in normalized scores, not an acoustic criterion.
+CORRELATION_ATOL = 1e-11
 UNVERIFIED = dict.fromkeys(("samplewise_compatibility", "acoustic_alignment",
                             "phase_fidelity", "polarity", "scale"), "NOT_VERIFIED")
 
@@ -62,6 +64,15 @@ def _samples(reader, start, count):
     return samples.T.copy()
 
 
+def _edge_convolution(delta, prefix):
+    """First k convolution terms replace circular wrap with real block history."""
+    k = delta.size
+    if k <= 128:
+        return np.convolve(delta[::-1], prefix)[:k]
+    size = 1 << (2 * k - 2).bit_length()
+    return np.fft.irfft(np.fft.rfft(delta[::-1], n=size) * np.fft.rfft(prefix, n=size), n=size)[:k]
+
+
 class _Channel:
     def __init__(self, lag):
         self.lag = lag
@@ -74,22 +85,42 @@ class _Channel:
         self.cross = np.zeros(WINDOW // 2 + 1, dtype=complex)
         self.windows = 0
 
-    def add(self, mix, stem):
+    def add(self, mix, stem, *, direct=False):
         pair = np.stack((mix, stem))
         self.low = np.minimum(self.low, pair.min(axis=1))
         self.high = np.maximum(self.high, pair.max(axis=1))
         self.energy += (pair * pair).sum(axis=1)
-        # Count each pair once, when its later sample arrives (including across blocks).
         k = self.lag
-        x, y = extended = np.concatenate((self.history, pair), axis=1)
-        self.products[k:] += np.correlate(x, stem, "valid")[::-1]
-        self.products[:k] += np.correlate(y, mix, "valid")[:-1]
-        self.history = extended[:, -k:].copy()
-        if len(mix) == WINDOW:
-            spectra = np.fft.rfft(pair)
+        spectra = np.fft.rfft(pair) if len(mix) == WINDOW else None
+        cross = spectra[0].conj() * spectra[1] if spectra is not None else None
+        if direct or k <= 16 or cross is None:
+            # Legacy accumulation, also for the short final block.
+            x, y = np.concatenate((self.history, pair), axis=1)
+            self.products[k:] += np.correlate(x, stem, "valid")[::-1]
+            self.products[:k] += np.correlate(y, mix, "valid")[:-1]
+        else:
+            # Circular r[d] contains a wrap at each edge. For d > 0 replace
+            # x[B-d:B] * y[:d] with the preceding x history; for d < 0 swap x/y.
+            circular = np.fft.irfft(cross, n=WINDOW)
+            delta_x, delta_y = self.history - pair[:, -k:]
+            shifts = np.arange(1, k + 1)
+            self.products[k+1:] += circular[shifts % WINDOW] + _edge_convolution(delta_x, stem[:k])
+            self.products[:k] += (circular[-shifts % WINDOW]
+                                 + _edge_convolution(delta_y, mix[:k]))[::-1]
+            self.products[k] += np.correlate(mix, stem, "valid")[0]
+        self.history = (pair[:, -k:].copy() if len(mix) >= k
+                        else np.concatenate((self.history[:, len(mix):], pair), axis=1))
+        if spectra is not None:
             self.power += abs(spectra) ** 2
-            self.cross += spectra[0].conj() * spectra[1]
+            self.cross += cross
             self.windows += 1
+
+    def needs_direct_peak(self):
+        if self.lag <= 16 or not self.windows or np.any(self.low == self.high) or np.any(self.energy <= 0):
+            return False
+        scale = np.sqrt(self.energy).prod()
+        top = np.partition(abs(self.products / scale), -2)[-2:]
+        return top[1] - top[0] <= 2 * CORRELATION_ATOL
 
     def phase(self):
         # Descriptive cross-spectrum at the strongest shared non-DC, non-Nyquist bin.
@@ -131,6 +162,17 @@ def _pair(sources, mix, stem, lag):
         raise ValueError("lag range exceeds recording")
     if os.path.samefile(sources["mix"]["path"], sources[stem["source"]]["path"]):
         raise ValueError("Mix and stem have the same file identity; check source assignment")
+    channels = _measure_pair(sources, mix, stem, lag, direct=False)
+    # Do not let FFT rounding break an exact tie or change the winning lag
+    # of a numerically ambiguous peak. Replay this pair via the original path.
+    with np.errstate(over="raise", invalid="raise", divide="raise"):
+        if any(ch.needs_direct_peak() for ch in channels.values()):
+            channels = _measure_pair(sources, mix, stem, lag, direct=True)
+        return {name: ch.result(frames) for name, ch in channels.items()}
+
+
+def _measure_pair(sources, mix, stem, lag, *, direct):
+    frames = mix["frames"]
     channels = {name: _Channel(lag) for name in ("L", "R")}
     with (_source(sources["mix"], mix) as left,
           _source(sources[stem["source"]], stem) as right,
@@ -139,9 +181,8 @@ def _pair(sources, mix, stem, lag):
             count = min(WINDOW, frames - start)
             for channel, m, s in zip(channels.values(), _samples(left, start, count),
                                      _samples(right, start, count), strict=True):
-                channel.add(m, s)
-        results = {name: ch.result(frames) for name, ch in channels.items()}
-    return results
+                channel.add(m, s, direct=direct)
+    return channels
 
 
 def _candidate(report, engine, slug, reviewed, mix, lag):

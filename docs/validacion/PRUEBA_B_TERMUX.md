@@ -126,6 +126,27 @@ python -m alice_sdv_sdi.prueba_b compatibility \
 - **Por canal**, para Mix x y stem y, correlación no centrada r(k) = Σ x[t] y[t+k] / (‖x‖₂ ‖y‖₂), sobre pares existentes y energías globales. Incluye cola y cruces de bloque. Se informa signo en cero, máximo absoluto con su signo, segundo valor absoluto y lag entero (positivo: stem retrasado). Margen simétrico 1–4096 frames, menor que la duración. El cociente RMS stem/Mix describe niveles, nunca una ganancia a aplicar.
 - **Fase:** FFT rectangular sin solape, solo ventanas completas (cobertura = spectral_windows × 4096). En el bin único con mayor |Σ conj(X)Y| salvo DC y Nyquist se registra su argumento en radianes y coherencia cuadrática |Σ conj(X)Y|²/(Σ|X|² Σ|Y|²). Sin dos ventanas o sin máximo único no nulo, queda null. Un bin no acredita el resto del espectro. Periodicidad, contenido distinto, DC y deriva local pueden sesgar el máximo temporal.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:726ebf567b2a68959b5726cb93f477a5ca3e517431299f3cc9c425076be5189e -->
+
+### Rendimiento de la correlación
+
+Para F frames, bloques de B = 4096 y margen K, el cálculo anterior de todos los retardos costaba O(FK). En cada bloque completo se reutiliza el espectro cruzado de fase para obtener una correlación circular con una FFT inversa. Por cada retardo se reemplazan los pares circulares por los pares reales con el historial del bloque anterior. El coste por bloque completo es O(B log B + K²) para la corrección directa hasta K = 128 y O(B log B + K log K) con corrección FFT para márgenes mayores. Hasta K = 16 y en la cola incompleta se conserva la correlación directa. La memoria de trabajo es O(B + K), independiente de F.
+
+La comparación comprueba todos los coeficientes normalizados con tolerancia absoluta de 1e-11 y tolerancia relativa cero. Este margen cubre redondeo de FLOAT64 y no es un criterio acústico. Se calcula lag cero con el producto directo. Si los dos mayores valores absolutos están separados por 2e-11 o menos, el par se vuelve a leer y se recalcula con el método anterior para conservar su regla de empate. Esta repetición puede costar más que el método anterior por sí solo, y mantiene las comprobaciones de integridad.
+
+Benchmark reproducible desde la raíz (NumPy requerido):
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests python -m test_prueba_b_correlation
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests python -m unittest -v test_prueba_b_correlation
+```
+
+Benchmark: 11.411.904 frames, 8 candidatos, dos canales, ±128; bloques sintéticos generados en memoria. En Linux x86_64 (Intel Xeon a 2,90 GHz, Python 3.14.4, NumPy 2.5.5): 19,891 s con el método anterior y 11,584 s con el nuevo (1,72×). Diferencia absoluta máxima: 1,005e-17. Pico RSS del proceso completo: 66.024 KiB; incluye intérprete, NumPy y resúmenes de ambos métodos. El benchmark incluye generación por bloques, acumulación de fase y correlación; excluye decodificación, hashes, E/S y repetición por picos ambiguos. En Android/Termux quedan por medir el tiempo, la memoria y el efecto de la temperatura y las diferencias de CPU/NumPy.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
 **Estados por canal y candidato:** `INCOMPATIBLE` si se constata discrepancia de frames con el Mix; `NOT_VERIFIED` ante falta de elegibilidad, error de lectura, formato rechazado, integridad dudosa, canal constante, máximo empatado o en el límite. `COMPATIBILITY_PARTIAL` indica solo medición con máximo interior único, incluso si su lag es distinto de cero. Se necesitan ambos canales parciales para ese estado conjunto. Un error de lectura descarta ambas mediciones del par.
 
 Ningún estado acredita la resta. Faltan una referencia independiente del componente o evidencia verificable de la cadena de separación, correspondencia temporal por regiones y criterios validados de polaridad, escala y fase para esa operación. Se mantienen `NOT_VERIFIED` para esas propiedades, `ABSTAIN` en ambas ramas y generación desautorizada. El informe no sustituye la compuerta ni una decisión S02.
