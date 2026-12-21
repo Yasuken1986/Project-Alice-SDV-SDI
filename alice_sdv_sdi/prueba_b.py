@@ -234,6 +234,14 @@ def _nonempty(value):
     return type(value) is str and bool(value.strip())
 
 
+def _reviewable_identity(provenance, slot):
+    return (type(provenance) is dict and provenance.get("status") in ("PARTIAL", "IDENTIFIED")
+            and all(_nonempty(provenance.get(field)) for field in ("provider", "model", "model_id"))
+            and provenance.get("slot") == slot
+            and (provenance["provider"] != "MVSEP"
+                 or re.fullmatch(r"mt_[0-9]+", provenance["model_id"]) is not None))
+
+
 def evaluate(report_path: Path, output: Path) -> None:
     """Create technical review data from saved MATA observations; no audio access."""
     _check_json_paths(output, report_path)
@@ -263,11 +271,7 @@ def evaluate(report_path: Path, output: Path) -> None:
             row = candidates[slug] = {"source": candidate.get("source"),
                                       "candidate_status": candidate.get("status"),
                                       "provenance": provenance, "eligibility": "BLOCKED"}
-            if (type(provenance) is not dict or provenance.get("status") not in ("PARTIAL", "IDENTIFIED")
-                    or not all(_nonempty(provenance.get(field)) for field in ("provider", "model", "model_id"))
-                    or provenance.get("slot") != slot
-                    or (provenance["provider"] == "MVSEP"
-                        and not re.fullmatch(r"mt_[0-9]+", provenance["model_id"]))):
+            if not _reviewable_identity(provenance, slot):
                 row["issue"] = "Declared provider, model, model ID and matching stem role are required."
             elif candidate.get("source") != source_id or candidate.get("status") not in (
                     "MISSING_PROVENANCE", "UNACCREDITED"):
@@ -405,6 +409,22 @@ def prepare(path, config):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "compatibility":
+        parser = argparse.ArgumentParser(description="Measure Mix/stem pairs read-only; write JSON only.")
+        parser.add_argument("--report", required=True, type=Path)
+        parser.add_argument("--review", required=True, type=Path)
+        parser.add_argument("--output", required=True, type=Path)
+        parser.add_argument("--max-lag-frames", required=True, type=int)
+        args = parser.parse_args(argv[1:])
+        try:
+            from .prueba_b_compatibility import compatibility
+            compatibility(args.report, args.review, args.output, args.max_lag_frames)
+        except (OSError, ValueError, RecursionError, ImportError) as exc:
+            print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        except KeyboardInterrupt:
+            return 130
+        return 0
     if argv and argv[0] in ("enrich", "evaluate"):
         enriching = argv[0] == "enrich"
         parser = argparse.ArgumentParser(description="Use a saved Prueba B report without opening audio.")

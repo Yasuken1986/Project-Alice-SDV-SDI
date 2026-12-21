@@ -105,7 +105,34 @@ Solo cambia el objeto `provenance` de cada candidato. Los campos no declarados q
 
 La salida debe ser un JSON nuevo y distinto del informe y de la configuración. Si existe, el comando lo rechaza.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4423676301e415adbad535c24605f58ddea84340ff6ed7c08bbea8a37d842684 -->
+
+## Compatibilidad de señales (lectura de muestras, solo tras autorización)
+
+A diferencia de `evaluate`, **este paso abre el Mix y cada stem elegible**. Ejemplo para una futura sesión autorizada desde la raíz del repositorio. El margen de 128 frames es solo un ejemplo de búsqueda (±2,90 ms), no una tolerancia ni un valor calibrado. Elige el margen explícitamente según los retardos que quieras investigar.
+
+```sh
+python -m alice_sdv_sdi.prueba_b compatibility \
+  --review "$HOME/alice-termux/elis-prueba-b-revision-tecnica.json" \
+  --report "$HOME/alice-termux/elis-prueba-b-informe-20261221-03-enriquecido-v2.json" \
+  --max-lag-frames 128 \
+  --output "$HOME/alice-termux/elis-prueba-b-compatibilidad.json"
+```
+
+- La revisión v1 debe apuntar al informe enriquecido original (`input_report` absoluto). Se cotejan canción, rama, familia, rol, procedencia, SHA-256 y niveles MATA v1 de cobertura completa. Se conserva `PARTIAL` o `IDENTIFIED`; solo se mide `ELIGIBLE_FOR_REVIEW`. SDV usa instrumental y SDI vocals. Los hashes vinculan los archivos al informe local, sin probar el origen de la pasada.
+- Por par se relee el Mix y se comprueban los hashes antes y después, el formato M1, 44.100 Hz, dos canales, frames completos y finitos. Bloques de 4096 frames, cálculo float64 y memoria acotada. No se abren referencias A. Salida exclusiva: JSON nuevo `alice-prueba-b-compatibility-v1`. El código de salida 0 indica que se escribió el informe: revisar cada estado y motivo.
+- **Por canal**, para Mix x y stem y, correlación no centrada r(k) = Σ x[t] y[t+k] / (‖x‖₂ ‖y‖₂), sobre pares existentes y energías globales. Incluye cola y cruces de bloque. Se informa signo en cero, máximo absoluto con su signo, segundo valor absoluto y lag entero (positivo: stem retrasado). Margen simétrico 1–4096 frames, menor que la duración. El cociente RMS stem/Mix describe niveles, nunca una ganancia a aplicar.
+- **Fase:** FFT rectangular sin solape, solo ventanas completas (cobertura = spectral_windows × 4096). En el bin único con mayor |Σ conj(X)Y| salvo DC y Nyquist se registra su argumento en radianes y coherencia cuadrática |Σ conj(X)Y|²/(Σ|X|² Σ|Y|²). Sin dos ventanas o sin máximo único no nulo, queda null. Un bin no acredita el resto del espectro. Periodicidad, contenido distinto, DC y deriva local pueden sesgar el máximo temporal.
+
+**Estados por canal y candidato:** `INCOMPATIBLE` si se constata discrepancia de frames con el Mix; `NOT_VERIFIED` ante falta de elegibilidad, error de lectura, formato rechazado, integridad dudosa, canal constante, máximo empatado o en el límite. `COMPATIBILITY_PARTIAL` indica solo medición con máximo interior único, incluso si su lag es distinto de cero. Se necesitan ambos canales parciales para ese estado conjunto. Un error de lectura descarta ambas mediciones del par.
+
+Ningún estado acredita la resta. Faltan una referencia independiente del componente o evidencia verificable de la cadena de separación, correspondencia temporal por regiones y criterios validados de polaridad, escala y fase para esa operación. Se mantienen `NOT_VERIFIED` para esas propiedades, `ABSTAIN` en ambas ramas y generación desautorizada. El informe no sustituye la compuerta ni una decisión S02.
+
 ## Evaluar candidatos PARTIAL con un informe ya guardado
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 `prepare` construye un plan de resta solo si dispone de los campos que requiere el motor, entre ellos los datos de la pasada y `semantics_ref`. `enrich` adjunta la procedencia declarada y conserva el resultado histórico. `evaluate` abre una etapa separada de revisión técnica que no requiere el ID de la pasada, checkpoint, hash de configuración ni referencia semántica.
 
