@@ -105,21 +105,14 @@ def _reject_constant(value):
     raise ValueError(f"invalid JSON number: {value}")
 
 
-def enrich(report_path: Path, job_path: Path, output: Path) -> None:
-    """Rebind declared provenance in a report using JSON only."""
-    for path in (report_path, job_path, output):
-        if path.suffix.lower() != ".json":
-            raise ValueError("report, job and output must be JSON paths")
-    if output.resolve() in (report_path.resolve(), job_path.resolve()):
-        raise ValueError("output must differ from both inputs")
-    job = _load(job_path)
+def _load_abstaining_report(report_path):
     with report_path.open(encoding="utf-8") as stream:
         report = json.load(stream, object_pairs_hook=_unique, parse_constant=_reject_constant)
     if (type(report) is not dict or report.get("schema") != _REPORT_SCHEMA
-            or report.get("song_id") != job["song_id"]
             or report.get("status") != "REVIEW_REQUIRED"
             or report.get("audio_written") is not False):
-        raise ValueError("expected an existing Prueba B report for the job's song with no audio output")
+        raise ValueError("expected an existing Prueba B report with no audio output")
+    _text(report.get("song_id"), "report song_id")
     for key in ("samplewise_compatibility", "acoustic_alignment", "phase_fidelity"):
         if report.get(key) != "NOT_VERIFIED":
             raise ValueError(f"unexpected report state: {key}")
@@ -129,6 +122,36 @@ def enrich(report_path: Path, job_path: Path, output: Path) -> None:
     sources = report.get("sources")
     if type(sources) is not dict:
         raise ValueError("report sources must be an object")
+    names = tuple(engine.value for engine in _ROLES)
+    branches = _fields(report.get("branches"), names, (), "report branches")
+    for name, branch in branches.items():
+        if type(branch) is not dict or branch.get("decision") != "ABSTAIN":
+            raise ValueError(f"{name}: expected an abstaining branch")
+        _fields(branch.get("candidates"), _FAMILIES, (), f"{name} candidates")
+    return report
+
+
+def _check_json_paths(output, *inputs):
+    if any(path.suffix.lower() != ".json" for path in (*inputs, output)):
+        raise ValueError("inputs and output must be JSON paths")
+    if any(output.resolve() == path.resolve() for path in inputs):
+        raise ValueError("output must differ from the inputs")
+
+
+def _write_json(output, data):
+    payload = (json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
+    with output.open("xb") as stream:
+        stream.write(payload)
+
+
+def enrich(report_path: Path, job_path: Path, output: Path) -> None:
+    """Rebind declared provenance in a report using JSON only."""
+    _check_json_paths(output, report_path, job_path)
+    job = _load(job_path)
+    report = _load_abstaining_report(report_path)
+    if report["song_id"] != job["song_id"]:
+        raise ValueError("Prueba B report is not for the job's song")
+    sources = report["sources"]
     for source_id, source in sources.items():
         if type(source) is not dict:
             raise ValueError(f"{source_id}: invalid report source")
@@ -144,13 +167,8 @@ def enrich(report_path: Path, job_path: Path, output: Path) -> None:
     match_path("mix", job["mix"])
     for route, path in job.get("prueba_a", {}).items():
         match_path(f"prueba-a:{route}", path)
-    names = tuple(engine.value for engine in _ROLES)
-    branches = _fields(report.get("branches"), names, (), "report branches")
     for engine, (stem_key, role) in _ROLES.items():
-        branch = branches[engine.value]
-        if type(branch) is not dict or branch.get("decision") != "ABSTAIN":
-            raise ValueError(f"{engine.value}: expected an abstaining branch")
-        candidates = _fields(branch.get("candidates"), _FAMILIES, (), f"{engine.value} candidates")
+        candidates = report["branches"][engine.value]["candidates"]
         for slug, family in _FAMILIES.items():
             candidate = candidates[slug]
             if (type(candidate) is not dict or candidate.get("family") != family.value
@@ -168,9 +186,104 @@ def enrich(report_path: Path, job_path: Path, output: Path) -> None:
                     raise ValueError(f"{source_id}: candidate source does not match the job")
                 match_path(source_id, stem["path"])
             candidate["provenance"] = _provenance(spec, stem or {})
-    payload = (json.dumps(report, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode("utf-8")
-    with output.open("xb") as stream:
-        stream.write(payload)
+    _write_json(output, report)
+
+
+def _level_evidence(sources, source_id, stage):
+    """Extract individual level descriptors from a saved analysis."""
+    source = sources.get(source_id)
+    if type(source) is not dict or source.get("stage") != stage or source.get("status") != "OK":
+        raise ValueError(f"{source_id}: saved MATA analysis is missing or not OK")
+    read = source.get("m1")
+    info = read.get("info") if type(read) is dict else None
+    if type(info) is not dict or read.get("status") != Status.COMPLETE.value:
+        raise ValueError(f"{source_id}: saved M1 read is not complete")
+    path, digest, frames = source.get("path"), read.get("sha256"), info.get("frames")
+    if (type(frames) is not int or frames <= 0 or info.get("sample_rate") != 44100
+            or info.get("channels") != 2 or read.get("sample_rate") != 44100
+            or any(type(read.get(key)) is not int or read[key] != frames
+                   for key in ("expected_frames", "completed_frames"))):
+        raise ValueError(f"{source_id}: invalid geometry or incomplete frame coverage")
+    if not _nonempty(path) or type(digest) is not str or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError(f"{source_id}: missing saved path or SHA-256")
+    observations = source.get("observations")
+    if type(observations) is not list or any(type(obs) is not dict for obs in observations):
+        raise ValueError(f"{source_id}: saved observations are missing or malformed")
+    levels = {"L": {}, "R": {}}
+    for obs in observations:
+        method, channel, region = obs.get("method"), obs.get("channel"), obs.get("region")
+        if (method not in ("rms", "sample_peak") or channel not in ("L", "R")
+                or type(region) is not dict or region.get("name") != "song"):
+            continue
+        value = obs.get("value")
+        if (method in levels[channel] or obs.get("version") != "1" or obs.get("state") != "OK"
+                or obs.get("unit") != "amplitude" or obs.get("source") != path or obs.get("sha256") != digest
+                or type(region.get("start")) is not int or region["start"] != 0
+                or type(region.get("end")) is not int or region["end"] != frames
+                or type(obs.get("measured_frames")) is not int or obs["measured_frames"] != frames
+                or type(value) not in (int, float) or not 0 <= value <= sys.float_info.max):
+            raise ValueError(f"{source_id}: invalid or duplicate saved {method}/{channel} observation")
+        levels[channel][method] = value
+    if any(values.keys() != {"rms", "sample_peak"} for values in levels.values()):
+        raise ValueError(f"{source_id}: full-song RMS and sample peak required for L and R")
+    return {"source": source_id, "sha256": digest, "frames": frames, "sample_rate": 44100,
+            "unit": "amplitude", "mata_observer_version": "1", "levels": levels}
+
+
+def _nonempty(value):
+    return type(value) is str and bool(value.strip())
+
+
+def evaluate(report_path: Path, output: Path) -> None:
+    """Create technical review data from saved MATA observations; no audio access."""
+    _check_json_paths(output, report_path)
+    report = _load_abstaining_report(report_path)
+    result = {
+        "schema": "alice-prueba-b-technical-review-v1", "song_id": report["song_id"],
+        "input_report": str(report_path.resolve()), "mix": None, "branches": {},
+        "generation_authorized": False, "audio_written": False,
+        **{key: report[key] for key in ("samplewise_compatibility", "acoustic_alignment",
+                                      "phase_fidelity", "polarity", "scale") if key in report},
+    }
+    try:
+        result["mix"] = _level_evidence(report["sources"], "mix", "PRE")
+    except ValueError as exc:
+        result["mix_issue"] = str(exc)
+    for engine, (slot, role) in _ROLES.items():
+        original = report["branches"][engine.value]
+        candidates = {}
+        result["branches"][engine.value] = {"decision": original["decision"], "candidates": candidates}
+        for slug, family in _FAMILIES.items():
+            candidate = original["candidates"][slug]
+            source_id = f"{slug}:{slot}"
+            if (type(candidate) is not dict or candidate.get("family") != family.value
+                    or candidate.get("required_role") != role.value or candidate.get("recipe_id") != "direct"):
+                raise ValueError(f"{engine.value}:{slug}: invalid candidate identity")
+            provenance = candidate.get("provenance")
+            row = candidates[slug] = {"source": candidate.get("source"),
+                                      "candidate_status": candidate.get("status"),
+                                      "provenance": provenance, "eligibility": "BLOCKED"}
+            if (type(provenance) is not dict or provenance.get("status") not in ("PARTIAL", "IDENTIFIED")
+                    or not all(_nonempty(provenance.get(field)) for field in ("provider", "model", "model_id"))
+                    or provenance.get("slot") != slot
+                    or (provenance["provider"] == "MVSEP"
+                        and not re.fullmatch(r"mt_[0-9]+", provenance["model_id"]))):
+                row["issue"] = "Declared provider, model, model ID and matching stem role are required."
+            elif candidate.get("source") != source_id or candidate.get("status") not in (
+                    "MISSING_PROVENANCE", "UNACCREDITED"):
+                row["issue"] = "Historical candidate status or source does not allow review."
+            elif result["mix"] is None:
+                row["issue"] = "Valid saved Mix observations are required."
+            else:
+                try:
+                    evidence = _level_evidence(report["sources"], source_id, "POST_COMPLEMENT")
+                    if evidence["frames"] != result["mix"]["frames"]:
+                        raise ValueError(f"{source_id}: saved frame count differs from the Mix")
+                except ValueError as exc:
+                    row["issue"] = str(exc)
+                else:
+                    row.update(eligibility="ELIGIBLE_FOR_REVIEW", evidence=evidence)
+    _write_json(output, result)
 
 
 def prepare(path, config):
@@ -292,14 +405,19 @@ def prepare(path, config):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["enrich"]:
-        parser = argparse.ArgumentParser(description="Enrich a Prueba B report without opening audio.")
+    if argv and argv[0] in ("enrich", "evaluate"):
+        enriching = argv[0] == "enrich"
+        parser = argparse.ArgumentParser(description="Use a saved Prueba B report without opening audio.")
         parser.add_argument("--report", required=True, type=Path)
-        parser.add_argument("--job", required=True, type=Path)
+        if enriching:
+            parser.add_argument("--job", required=True, type=Path)
         parser.add_argument("--output", required=True, type=Path)
         args = parser.parse_args(argv[1:])
         try:
-            enrich(args.report, args.job, args.output)
+            if enriching:
+                enrich(args.report, args.job, args.output)
+            else:
+                evaluate(args.report, args.output)
         except (OSError, ValueError, RecursionError) as exc:
             print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
             return 1
@@ -307,7 +425,7 @@ def main(argv=None):
             return 130
         return 0
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.epilog = "Use 'enrich --help' to update provenance in an existing report without reading audio."
+    parser.epilog = "Use 'enrich' or 'evaluate' on a saved report without reading audio."
     parser.add_argument("--job", required=True, type=Path)
     parser.add_argument("--window-frames", type=int, default=2048)
     parser.add_argument("--hop-frames", type=int, default=1024)

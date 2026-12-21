@@ -99,7 +99,28 @@ Usa la configuración del mismo informe con la procedencia añadida. El comando 
 
 Solo cambia el objeto `provenance` de cada candidato. Los campos no declarados quedan como `null`. Los resultados MATA, hashes, geometría, rutas, los campos históricos como `pass` y `missing_fields`, y las decisiones y estados originales se conservan. Si el informe antiguo no contiene polaridad o escala, esas claves siguen ausentes. Los nuevos datos identifican procedencia declarada, sin acreditar ninguna operación. Esta modalidad solo lee JSON: no requiere NumPy ni SoundFile, y puede ejecutarse aunque los WAV ya no estén disponibles.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:bde8bb67c0c51d4001e146657f9d58df3731018d616e0e4347969bf9fc3c4c5a -->
+
 La salida debe ser un JSON nuevo y distinto del informe y de la configuración. Si existe, el comando lo rechaza.
+
+## Evaluar candidatos PARTIAL con un informe ya guardado
+
+`prepare` construye un plan de resta solo si dispone de los campos que requiere el motor, entre ellos los datos de la pasada y `semantics_ref`. `enrich` adjunta la procedencia declarada y conserva el resultado histórico. `evaluate` abre una etapa separada de revisión técnica que no requiere el ID de la pasada, checkpoint, hash de configuración ni referencia semántica.
+
+```sh
+python -m alice_sdv_sdi.prueba_b evaluate \
+  --report "$HOME/elis-prueba-b-informe-20261221-03-enriquecido.json" \
+  --output "$HOME/elis-prueba-b-revision-tecnica.json"
+```
+
+- **Entrada:** informe Prueba B enriquecido. Cada candidato necesita proveedor, modelo, `model_id` y rol declarado acorde con su rama. El Mix y el stem deben tener un análisis MATA guardado en estado OK, lectura completa con SHA-256, geometría estéreo de 44.100 Hz, igual número de frames y registros RMS y pico de muestra MATA v1 de toda la canción para ambos canales. Los registros se cotejan con la ruta y el hash guardados de su fuente.
+- **Salida:** un JSON nuevo con `ELIGIBLE_FOR_REVIEW` o `BLOCKED` y el motivo por candidato. Incluye RMS y pico de muestra de cada fuente apta y del Mix, por canal, sin puntuación ni ranking. El informe original queda intacto, `PARTIAL` sigue siendo `PARTIAL`, las ramas conservan `ABSTAIN` y `generation_authorized` es `false`.
+- **Límite y siguiente paso:** el chequeo reutiliza el JSON. No vuelve a verificar los archivos ni sus hashes, y la geometría común no demuestra alineación, fase, polaridad ni escala. Ejecuta el comando sobre el informe real enriquecido y comprueba qué candidatos son elegibles. Antes de generar audio, falta una comprobación específica de compatibilidad de señales para la operación que se quiera realizar y una regla de decisión respaldada.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Referencias: [Integración de consensos V1.1, S01–S04 y S06](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md), [Arquitectura Gemini](../investigacion_consensos_gemini/PROPUESTA_ARQUITECTURA_ADAPTATIVA_GEMINI_V1.md), [Contrato MATA–motores](../diseno_motores_adaptativos/CONTRATO_INTEGRACION_MATA_MOTORES_SDV_SDI_V1.md) y [recetas del motor](../../alice_sdv_sdi/README.md). El observador M3 se incorpora sin modificaciones desde el commit `e9305350d9df9b59ae1ac1f5f0dd39a54586318f`.
 

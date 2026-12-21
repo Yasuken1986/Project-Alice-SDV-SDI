@@ -129,6 +129,13 @@ class PruebaBTests(unittest.TestCase):
                         f"{slot}.semantics_ref",
                     ])
                     self.assertNotIn("operations", candidate)
+        saved, review = self.root / "saved.json", self.root / "review.json"
+        saved.write_text(json.dumps(report), encoding="utf-8")
+        prueba_b.evaluate(saved, review)
+        for branch in json.loads(review.read_text())["branches"].values():
+            self.assertEqual(branch["decision"], "ABSTAIN")
+            self.assertTrue(all(row["eligibility"] == "ELIGIBLE_FOR_REVIEW"
+                                for row in branch["candidates"].values()))
         self.assertEqual(before, {p.name: p.read_bytes() for p in self.root.glob("*.wav")})
 
     def test_mvsep_rejects_model_id_as_pass_and_swapped_roles(self):
