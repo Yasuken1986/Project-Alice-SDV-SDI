@@ -1,10 +1,13 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:738d36478dbd9a6244fdd4a326a3fbf3b1440ac444c2d5d4960a0e02e6fb44a7 -->
+<!-- coderabbit-ai-generated-section:v1:9762e5386dba518c97b0dadb9ec1512f0d391e93582f8b3b0538445fefec7ad9 -->
 
 # Enlace interno de rutas SDV/SDI
 
-`_run_synthetic_route(route, host, target)` es privado y solo admite grafos con metadatos de pruebas sintéticas. Exige un `TrustedHost` cuyo registro implemente `open_artifact(source_id)`: un contexto que entrega la referencia inmutable y un archivo regular abierto para lectura. La vía histórica del registro que devuelve bytes se conserva para otros arneses, pero no se admite en este enlace. `execute()` público sigue devolviendo `ABSTENTION`.
+
+
+`_run_synthetic_route(route, host, target)` es privado y solo admite grafos con metadatos de pruebas sintéticas. Exige un `TrustedHost` cuyo registro implemente `open_artifact(source_id)`: un contexto que entrega la referencia inmutable y un archivo regular, posicionable y abierto exclusivamente para lectura. El host consulta el descriptor real mediante `fcntl.F_GETFL` y exige `(flags & os.O_ACCMODE) == os.O_RDONLY` antes de leer o copiar. Rechaza otros modos y también falla de forma segura si la plataforma no permite comprobarlo. La vía histórica del registro que devuelve bytes se conserva para otros arneses, pero no se admite en este enlace. `execute()` público sigue devolviendo `ABSTENTION`.
+
 
 Las fórmulas siguen siendo `rr-b` (Mix − B), `rr-a-minus-d` (Mix − (A − D)) y `k-e` (Mix − E). `k-c-plus-d` permanece bloqueada hasta confirmar los signos de una pasada real de Karaoke.
 
