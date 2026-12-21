@@ -1,0 +1,298 @@
+"""Independent, fail-closed evidence gate. Does not read or render signals."""
+
+from collections import Counter
+from dataclasses import dataclass
+from enum import Enum
+import re
+from typing import Callable
+
+
+class Status(str, Enum):
+    ADMISSIBLE = "ADMISSIBLE"
+    REVIEW_REQUIRED = "REVIEW_REQUIRED"
+    INCOMPATIBLE = "INCOMPATIBLE"
+    ABSTENTION = "ABSTENTION"
+
+
+class Property(str, Enum):
+    IDENTITY = "identity_and_provenance"
+    SEMANTICS = "stem_semantics"
+    STRUCTURE = "structure_and_integrity"
+    TIME = "sample_index_correspondence"
+    POLARITY = "polarity"
+    SCALE = "amplitude_scale"
+    PHASE = "component_phase_fidelity"
+    PATH = "configuration_path_accreditation"
+    PASSAGE = "pass_and_artifact_verification"
+
+
+class EvidenceDomain(str, Enum):
+    OPERATIONAL = "operational"
+    SYNTHETIC = "synthetic"
+
+
+class Finding(str, Enum):
+    ACCREDITED = "accredited"
+    VIOLATION = "violation"
+    UNRESOLVED = "unresolved"
+
+
+@dataclass(frozen=True)
+class Artifact:
+    id: str
+    sha256: str
+    immutable_ref: str
+
+
+@dataclass(frozen=True)
+class Configuration:
+    provider: str
+    family: str
+    model: str
+    checkpoint: str
+    version: str
+    effective_config_sha256: str
+    path_revision: str
+    native_stem: str
+    mode: str | None = None
+
+
+@dataclass(frozen=True)
+class Operand:
+    source: Artifact | str  # A string references an earlier step.
+    sign: int
+
+
+@dataclass(frozen=True)
+class Step:
+    id: str
+    operands: tuple[Operand, ...]
+    materialized: Artifact | None = None
+
+
+@dataclass(frozen=True)
+class Operation:
+    song_id: str
+    run_id: str
+    attempt_id: str
+    candidate_id: str
+    engine: str
+    estimate_role: str
+    recipe_revision: str
+    provider_pass_id: str
+    configuration: Configuration
+    mix: Artifact
+    provider_input: Artifact
+    steps: tuple[Step, ...]
+    frame_count: int
+    sample_rate: int
+    channels: tuple[str, str] = ("L", "R")
+    contract_version: int = 1
+
+
+@dataclass(frozen=True)
+class ReviewAction:
+    action: str
+    evidence_source: str
+
+
+@dataclass(frozen=True)
+class VerifiedEvidence:
+    """Record emitted by the application's trusted operational verifier."""
+
+    id: str
+    operation: Operation
+    step_id: str
+    property: Property
+    finding: Finding
+    authority: str
+    method_revision: str
+    record_ref: str
+    reason: str
+    interval: tuple[int, int]
+    channels: tuple[str, ...]
+    domain: EvidenceDomain
+    limitations: tuple[str, ...] = ()
+    review: ReviewAction | None = None
+    # A positive passage finding must cite the exact positive path record.
+    path_evidence_id: str | None = None
+
+
+Verifier = Callable[[Operation], tuple[VerifiedEvidence, ...]]
+
+
+@dataclass(frozen=True)
+class Criterion:
+    step_id: str
+    property: Property
+    finding: Finding
+    reason: str
+    evidence_ids: tuple[str, ...] = ()
+    review_actions: tuple[ReviewAction, ...] = ()
+
+
+@dataclass(frozen=True)
+class Decision:
+    status: Status
+    operation: Operation
+    criteria: tuple[Criterion, ...]
+    evidence: tuple[VerifiedEvidence, ...]
+    ignored_evidence: tuple[str, ...]
+    reason: str
+
+
+def _text(value: str) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _digest(value: str) -> bool:
+    return isinstance(value, str) and re.fullmatch("[a-f0-9]{64}", value) is not None
+
+
+def _artifact(value: Artifact) -> bool:
+    return _text(value.id) and _text(value.immutable_ref) and _digest(value.sha256)
+
+
+def _problem(op: Operation) -> str | None:
+    config = op.configuration
+    if not all(map(_text, (op.song_id, op.run_id, op.attempt_id, op.candidate_id,
+                           op.recipe_revision, op.provider_pass_id, config.provider,
+                           config.family, config.model, config.checkpoint, config.version,
+                           config.path_revision, config.native_stem))):
+        return "incomplete operation provenance"
+    if not (_artifact(op.mix) and _artifact(op.provider_input) and _digest(config.effective_config_sha256)):
+        return "incomplete artifact identity or configuration digest"
+    if op.contract_version != 1 or type(op.frame_count) is not int or op.frame_count <= 0:
+        return "unsupported contract version or incomplete frame scope"
+    if op.sample_rate != 44100 or op.channels != ("L", "R"):
+        return "declared structure outside the V1 operation scope"
+    role = {"SDV": "instrumental", "SDI": "vocal"}.get(op.engine)
+    if role is None or role != op.estimate_role:
+        return "subtrahend role does not match the motor"
+    if type(op.steps) is not tuple or not op.steps or op.steps[-1].materialized is not None:
+        return "missing final step or final step already materialized"
+    seen = set()
+    reachable = {op.steps[-1].id}
+    for step in op.steps:
+        if (not _text(step.id) or step.id in seen or
+                type(step.operands) is not tuple or len(step.operands) < 2):
+            return "invalid or duplicate operation step"
+        if step.materialized is not None and not _artifact(step.materialized):
+            return "incomplete materialized intermediate identity"
+        for term in step.operands:
+            if type(term.sign) is not int or term.sign not in (-1, 1):
+                return "invalid operand sign"
+            if isinstance(term.source, str):
+                if term.source not in seen:
+                    return "step references an unknown or later step"
+            elif not isinstance(term.source, Artifact) or not _artifact(term.source):
+                return "incomplete operand identity"
+        seen.add(step.id)
+    for step in reversed(op.steps):
+        if step.id not in reachable:
+            return "operation contains a step unrelated to the final subtraction"
+        reachable.update(term.source for term in step.operands if isinstance(term.source, str))
+    final = op.steps[-1].operands
+    if len(final) != 2 or final[0] != Operand(op.mix, 1) or final[1].sign != -1:
+        return "final step must subtract the estimate from the exact Mix"
+    return None
+
+
+def _classify(criteria: tuple[Criterion, ...]) -> Status:
+    """State rules only. The test suite simulates them without creating a Decision."""
+    if any(item.finding is Finding.VIOLATION for item in criteria):
+        return Status.INCOMPATIBLE
+    if criteria and all(item.finding is Finding.ACCREDITED for item in criteria):
+        return Status.ADMISSIBLE
+    if any(item.review_actions for item in criteria if item.finding is Finding.UNRESOLVED):
+        return Status.REVIEW_REQUIRED
+    return Status.ABSTENTION
+
+
+def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...]) -> tuple[Criterion, ...]:
+    findings = []
+    for step in op.steps:
+        records = tuple(item for item in evidence if item.step_id == step.id)
+        good_paths = {item.id for item in records if item.property is Property.PATH
+                      and item.finding is Finding.ACCREDITED}
+        for prop in Property:
+            matching = tuple(item for item in records if item.property is prop)
+            negative = any(item.finding is Finding.VIOLATION for item in matching)
+            positive = not any(item.finding is Finding.UNRESOLVED for item in matching) and any(
+                           item.finding is Finding.ACCREDITED and
+                           (prop is not Property.PASSAGE or item.path_evidence_id in good_paths)
+                           for item in matching)
+            finding = (Finding.VIOLATION if negative else
+                       Finding.ACCREDITED if positive else Finding.UNRESOLVED)
+            actions = tuple(item.review for item in matching
+                            if item.finding is Finding.UNRESOLVED and type(item.review) is ReviewAction
+                            and _text(item.review.action) and _text(item.review.evidence_source))
+            reason = {
+                Finding.VIOLATION: "scoped evidence confirms a violation",
+                Finding.ACCREDITED: "property accredited for this step",
+                Finding.UNRESOLVED: ("passage lacks a linked path accreditation"
+                                     if matching and prop is Property.PASSAGE
+                                     else "no conclusive evidence for this property"),
+            }[finding]
+            findings.append(Criterion(step.id, prop, finding, reason,
+                                      tuple(item.id for item in matching), actions))
+    return tuple(findings)
+
+
+def _check_record(op: Operation, item: VerifiedEvidence) -> str | None:
+    if type(item) is not VerifiedEvidence or item.domain is not EvidenceDomain.OPERATIONAL:
+        return "not an operational verifier record"
+    if item.operation != op or item.step_id not in {step.id for step in op.steps}:
+        return f"{item.id}: evidence scope does not match the operation"
+    if (not isinstance(item.finding, Finding) or not isinstance(item.property, Property)
+            or not all(map(_text, (item.id, item.authority, item.method_revision, item.record_ref, item.reason)))):
+        return f"{item.id}: incomplete verifier record"
+    if item.path_evidence_id is not None and not _text(item.path_evidence_id):
+        return f"{item.id}: invalid path evidence reference"
+    start, stop = item.interval
+    if not (type(item.interval) is tuple and type(start) is int and type(stop) is int
+            and 0 <= start < stop <= op.frame_count and item.channels in (("L",), ("R",), op.channels)):
+        return f"{item.id}: coverage outside the operation"
+    if item.finding is Finding.ACCREDITED and (item.interval != (0, op.frame_count)
+                                                or item.channels != op.channels):
+        return f"{item.id}: accreditation does not cover both channels and all frames"
+    return None
+
+
+def evaluate(operation: Operation, *, verifier: Verifier | None = None) -> Decision:
+    """Evaluate only findings from a trusted verifier installed by the host.
+
+    Application callers must not route user-supplied records into the verifier.
+    No operational verifier is shipped or installed by default.
+    """
+    try:
+        problem = _problem(operation)
+    except (AttributeError, TypeError, ValueError):
+        problem = "malformed operation"
+    if problem:
+        return Decision(Status.ABSTENTION, operation, (), (), (), problem)
+    accepted = ()
+    ignored = []
+    if verifier is not None:
+        try:
+            records = tuple(verifier(operation))
+            checks = tuple(_check_record(operation, item) for item in records)
+            admissible_records = tuple(item for item, problem in zip(records, checks) if problem is None)
+            counts = Counter(item.id for item in admissible_records)
+            duplicates = {item_id for item_id, count in counts.items() if count > 1}
+            accepted = tuple(sorted((item for item in admissible_records if item.id not in duplicates),
+                                    key=lambda item: item.id))
+            ignored.extend(problem for problem in checks if problem is not None)
+            ignored.extend(f"{item_id}: duplicate verifier record ID" for item_id in duplicates)
+        except Exception as exc:
+            ignored.append(f"operational verifier failed ({type(exc).__name__})")
+    criteria = _criteria(operation, accepted)
+    status = _classify(criteria)
+    reason = {
+        Status.ADMISSIBLE: "all required properties accredited for every step",
+        Status.INCOMPATIBLE: "at least one demonstrated incompatibility",
+        Status.REVIEW_REQUIRED: "unresolved evidence with an identified review action",
+        Status.ABSTENTION: ("no operational verifier configured" if verifier is None
+                            else "insufficient operational evidence with no identified review action"),
+    }[status]
+    return Decision(status, operation, criteria, accepted, tuple(sorted(ignored)), reason)
