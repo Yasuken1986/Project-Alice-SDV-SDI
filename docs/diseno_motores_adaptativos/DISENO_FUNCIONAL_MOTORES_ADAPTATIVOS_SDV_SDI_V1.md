@@ -1,191 +1,196 @@
 <!-- coderabbit-ai-generated:v1 -->
 
-# Diseño funcional de los motores adaptativos SDV-SDI — V1
-
-**Estado:** propuesta para auditoría de Cris y aprobación de Will. Solo diseño: no autoriza implementación, descarga de modelos, inferencias ni pruebas de audio. Las reglas, descriptores, candidatos y umbrales descritos como hipótesis requieren validación posterior. No se afirma que el sistema produzca el mejor resultado en todas las canciones.
-
-## 1. Base y alcance
-
-La especificación rectora es la [integración V1.1](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md), commit `bc80ee48a3850789ce78d53aedda051fcf626391`, en especial §§5–11. Se consultaron también:
-
-- Alice, rama `Project-Alice`, commit `c45be88c800ad9ef2f9726795a28caa8c006f306`: [investigación](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/c45be88c800ad9ef2f9726795a28caa8c006f306/INVESTIGACION_METODOS_CONSENSO_ADAPTATIVO_ALICE_V1.md), [matriz](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/c45be88c800ad9ef2f9726795a28caa8c006f306/MATRIZ_COMPARATIVA_METODOS_CONSENSO_V1.csv) y [propuesta](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/c45be88c800ad9ef2f9726795a28caa8c006f306/PROPUESTA_ESTRATEGIAS_ADAPTATIVAS_SDV_SDI_V1.md).
-- Gemini, en `main`: [investigación](../investigacion_consensos_gemini/INVESTIGACION_INDEPENDIENTE_CONSENSOS_ADAPTATIVOS_GEMINI_V1.md), [matriz](../investigacion_consensos_gemini/MATRIZ_METODOS_FUSION_Y_SELECCION_GEMINI_V1.csv) y [propuesta](../investigacion_consensos_gemini/PROPUESTA_ARQUITECTURA_ADAPTATIVA_GEMINI_V1.md), presentes en el commit de referencia.
-
-Cuando las investigaciones difieren, prevalece V1.1: por ejemplo, Wiener está diferido, la fusión temporal no es predeterminada y el residual se calcula solo después del cierre. Este documento concreta contratos y decisiones futuras; no modifica las fuentes. Usa `HIP` para hipótesis de diseño, `DES` para decisiones sin determinar y `PVA` para validación auditiva pendiente.
-
-## 2. Decisión de arquitectura
-
-Se proponen **dos motores de decisión independientes**, uno SDV y otro SDI, construidos con utilidades compartidas de caracterización, compatibilidad, diagnóstico y registro. Compartir herramientas no comparte decisiones: cada motor conserva su catálogo, reglas, parámetros, candidatos, selección, permisos de fusión y respaldo. La unidad inicial de selección es la **canción completa**; un mapa local puede orientar una revisión sin modificar secciones del audio.
-
-- **SDV:** preservar voz humana, timbre, respiraciones, articulación, expresión, reverberación original, colas y espacio. Referencia y respaldo: **MVSEP Reverb Removal**.
-- **SDI:** reducir voz principal y coros conservando cuerpo, ataques, transitorios, timbres, colas, reverberación instrumental y estéreo. Referencia y respaldo: **MVSEP Karaoke**.
-
-Ambas bases son candidatas de comparación, no ganadoras universales. El nombre de una base no demuestra que conserve automáticamente todas las características deseadas: su comportamiento concreto sigue `PVA`. Un candidato adicional puede ser seleccionado sin obligar al otro motor a cambiar. Ninguna rama se calcula como complemento obligatorio de la otra.
-
-```mermaid
-flowchart TD
-    X[Mezcla original] --> P[Perfil global y alertas locales M2]
-    X --> CV[Catálogo y candidatos SDV]
-    X --> CI[Catálogo y candidatos SDI]
-    P --> SV[Selector SDV M4]
-    P --> SI[Selector SDI M5]
-    CV --> DV[Compatibilidad S06 y desacuerdo S04]
-    CI --> DI[Compatibilidad S06 y desacuerdo S04]
-    DV --> SV
-    DI --> SI
-    SV --> OV[Selección individual o fusión opcional]
-    SI --> OI[Selección individual o fusión opcional]
-    OV --> F[Generar, cerrar y congelar SDV y SDI]
-    OI --> F
-    F --> R[Residual R solo diagnóstico]
-    X --> R
-    R --> L[Registro y revisión]
-```
-
-## 3. Contratos entre componentes
-
-| Componente | Recibe | Entrega y responsabilidad |
-|---|---|---|
-| Catálogo por objetivo | Identidad exacta de modelo/checkpoint, servicio, objetivo semántico y disponibilidad documentada | Lista de candidatos posibles, cobertura de voz/coros/reverb, parentesco conocido y límites o incógnitas. El nombre comercial no prueba capacidad. |
-| M1 / S06 | Candidatos originales y sus metadatos | Validez individual y elegibilidad de cada conjunto **para una operación concreta**: A, B o C; motivos y verificaciones. Una incompatibilidad para fusionar no invalida por sí sola una selección individual. |
-| M2 | Mezcla y, cuando existan, observaciones pertinentes | Perfil global y regiones señaladas, con dato disponible, desconocido o ambiguo y fundamento. No etiqueta calidad ni interpreta `Side` como reverb. |
-| M3 / S04 | Candidatos semánticamente comparables, relaciones y resultado de S06 | Diferencias globales/locales, alertas de fase y diversidad conocida/desconocida. Observa; no genera audio ni vota un ganador. |
-| M4 / M5 | Perfil, candidatos, diagnóstico y reglas independientes aprobadas | Por rama: `SELECCION_UNICA`, `FALLBACK_BASE`, `FUSION_CANDIDATA` o `REQUIERE_REVISION`; identidad y motivos. `FUSION_CANDIDATA` aún no es resultado aceptado. |
-| M6 | Conjunto aprobado por el selector, S06 y configuración explícita | Resultado **intermedio** de un complemento de fusión habilitado; registra padres y parámetros. Puede rechazar la operación. |
-| M8 / M9 | Decisiones y artefactos; finalmente ambos resultados congelados | M8 registra procedencia y decisiones. M9 calcula el residual sobre los finales exactos y produce un informe de solo lectura. |
-
-M1 comprueba S06 antes de S02/S04 y de cualquier fusión. Para selección individual verifica integridad y objetivo de cada candidato; para comparaciones o fusión verifica además compatibilidad entre los participantes. S06 no decide la calidad perceptual. Los cálculos locales futuros se plantean por bloques con herramientas numéricas ligeras, **sin librosa**; ejecución pesada y disponibilidad de servicios son cuestiones para una autorización posterior.
-
-## 4. Flujo de decisión propuesto
-
-1. **Caracterizar la mezcla.** M2 obtiene un perfil por canción y alertas por región con los indicadores de §5. Conserva también las incertidumbres, incluido el caso de ausencia de señal suficiente.
-2. **Preparar opciones por rama.** El catálogo propone la base correspondiente y, cuando una regla aprobada y el coste permitido lo justifiquen, candidatos adicionales del mismo objetivo. La lista de trabajo es una propuesta; que un descriptor exista no demuestra que deba ejecutarse un modelo.
-3. **Comprobar candidatos.** M1 registra procedencia y semántica; excluye archivos inválidos. Antes de una comparación o fusión M1/M3 verifican compatibilidad y fases. Se preservan los originales y las salidas base.
-4. **Observar desacuerdo.** M3 resume diferencias globales y señala regiones relevantes en candidatos comparables. Un único candidato implica `desacuerdo no disponible`, no acuerdo perfecto. Parentesco desconocido implica diversidad desconocida.
-5. **Decidir por rama.** M4/M5 consultan políticas distintas, versión de reglas y evidencia disponible. Prefieren un candidato íntegro cuando la evidencia sea insuficiente o haya conflicto. Una regla puede proponer una alternativa individual solo para perfiles y condiciones cubiertos por validación perceptual previa; fuera de cobertura o sin reglas aprobadas se utiliza la base disponible y se registra la incertidumbre. La persona revisora puede elegir una alternativa íntegra antes del cierre y dejar constancia.
-6. **Evaluar una fusión solo si corresponde.** El selector puede solicitar a M6 una candidata experimental si existe una razón acústica concreta, se cumplen los requisitos de §7 y hay autorización para la etapa. La fusión se compara con la selección individual y la base; compatibilidad no demuestra mejora. Si no hay evidencia o aparece un riesgo sin resolver, se rechaza y se conserva el candidato íntegro.
-7. **Generar y cerrar.** Cada selector entrega su elección de forma independiente. Se generan los finales, se cierran y congelan, y se identifican sus versiones y hashes. Si no existe un candidato válido para una rama, esa rama queda pendiente de revisión o de una nueva entrada: no se inventa un resultado ni se fuerza el complemento de la otra.
-8. **Diagnosticar y registrar.** Solo después de congelar ambos finales, M9 calcula `R = Mix - (SDV + SDI)` sobre esas versiones exactas. Si la resta no es computable, registra `AUDITORIA_RESIDUAL_NO_COMPUTABLE` sin alterar los finales. El diagnóstico puede motivar una revisión posterior, no una reparación automática.
-
-Una revisión que llegue después del cierre crea una **nueva ejecución y nuevas versiones finales** a partir de candidatos conservados; nunca edita ni reemplaza retroactivamente los finales anteriores. Si una rama requiere revisión antes del cierre, puede mantenerse pendiente mientras la otra conserva su decisión, sin forzar el cierre conjunto ni calcular prematuramente el residual.
-
-## 5. Caracterización y reglas iniciales de investigación
-
-Los siguientes indicadores son **hipótesis**, no detectores ya probados ni clasificaciones infalibles. Los valores, métodos concretos, rangos de validez y reglas de cobertura están `DES`; los umbrales no se inventan. Cada registro debe incluir región observada, disponibilidad y causa de ambigüedad.
-
-| Indicio | Utilidad propuesta | Fallo posible y respuesta |
-|---|---|---|
-| Densidad y distribución de energía por banda | Identificar arreglos dispersos o densos y proponer comparaciones relevantes para cada objetivo. | Energía no identifica instrumentos ni calidad; mezcla comprimida puede falsear el perfil. Ante ambigüedad, no elegir un modelo por este dato aislado. |
-| Actividad y cambios de dinámica | Señalar entradas, silencios y cambios de arreglo; escoger pasajes para revisión. | Un cambio musical legítimo no implica fallo del separador. No conmutar por ventanas en Nivel 1. |
-| Transitorios y persistencia de colas | Señalar pasajes sensibles a ataques o decaimientos para comparar candidatos. | Una cola sostenida puede proceder de instrumentos; no atribuirla automáticamente a la voz. |
-| Indicios de voz principal, coros y dobles | Proponer alternativas con cobertura semántica pertinente y regiones de escucha. | Confusión con instrumentos y coros abiertos; `desconocido` o conflicto activa revisión, no supresión. |
-| Distribución estéreo Mid/Side | Describir cambios espaciales entre originales y candidatos. | Side contiene fuentes y ambiente diversos; no equivale a reverberación ni es una puntuación de amplitud correcta. |
-| Desacuerdo entre candidatos | Destacar interpretaciones divergentes globales y locales. | No identifica cuál acierta; los modelos relacionados pueden compartir errores. Registrar parentesco y revisar. |
-
-**Reglas de enrutamiento propuestas (`HIP/PVA`):**
-
-- Si hay indicios fiables de colas vocales importantes, SDV propone comparar la base con una alternativa cuya cobertura vocal y reverberación estén documentadas; protege respiraciones y colas en la evaluación. No se declara ganadora una familia por su nombre.
-- Si hay indicios de coros o armonías, ambas ramas comprueban qué incluye cada salida. Para SDV se revisa que no falten voces deseadas; para SDI se revisa contaminación coral y posibles pérdidas instrumentales. `dry`, `lead` y `lead + backing` no son intercambiables automáticamente.
-- Si hay ataques prominentes o instrumentos confundibles con voz, SDI propone contrastar candidatos instrumentales apropiados y revisar simultáneamente ataque, cuerpo y fuga vocal. Menos energía por sí sola no significa menos contaminación.
-- Ante desacuerdo amplio, objetivos incompatibles, señales ambiguas o reglas sin cobertura: rechazar fusión y conservar un candidato íntegro. En SDV se prioriza preservar la voz y sus colas; en SDI se busca reducir voz solo sin riesgo evidente de destruir ataques, transitorios o cuerpo.
-
-Los observadores Mel-Band RoFormer para voz y HT-Demucs FT para instrumental son **familias de contraste documentadas en V1.1**, no selecciones automáticas ni prueba de rendimiento de un checkpoint concreto. Una política futura solo podrá relacionar perfil y candidato cuando especifique evidencia de escucha, cobertura y tratamiento de casos fuera de distribución.
-
-## 6. Consenso, incertidumbre y selección individual
-
-El consenso es un **servicio diagnóstico**, no una votación. M3 compara candidatos de la misma semántica mediante resúmenes de dispersión y diferencias localizadas, con la representación y escala declaradas. Reporta cobertura temporal/espectral, faltantes, relaciones conocidas y regiones de alerta; no convierte un promedio global en ausencia de defectos locales.
-
-- Desacuerdo alto indica interpretaciones distintas, no cuál es correcta. Un candidato minoritario puede ser el único que conserve una respiración o un ataque.
-- Acuerdo alto tampoco prueba corrección: arquitecturas, datos o sesgos compartidos pueden producir el mismo error. Checkpoints distintos no equivalen a fuentes independientes.
-- El selector individual usa una política de reglas explícitas por objetivo, apoyada en evidencia auditiva previa para el perfil cubierto y en controles de riesgo; no ordena candidatos por una métrica perceptual aislada. Si no hay una regla aplicable, conserva la base y señala que la elección es provisional. La selección manual razonada puede escoger otra copia íntegra.
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:04316cdf631713b21a39295e889d0c29a89cbf9e8286a793d634dbeca5323716 -->
+<!-- coderabbit-ai-generated-section:v1:107345d2519397ed3d5ae88c532c6d93ffa6c8f6ffca0e34dcc5fc83bc57f483 -->
 
-- El registro distingue `observación`, `regla aplicada`, `evidencia de cobertura`, `elección` y `motivo de rechazo`; las alertas nunca se presentan como probabilidad calibrada de calidad.
+# Diseño funcional de los motores adaptativos SDV y SDI — V1
 
-**Tabla determinista de decisión por rama** (`HIP`; necesita reglas validadas y aprobación):
+**Estado:** propuesta para auditoría de Cris y aprobación de Will. Este documento define el comportamiento futuro; no implementa los motores, no habilita operaciones y no presenta resultados experimentales.
 
-| Condición observable | Resultado del selector |
+## 1. Propósito y fuentes
+
+El motor **SDV estima instrumental** (Î) y obtiene **SDV = Mix − Î**. El motor **SDI estima voz** (V̂) y obtiene **SDI = Mix − V̂**. Cada motor selecciona su propio operando para la misma mezcla original. Ninguno toma el resultado del otro como entrada obligatoria.
+
+| Fuente | Uso en este diseño |
 |---|---|
-| No existe candidato válido, incluida la base | `REQUIERE_REVISION`; no generar una salida ficticia. |
-| Solo existe la base válida | `FALLBACK_BASE`; anotar que no hubo contraste. |
-| Hay candidatos válidos, pero perfil, cobertura o reglas no permiten diferenciarlos | `FALLBACK_BASE` si está disponible; de lo contrario `REQUIERE_REVISION`. Ofrecer los candidatos íntegros para revisión. |
-| Una sola regla aplicable y validada recomienda un candidato íntegro para el perfil y objetivo, y sus controles no plantean riesgo no resuelto | `SELECCION_UNICA` del candidato indicado; registrar regla, evidencia y restricciones. La misma lógica admite seleccionar la base. |
-| Dos reglas aplicables conducen a candidatos distintos, o una regla detecta peligro para una propiedad protegida | No combinar ni resolver por votos; `FALLBACK_BASE` si está disponible, más alerta de revisión. La revisión humana puede elegir otra alternativa íntegra. |
-| Se plantea una fusión con motivo concreto, evidencia aplicable y S06 en A | `FUSION_CANDIDATA` para comparación; solo aceptar tras el procedimiento de §7.2. Ante rechazo, recuperar la selección individual anterior. |
+| [Auditoría de relaciones algebraicas V1.2](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/88c73f77a638af6e3e81df355a8cd05281e6d430/AUDITORIA_RELACIONES_ALGEBRAICAS_SDV_SDI_V1.2.md), §§2–5 y 7–9 | Semántica por familia, rutas algebraicas, compatibilidad y límites de las medias y los null tests. |
+| [Contrato de integración MATA–motores V1](CONTRATO_INTEGRACION_MATA_MOTORES_SDV_SDI_V1.md), §§3–8 | PRE/POST, alcance de la evidencia, abstenciones, trazabilidad y separación de las ramas. |
+| [Informe de integración de consensos V1.1](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md), §§5–11; investigaciones de [Alice](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/c45be88c800ad9ef2f9726795a28caa8c006f306/INVESTIGACION_METODOS_CONSENSO_ADAPTATIVO_ALICE_V1.md) y [Gemini](../investigacion_consensos_gemini/INVESTIGACION_INDEPENDIENTE_CONSENSOS_ADAPTATIVOS_GEMINI_V1.md) | Selección individual, desacuerdo, combinación opcional y límites de la adaptación regional. Las prioridades de investigación no son autorizaciones de ejecución. |
+| [Maestro de continuidad v2.0](../SDV-SDI_ARCHIVO_MAESTRO_CONTINUIDAD_v2.0.md), §§14 y 16; [investigación de familias V3.1](../INVESTIGACION_FAMILIAS_COMPLEMENTARIAS_SDV_SDI_V3.1.md), §§5–8 | Bases de cada rama, nomenclatura exploratoria, prioridades perceptuales y límites de los stems. |
+| [Diseño funcional V1.1](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/a5cd9cd17c24024d76bcf9fa71689962c19295fc/docs/diseno_motores_adaptativos/DISENO_FUNCIONAL_MOTORES_ADAPTATIVOS_SDV_SDI_V1.1.md) y [diseño técnico modular](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/4ee3f9d4b66b0ee77e9045b9b074c2ffe6bf5db4/docs/diseno_motores_adaptativos/DISENO_TECNICO_SISTEMA_MODULAR_SDV_SDI_V1.md) | Bases estables, validez individual separada de S06, formato y política de cierre y retención. |
 
-**Ejemplos de aplicación, no resultados medidos:** en una canción con colas vocales y una regla auditivamente validada para ese perfil, SDV puede elegir el candidato que dicha regla recomienda; si las colas son ambiguas, conserva la base y solicita revisión. En la misma canción, SDI puede mantener Karaoke o elegir otra salida según su propia regla para voz y transitorios. Si ambos candidatos instrumentales discrepan y uno amenaza ataques, el desacuerdo no habilita fusión: se conserva una alternativa íntegra y se revisan los pasajes.
+Los documentos fuente citados por la auditoría, `Relaciones en Reverb Removal.md` y `Sistema de Relaciones Algebraicas — Familia MVSEP Karaoke (Lead and Back Vocals).md`, no se localizaron en la raíz, bajo `docs/`, en el historial de las ramas disponibles ni en los adjuntos consultados. Se usan las relaciones recogidas en la auditoría y el maestro; queda pendiente contrastarlas con los originales y con el catálogo efectivo. Los nombres de stems de abajo son nomenclatura de trabajo, no un contrato de nombres de archivo ni de disponibilidad.
+
+**Cambio respecto del [V1 anterior](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/4f4d5bc457a58a9faa041d7b947ab7bf10d2706e/docs/diseno_motores_adaptativos/DISENO_FUNCIONAL_MOTORES_ADAPTATIVOS_SDV_SDI_V1.md):** la referencia de consensos partía de una salida base directa (S01). Conforme a este encargo, la decisión inicial elige una sola **estimación del componente a retirar**, y la salida se deriva de la resta al Mix. Se conservan las familias de referencia y respaldo: Reverb Removal para SDV, Karaoke para SDI. Si la estimación base no es admisible para la resta, la rama se abstiene o solicita revisión. No se entrega un stem directo como sustituto implícito. Will debe ratificar esta aplicación de S01 y la receta base concreta antes de implementar.
+
+## 2. Arquitectura funcional
+
+```mermaid
+flowchart LR
+    M[Mix original verificado] --> P[PRE compartido]
+    M --> S[Motor SDV]
+    M --> I[Motor SDI]
+    C[Catálogo y salidas con procedencia] --> S
+    C --> I
+    P --> S
+    P --> I
+    S -->|elige estimación instrumental| V[SDV = Mix menos estimación instrumental]
+    I -->|elige estimación vocal| A[SDI = Mix menos estimación vocal]
+    S <-->|evidencia SDV| T[Adaptador MATA propuesto]
+    I <-->|evidencia SDI| T
+    V --> F[Verificar y congelar finales]
+    A --> F
+    F --> R[Residual diagnóstico si es computable]
+```
+
+- **Coordinador y catálogo:** registran el Mix exacto, artefactos, procedencia, semánticas, disponibilidad, presupuesto autorizado y dependencias. Una ejecución de una familia puede suministrar stems a ambas ramas; eso no acopla las decisiones ni obliga a ejecutar ambas familias para todas las canciones.
+- **Constructor de rutas:** declara o deriva una estimación sobre artefactos de solo lectura. Cada operación interna y la resta final tienen su propia comprobación de compatibilidad. La validación individual del archivo no sustituye esa comprobación ni acredita calidad.
+- **Estrategias SDV y SDI:** eligen una ruta admisible por canción, documentan su ámbito y pueden abstenerse. La estrategia de una rama no vota ni corrige la otra.
+- **MATA y su adaptador futuro:** describen y comparan evidencia. La correspondencia estricta, el render y el cierre de archivos son responsabilidades externas; MATA no selecciona, corrige, renderiza ni sobrescribe audio.
+
+## 3. Catálogo de rutas y semántica
+
+Todas las letras van calificadas por familia y por ejecución. Las relaciones ideales explican por qué se estudia una ruta; no prueban que los errores de los stems reales se cancelen.
+
+| Símbolo | Reverb Removal (RR) | Karaoke (K) |
+|---|---|---|
+| A | Restored: instrumental más voz principal en la semántica de trabajo | back-instrum: instrumental más backings |
+| B | Instrument: estimación instrumental | instrum-only: estimación instrumental sin backings, pendiente de confirmar por salida |
+| C | Reverb: contenido reverberante y posiblemente backings u otro contenido | vocals-back: backings con posible fuga de lead |
+| D | Noreverb: voz seca; no representa toda la voz | vocals-lead: voz principal con posible fuga de backings |
+| E | Vocals: estimación vocal completa | vocals-full: estimación de lead y backings |
+
+Mix, en adelante `M`, es el archivo original verificado, nunca la salida de otra rama. Bajo el modelo ideal de RR, `A = B + D`, `E = D + C` y `M = B + D + C`; para K, `M = A + D`, `A = B + C` y `E = C + D`. La similitud de las ecuaciones no equipara sus stems C ni D.
+
+| Motor | Familia | Estimación candidata | Tipo, requisitos y límites |
+|---|---|---|---|
+| SDV | RR | `B_RR` | Directa, primera referencia a evaluar dentro de RR. Requiere comprobar semántica instrumental y compatibilidad con el Mix. |
+| SDV | RR | `A_RR − D_RR` | Derivada de una misma ejecución. Sensible al desajuste o diferencia de nivel entre Restored y voz seca. |
+| SDV | RR | `M − E_RR` | Complemento algebraico de la voz estimada; requiere compatibilidad Mix–E y no constituye una observación independiente de E. |
+| SDV | K | `B_K` | Directa y complementaria para SDV. Confirmar que no es A (instrumental con backings). |
+| SDV | K | `A_K − C_K` | Derivada de una misma ejecución y modo, sensible a la contaminación cruzada de C. |
+| SDV | K | `M − C_K − D_K` | Derivada del Mix y el par lead/back de la misma ejecución y modo; exige comprobar ambas relaciones y el riesgo de restar información instrumental. |
+| SDI | K | `E_K` o `C_K + D_K` | Voz completa directa o combinación lead/back de la misma ejecución y modo. La combinación puede arrastrar fugas o duplicar contenido. |
+| SDI | RR | `E_RR` o `D_RR + C_RR` | Voz completa directa o derivada complementaria. Confirmar cobertura vocal y comprobar si C incluye colas instrumentales antes de retirar la estimación del Mix. |
+
+Bajo axiomas exactos, las rutas instrumentales de una familia coinciden con B y las vocales con E; por tanto un desacuerdo real es información para investigar, no una medida de cuál tiene razón. La doble resta de `Î = M − E` produce E en álgebra exacta: registrar esa dependencia y no contarla como otra fuente de evidencia; el diseño no promete identidad de bytes en coma flotante.
+
+**Solo diagnóstico:** en RR, `A + E − M − D ≈ 0` es una comprobación bajo axiomas, no una ruta de B. En K la misma expresión vale `C − D` bajo sus axiomas y no es un test de nulidad. En RR, `A + E − M` permite contrastar la voz seca D, no reemplazar E o D+C; Eq4 (`M + C − A − E`) se interpreta como `C − D` dentro de RR, no como inversión global ni como estimador de voz completa. Ningún resultado de estas comprobaciones corrige señales, valida calidad o determina pesos. Los niveles de null tests citados por la auditoría son exploratorios; no se adoptan como umbrales universales.
+
+### Procedencia y compuertas
+
+1. **Misma ejecución:** para las fórmulas internas exigir stems del mismo registro de ejecución, modelo, checkpoint, versión y configuración efectiva, con los componentes requeridos y semánticas confirmadas. Compartir ejecución permite estudiar una identidad; no certifica fase, ganancia relativa, rejilla temporal ni independencia de errores.
+2. **Pasadas distintas del mismo modelo:** registrar la diferencia de ejecución aunque el Mix sea idéntico. No cruzar A, C o D para reconstruir una ruta interna. El contraste entre estimaciones completas exige verificar de nuevo compatibilidad y dependencia de errores.
+3. **Distinta familia, versión o configuración:** conservar el espacio de nombres; solo se pueden contrastar **estimaciones completas del mismo componente** cuando sus semánticas y soportes lo permitan. En Karaoke, registrar el `add_opt2` efectivo (la auditoría distingue `0`, usar tal cual, y `1`, extracción vocal previa). No deducirlo de nombres ni combinar modos distintos sin evidencia específica. Revalidar también si cambia `add_opt1` u otra opción pertinente.
+
+Para cada suma, resta o fusión, registrar el orden y signo de operandos, referencia Mix, tasa, frames, canales y su correspondencia, escala, polaridad y fase pertinente. Para la resta sobre el Mix se exige correspondencia **muestra a muestra** suficiente en el soporte requerido: misma longitud o soporte completo demostrado, L/R, frecuencia, escala y compatibilidad temporal/relativa verificadas. La coincidencia de cabeceras o de un ID de ejecución, un lag de envolvente igual a cero y los indicios de identidad parcial son insuficientes. Validar signos según la fórmula; no invertir globalmente por una correlación negativa. Aplicar S06 por operación de combinación cuando corresponda: A permite evaluar, B requiere un intermedio autorizado y luego A, C bloquea. V1 no corrige automáticamente ninguna incompatibilidad.
+
+## 4. Decisión independiente por motor
+
+### SDV: conservar la identidad vocal
+
+1. Empezar por las rutas RR admisibles. Evaluar si la estimación instrumental incluye por error respiraciones, articulaciones, coros, detalle tímbrico, expresión, reverberación vocal o colas que la resta podría quitar, o si deja instrumentos que permanecerían en SDV.
+2. Considerar una ruta K solo para un problema documentado y con evidencia pertinente frente a la referencia RR. Separar la comprobación de que B o A−C significan instrumental de la comprobación auditiva de que la salida SDV conserva voz y espacio.
+3. Conservar una ruta RR admisible y aprobada si la alternativa no demuestra beneficio sin dañar naturalidad, dinámica o estéreo. Si ninguna referencia puede usarse sin perder una prioridad crítica o saltar una compuerta, solicitar revisión o abstenerse.
+
+### SDI: reducir residuos vocales sin vaciar la instrumental
+
+1. Empezar por E de Karaoke o C+D si es admisible y la política lo respalda. D sola no cubre backings ni toda la reverberación vocal. Evaluar lead, coros y reverberación vocal residual mientras se comprueban cuerpo, timbre, ataques, transitorios, colas y estéreo del resultado.
+2. Considerar E o D+C de RR ante un problema vocal concreto. No tratar C como reverberación exclusivamente vocal ni penalizar indiscriminadamente las colas de instrumentos. La evidencia de actividad coincidente orienta escucha; no demuestra qué fuente permanece.
+3. Una reducción vocal apreciable no compensa automáticamente pérdidas de ataques o espacio. Si el beneficio es incierto o amenaza la instrumental, conservar la ruta Karaoke válida y aprobada; si no hay ruta admisible, solicitar revisión o abstenerse.
+
+### Confianza, desacuerdo y combinación
+
+- **Evidencia técnica, alcance perceptual y decisión** se registran por separado. Confianza significa requisitos satisfechos con referencias trazables para la canción, ruta, configuración y región. No se deduce de una única cifra, coincidencia entre modelos o benchmark de familia. El desacuerdo puede localizar un pasaje para escucha; un acuerdo puede compartir sesgo.
+- **V1 por canción:** elegir una ruta individual antes de considerar un consenso. S01 es referencia y respaldo; S02 aplica reglas explicables solo bajo cobertura aprobada; S04 informa desacuerdo; S06 valida la operación; S10 separa las ramas; S11 habilita primero una decisión global. Sin regla aprobada no se cambia de base por métricas o por género.
+- **Consenso opcional:** justificar qué defecto podría resolver sobre la estimación retirada y qué ruta individual queda como retorno. S03 exige calibración y evidencia de sesgo, varianza y covarianza de errores y validación auditiva fuera del ajuste, por rama y ámbito. No estimar esos errores solo desde el desacuerdo ni optimizar el residual. La media aritmética solo podría evaluarse como comparación experimental: incluso con errores independientes, la reducción de varianza respecto al mejor estimador no está garantizada. Rutas derivadas de la misma pasada no cuentan como votos independientes.
+- **Métodos diferidos:** S07 requiere mapas/máscaras realmente disponibles y compatibles; S08-A requiere representaciones complejas compatibles y prueba de fase; S08-B (Wiener/MWF) requiere especificación y calibración propias; S09 requiere estimaciones suficientemente diversas (al menos tres para el consenso robusto previsto en V1.1). Ninguno es obligatorio para la primera implementación ni sustituye una ruta individual.
+- **Regiones:** en V1 las regiones documentan cobertura, desacuerdo y escucha; no conmutan audio. Una fase posterior podría elegir por regiones únicamente con evidencia equivalente, una regla versionada, continuidad en los bordes, revisión de transiciones y un retorno conocido. No se autoriza conmutación cuadro a cuadro ni se presume que una mezcla de rutas por sección preserve ataques, colas y estéreo.
+
+## 5. Integración con MATA V1 y registros
+
+**Qué entregan los motores:** Mix y referencias de solo lectura a stems, estimaciones derivadas o candidatos de salida cuando existan, con IDs, hash, rama, componente, semántica, procedencia y configuración. Cada solicitud declara propósito (PRE, observación POST individual o comparación), regiones en frames, canales, métricas y requisitos temporales. No etiquetar un operando instrumental como salida SDV ni una estimación vocal como salida SDI. Cuando se evalúen tanto el operando como el resultado renderizado, usar artefactos e IDs distintos; una medida de uno no acredita al otro.
+
+**Qué consumen:** PRE del Mix compartido, lecturas y cobertura M1, observaciones y límites M3, correspondencia relativa al Mix de M2, estados y diferencias de observaciones admitidas de M4 e informe consolidado M5. Reutilizar registros con mismo hash, parámetros, región, escala y revisión compatible; M5 no repite mediciones. Para contrastar candidatos de salida, comparar solo semánticas equivalentes de la misma rama. El Mix puede servir de contexto, no de equivalente de una voz o instrumental aislada. Diferencias de potencia no son un espectro de diferencia de audio.
+
+**Límite actual:** M2 no emite `VERIFIED` operativo y M4 se abstiene sin evidencia suficiente. Mantener `synthetic_outcome` separado, preservar `NO_COMPARABLE`, `ABSTAINED` y `FAILED` y registrar solicitudes no atendidas. La integración puede entregar PRE, POST descriptivo y diagnóstico sin esperar calibración. `COMPARABLE` de M4, si llega a existir, solo acredita un contraste de observaciones en su ámbito; tampoco habilita restas de señales, S06 o una elección automática. La correspondencia de muestras y la calibración autorizada son trabajos distintos. Un informe M5 completo no amplía el ámbito de evidencia.
+
+| Registro propuesto | Campos y estados mínimos |
+|---|---|
+| Ejecución y Mix | `run_id`, `song_id`, referencia inmutable de Mix, hash observado, fuente de la declaración, formato, escala, tasa, canales, frames y revisión del manifiesto. |
+| Stem y ruta | `source_id`, `candidate_id`, rama de objetivo, semántica y estado de confirmación, familia, modelo, checkpoint/revisión y opciones efectivas; ID de pasada, hash de cada padre, fórmula versionada, dirección y orden, y resultado de las comprobaciones por operación. |
+| Evidencia y decisión | IDs de solicitud y observación, revisión y motivo de cada estado nativo, alcance y cobertura, origen real/sintético declarado, regla de rama, referencias auditivas (revisor, candidatos y hashes, pasajes, prioridades, resultado), alternativas descartadas y motivos. |
+| Resultado de la estrategia | `RUTA_INDIVIDUAL`, `RESPALDO_BASE`, `CONSENSO_PROPUESTO`, `REQUIERE_REVISION`, `ABSTENCION` o `FALLO`. Un consenso propuesto no es salida aprobada; solo una elección admisible y autorizada permite render. La ausencia de evidencia se conserva como tal. |
+| Entrega y residual | Referencia y hash de cada final, observaciones y método de verificación, estado del cierre. Si ambos finales están congelados, S05 registra el residual (o su motivo de no computabilidad) por separado. |
+
+## 6. Pseudocódigo de referencia
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:394688282bfa80e730984eef4f1c3b06fc51cddcb2ec9034e3d8461d2155c41b -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:679cf586bcddd9fc3d4c87dda1b04d8c42e53665cba869ce218517e719f89bbc -->
+
+```text
+ejecución := registrar_mix_inmutable(Mix, catálogo, reglas_SDV, reglas_SDI)
+PRE := solicitar_PRE_una_vez(ejecución, plan_compartido)
+para cada rama en {SDV, SDI}, con estrategia y presupuesto propios:
+    registrar_stems_disponibles(rama, familia_base, complementos_autorizados)
+    para cada receta de la rama con sus operandos declarados:
+        validar_archivos_semántica_y_procedencia()
+        si la receta deriva una estimación:
+            exigir_compatibilidad_por_operación_y_referencia()
+        exigir_compatibilidad_muestra_a_muestra(Mix, estimación_propuesta)
+        si falta algún requisito:
+            registrar_motivo_y_no_habilitar_ruta()
+        si la ruta es admisible:
+            registrar_estimación_y_evidencia_POST_pertinente()
+
+    solicitar_contrastes_M4_para_operandos_o_resultados_de_semántica_equivalente()
+    conservar_abstenciones_y_solicitudes_sin_resultado()
+    diagnóstico_previo := consolidar_M5_sin_repetir_mediciones()
+    decisión := evaluar_rutas_individuales(diagnóstico_previo, regla_y_escucha_de_la_rama)
+    si no hay alternativa justificada:
+        si la base es admisible y aprobada: elegirla y registrar RESPALDO_BASE
+        si no, si falta evidencia revisable: registrar REQUIERE_REVISION
+        en otro caso: registrar ABSTENCION
+    si se propone consenso:
+        exigir autorización, respaldo individual, semánticas compatibles,
+            S06 favorable, evidencia de beneficio y revisión de riesgos
+        si pasa los controles y la escucha: aprobar la estimación combinada
+        en otro caso: conservar elección individual válida o abstenerse
+    si hay elección final autorizada:
+        generar, verificar y congelar nuevo_final(Mix − estimación_elegida)
+        si falla generación, verificación o cierre:
+            registrar FALLO; no publicar salida parcial ni habilitar limpieza
+    registrar_decisión_y_motivos()
+
+consolidar_informe_M5_con_registros_existentes()
+si ambos finales están congelados y la operación residual es admisible:
+    registrar_residual_diagnóstico(Mix − (SDV + SDI))
+si no: registrar_residual_no_computable_si_corresponde()
+verificar_manifiesto_antes_de_cualquier_limpieza_autorizada()
+```
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+La representación final sigue siendo WAV float32, 44,1 kHz, estéreo L/R. Verificar formato, integridad y hash; conservar picos representables sin recorte. Si la representación no se puede cumplir sin una adaptación externa autorizada, abstenerse de entregar; no duplicar mono ni alterar finales. No aplicar normalización, ajuste de ganancia, EQ, compresión, limitación ni dither. El residual `R = M − (SDV + SDI)` es verdad por definición si se calcula así; ni que sea pequeño ni que sea grande atribuye errores a una rama. No reinyectarlo ni usarlo para forzar que ambas salidas sumen el Mix. Se conservan los finales inmutables y las reglas de cierre, retención y limpieza de V1.1.
+
+## 7. Riesgos, decisiones y criterios de preparación
+
+| Riesgo o pendiente | Condición para avanzar |
+|---|---|
+| Referencia base directa previa frente al operando y la resta nueva | Will aprueba la aplicación de S01 y la receta de respaldo de cada rama. Confirmar catálogo, stems y modos reales; documentar fuentes no localizadas y excluir rutas ambiguas. |
+| Fugas, contenido de C/D, errores compartidos, cancelación o desalineación | Cris valida que catálogo y pruebas futuras cubran semántica, inversión, retardo, escala y fase; aprobar aparte el método de verificación muestra a muestra. Un test nulo o las cabeceras solas no bastan. |
+| Naturalidad, reverb vocal o instrumental, transitorios y espacialidad | Definir escucha comparativa por rama, con pasajes y archivos identificados, referencia base y criterios de daño. Determinar evidencia requerida antes de aprobar alternativas, pesos, regiones o consensos. No se fijan tolerancias universales. |
+| Ausencia de M2 operativo o de evidencia comparable | El primer incremento de integración debe mostrar estados y permitir abstención sin inventar `VERIFIED`. La calibración de M2 y una evaluación con audio real requieren autorización separada. |
+
+El diseño estará listo para **autorizar una primera implementación** cuando Cris y Will acepten las rutas y sus exclusiones, el contrato de procedencia y las transiciones, la compuerta de resta y la política de respaldo y cierre. El plan de aceptación futuro deberá cubrir: ramas independientes con datos sintéticos, rechazo de cruces de familia o modo, identidad de artefactos, falta de correspondencia estricta, abstención sin resultados parciales presentados como completos, y preservación de los finales aun si el residual no se puede calcular. La primera etapa no depende de ponderaciones, conmutación regional ni escucha real ya ejecutada. Las ampliaciones se habilitan solo después de validar su alcance y aprobarlas.
 
 
 <!-- /coderabbit-ai-generated:v1 -->
-## 7. Habilitación y evaluación de fusiones
-
-### 7.1 Compuerta S06
-
-Para **cada grupo y operación**, examinar conjuntamente semántica, representación, escala, fase relativa, polaridad, retardo residual y estabilidad local temporal y espectral:
-
-- **A — APTO PARA FUSIÓN:** los participantes cumplen los requisitos de la operación. Es una condición necesaria, no una garantía de calidad.
-- **B — APTO TRAS TRANSFORMACIÓN INTERMEDIA:** se identificó una incompatibilidad que podría corregirse en una copia derivada, con finalidad, límites y procedencia registrados. La transformación debe estar permitida y ser técnicamente justificada. Se repite la verificación completa y el resultado debe ser A para fusionar; si falla o sigue incierto, no se fusiona.
-- **C — NO APTO PARA FUSIÓN:** incompatibilidad no resuelta o evidencia insuficiente; seleccionar una salida individual íntegra o la base.
-
-Fase opuesta puede tener coherencia de magnitud alta y cancelarse al combinarse. Por ello `|γ|`, una correlación o una igualación de niveles no bastan. No se corrigen fase, polaridad o ganancia indiscriminadamente; las transformaciones permitidas afectan solo a intermedios y nunca a originales ni finales.
-
-### 7.2 Motivo y decisión
-
-Además de A, el selector debe registrar: objetivo y defecto concreto que la fusión intenta resolver; participantes y su diversidad conocida; método, representación, parámetros y riesgos; alternativa individual de respaldo; y evidencia previa aplicable que justifique el experimento. La fusión se produce como candidata intermedia, nunca como sustitución de originales.
-
-Una fusión solo se considera mejora cuando una **comparación auditiva humana posterior, controlada y por objetivo** muestra ventaja en el problema buscado sin deterioro relevante en las propiedades protegidas. Las comprobaciones automáticas pueden señalar anomalías y rechazar propuestas, pero no demostrar mejora perceptual. Si no hay evidencia suficiente, si los candidatos son incompatibles o si la comparación es desfavorable o ambigua, se conserva la selección individual. La activación operativa futura depende de una política aprobada y de evidencia aplicable; A por sí solo nunca activa la fusión.
-
-### 7.3 Pesos adaptativos S03
-
-Los pesos son **parámetros de combinación**, no puntuaciones de calidad. Su cálculo, dominio, reglas, límites, normalización, participantes, versión y datos que los activaron deben ser explícitos y auditables; no se fija aquí ningún valor validado. M4/M5 autorizan o rechazan su uso y M6 los aplica únicamente a candidatos elegibles. Si falta una regla validada, un descriptor es ambiguo o los pesos no pueden justificarse, no se genera la fusión. Los pesos no cambian archivos finales ya cerrados.
-
-## 8. Métodos por etapa
-
-| Estado | Método y función | Condición / límite |
-|---|---|---|
-| **Núcleo** | S01 bases y selección individual íntegra; S02 reglas interpretables; S04 desacuerdo; S06 elegibilidad; S10 selectores independientes; S05 residual; S11 Nivel 1. | S02 requiere reglas y cobertura auditiva antes de preferir automáticamente una alternativa. Las bases siguen disponibles como respaldo. |
-| **Experimental, desactivado inicialmente** | S03 pesos; S07 máscaras nativas o mapas compatibles; S08-A combinación lineal compleja; S09 Huber o mediana geométrica compleja. | S07 exige máscaras realmente disponibles y misma semántica/geometría; no reconstruir una máscara desde WAV como si fuera nativa. S08-A no es Wiener y no es predeterminada. S09 exige al menos tres candidatos comparables y diversos, distancia, representación, dimensiones y continuidad temporal/espectral definidos; su ventaja es `PVA`. |
-| **Diferido** | S08-B Wiener/MWF; selección aprendida, MoE y calibración de confianza; Nivel 2 por secciones; fusión entre bandas/multirresolución. | Wiener exige especificación completa de V1.1 §9.3; las opciones aprendidas necesitan datos y validación. Nivel 2 exige evidencia de insuficiencia de Nivel 1 y validación de transiciones y colas. |
-| **Excluido del núcleo** | `avg_wave` como predeterminado, mínimos/máximos por bin como estrategia principal, Nivel 3 cuadro a cuadro, votación mayoritaria como verdad, una métrica automática como juez y reinyección del residual. | Una comparación experimental acotada de `avg_wave` no equivale a convertirlo en comportamiento predeterminado. No se usa residual para corregir finales. |
-
-En S09, con dos puntos distintos la mediana geométrica no es única: cualquier punto del segmento minimiza la suma de distancias. No se la describe como necesariamente igual al promedio. Ni S09 ni más modelos eliminan los errores compartidos.
-
-## 9. Comparación futura y criterios de aceptación
-
-**Nada de este protocolo se ejecuta en esta fase.** Tras la autorización correspondiente, se propone:
-
-1. Seleccionar canciones representativas de los perfiles relevantes, incluyendo casos mixtos y difíciles, y separar las usadas para ajustar reglas de las usadas para evaluar generalización. Registrar incertidumbre de los perfiles y versiones de candidatos.
-2. Comparar por separado SDV y SDI, con presentación ciega y orden controlado, la base, la selección individual y, cuando proceda, cada fusión candidata. Comparar versiones preservadas; una reducción de nivel no demuestra una mejora. Las condiciones de escucha y cualquier compensación de reproducción deben documentarse sin modificar los archivos finales.
-3. En SDV revisar timbre, inteligibilidad, respiraciones, consonantes, expresión, colas, reverb y espacio. En SDI revisar voz principal, coros, voz fantasma, cuerpo, ataques, transitorios, timbres, colas y estéreo. Registrar artefactos nuevos y pasajes donde una alternativa sea peor, además de los casos favorables.
-4. Aceptar una regla o método para una cobertura definida solo si la escucha muestra el beneficio buscado y no detecta perjuicio relevante en las propiedades protegidas; dejar constancia de resultados ambiguos, desacuerdos entre oyentes y casos fuera de cobertura. La regla exacta de aceptación y su alcance se acordarán antes de evaluar; están `DES/PVA`.
-5. Conservar diagnósticos de desacuerdo y residual como indicios revisables. Su valor, falsos positivos y falsos acuerdos también requieren evaluación; no sirven de sustituto de escucha ni prueban que algo eliminado fuera voz.
-
-Si una elección no satisface, se puede comparar otra copia íntegra o proponer una nueva ejecución, preservando todos los candidatos y cierres anteriores. No se usa la prueba para exigir que SDV y SDI sumen exactamente la mezcla.
-
-## 10. Protección y trazabilidad
-
-M8 distingue seis clases: salida base original, candidatos adicionales originales, candidato seleccionado, representaciones intermedias transformadas, resultados intermedios de fusión y finales cerrados. Registra identidades exactas de modelos/checkpoints, versiones, hashes, relaciones entre padres y derivados, perfil y límites, estados A/B/C y re-verificaciones, reglas/pesos y motivos de aceptación o rechazo. No se sobrescriben las bases ni los candidatos.
-
-La secuencia obligatoria es **generar → cerrar y congelar → calcular residual → registrar → preservar**. Una vez cerrados SDV y SDI no se aplican normalización, ganancia, compresión, limitación, clipping, ecualización, filtrado, reducción de ruido, modificación de reverb, dither, conversión con pérdida ni cambios de fase, polaridad, retardo o estéreo. La representación de almacenamiento deberá preservar picos sobre el margen sin truncamiento silencioso; el formato exacto está `DES`. El residual es solo diagnóstico: no se reintegra ni fuerza reconstrucción exacta.
-
-## 11. Orden recomendado de implementación futura
-
-Las etapas son una propuesta de orden, **no autorizaciones**:
-
-1. **Protección y cierre:** contratos de candidatos, copias intactas, procedencia, finales inmutables y residual posterior al congelado. Permite operar solo con las bases.
-2. **Observación:** perfil de Nivel 1 con incertidumbre; S06 y S04 con diagnósticos locales sin modificar audio. Mantener incógnitas y controles por operación.
-3. **Selección independiente:** M4 y M5 con reglas versionadas, selección individual, respaldo, revisión y casos sin candidato válido. Incorporar alternativas únicamente con evidencia de cobertura aplicable.
-4. **Fusiones opcionales:** complementos S07, S08-A y S09 y pesos S03 detrás de las compuertas, con comparaciones auditivas controladas y capacidad de rechazo. S08-B no bloquea esta etapa.
-5. **Extensiones:** estudiar Nivel 2 por secciones solo cuando una limitación concreta de Nivel 1 esté demostrada y se validen transiciones sin cortar colas. Reconsiderar métodos diferidos solo con sus requisitos satisfechos.
-
-## 12. Incertidumbres abiertas
-
-- Precisión de descriptores de voz, coros, reverberación y densidad en mezclas reales, especialmente densas o comprimidas; cobertura y errores de cada regla (`DES/PVA`).
-- Capacidad real y semántica exacta de cada modelo/checkpoint, disponibilidad de máscaras nativas y parentesco o errores compartidos (`DES`).
-- Si la selección por canción mejora a las bases en perfiles específicos sin degradar otros; valor de los mapas de desacuerdo y del residual como alertas (`PVA`).
-- Si alguna fusión mejora perceptualmente a una selección individual y si sus parámetros y continuidad protegen respiraciones, colas y transitorios (`DES/PVA`).
-- Rangos, umbrales, reglas de aceptación, formato de preservación de picos y necesidad de adaptación por secciones (`DES/PVA`).
-
-**Próximo paso:** auditoría de Cris y aprobación de Will. Cualquier implementación, prueba o procesamiento requerirá autorización posterior explícita.
