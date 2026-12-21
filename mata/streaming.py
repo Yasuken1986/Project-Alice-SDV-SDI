@@ -243,9 +243,11 @@ def _inspect_wav(stream, size: int) -> tuple[int, AudioInfo]:
                 if length < 40:
                     raise ValueError("truncated WAVE extensible format")
                 extension, valid_bits, mask, guid = struct.unpack("<HHI16s", stream.read(24))
-                if (extension < 22 or extension + 18 > length or mask not in (0, 3) or
+                if (extension < 22 or extension + 18 > length or
                         guid[4:] != bytes.fromhex("00001000800000aa00389b71")):
                     raise ValueError("unsupported WAVE extensible layout")
+                if mask != 3:
+                    raise ValueError("WAVE extensible channel mask must specify front left and right (0x3)")
                 fmt = (int.from_bytes(guid[:4], "little"), *fmt[1:])
         elif kind == b"data":
             if data is not None:
@@ -313,9 +315,12 @@ def _reader(stream, size: int, wav_only: bool):
     rate, channels = packed >> 44, ((packed >> 41) & 7) + 1
     bits, total = ((packed >> 36) & 31) + 1, packed & ((1 << 36) - 1)
     _validate_layout(rate, channels)
-    if not total or bits not in (8, 16, 24):
-        raise ValueError("FLAC requires a known nonzero length and 8, 16 or 24-bit PCM")
-    subtype = "PCM_S8" if bits == 8 else f"PCM_{bits}"
+    if not total:
+        raise ValueError("FLAC requires a known nonzero length")
+    # libsndfile 1.2.2 rejects other effective depths despite FLAC allowing them.
+    subtype = {8: "PCM_S8", 16: "PCM_16", 24: "PCM_24"}.get(bits)
+    if subtype is None:
+        raise ValueError(f"unsupported FLAC depth: {bits} bits (supported: 8, 16, 24)")
     info = AudioInfo("FLAC", subtype, bits, rate, channels, total, size, 32)
     try:
         import soundfile

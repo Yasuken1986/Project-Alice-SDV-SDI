@@ -1,4 +1,5 @@
 """Synthetic format and precision checks for the MATA reader."""
+import base64
 import hashlib
 from pathlib import Path
 import struct
@@ -40,6 +41,7 @@ class FormatTest(unittest.TestCase):
         self.assertEqual([pair for block in blocks for pair in block.frames()], samples)
         self.assertEqual(result.sha256, hashlib.sha256(original).hexdigest())
         self.assertEqual(self.path.read_bytes(), original)
+        return blocks
 
     def test_wav_pcm_8_16_24_and_32(self):
         for bits in (8, 16, 24, 32):
@@ -58,6 +60,12 @@ class FormatTest(unittest.TestCase):
         self.wav(b"".join(struct.pack("<ii", l << 8, r << 8) for l, r in frames),
                  32, encoding=0xFFFE, extension=extension)
         self.check_read([(l / 2**23, r / 2**23) for l, r in frames], "WAV", "PCM_32", 24)
+
+    def test_wav_extensible_rejects_unspecified_channel_positions(self):
+        extension = struct.pack("<HHI", 22, 24, 0) + bytes.fromhex("0100000000001000800000aa00389b71")
+        self.wav(bytes(8), 32, encoding=0xFFFE, extension=extension)
+        with self.assertRaisesRegex(ReadFailure, "channel mask must specify front left and right"):
+            read_audio(self.path, lambda _: self.fail("block delivered without verified L/R"))
 
     def test_wav_float_preserves_headroom(self):
         frames = [(1.5, -1.75), (-2.0, 2.25), (-0.125, 0.125)]
@@ -82,8 +90,19 @@ class FormatTest(unittest.TestCase):
                 step = 1 << (32 - bits)
                 frames = [(2**31 - step, -2**31), (2**30 + step, -2**30), (step, -step)]
                 self.write_flac(subtype, frames)
-                self.check_read([(l / 2**31, r / 2**31) for l, r in frames],
-                                "FLAC", subtype, bits)
+                blocks = self.check_read([(l / 2**31, r / 2**31) for l, r in frames],
+                                         "FLAC", subtype, bits)
+                self.assertTrue(all(b.info.storage_bits == 32 for b in blocks))
+                self.assertEqual(b"".join(b.data for b in blocks),
+                                 b"".join(struct.pack("=ii", *pair) for pair in frames))
+
+    def test_flac_20_bit_is_rejected_without_relabeling(self):
+        # libFLAC 1.5.0 encoded three 20-bit stereo frames at 44100 Hz:
+        # (524287, -524288), (262145, -262145), (1, -1). No audio source file.
+        self.path.write_bytes(base64.b64decode(
+            "ZkxhQ4AAACIQABAAAAAaAAAaCsRDMAAAAAO5pugrk94pfFEY+Rms7Z3a//hpGgACZwJ///QAAQAAECgAAL//////vcA="))
+        with self.assertRaisesRegex(ReadFailure, "unsupported FLAC depth: 20 bits"):
+            read_audio(self.path, lambda _: self.fail("unsupported FLAC block delivered"))
 
     def test_reject_wrong_rate_and_mono_in_each_container(self):
         for container in ("WAV", "FLAC"):
