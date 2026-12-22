@@ -1,0 +1,570 @@
+{
+  "schema": "alice-prueba-b-adjudication-v1",
+  "song_id": "Elis - Die Stadt",
+  "mix": {
+    "source": "mix",
+    "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
+    "frames": 11411904,
+    "sample_rate": 44100,
+    "unit": "amplitude",
+    "mata_observer_version": "1",
+    "levels": {
+      "L": {
+        "rms": 0.3946429797708997,
+        "sample_peak": 1.0
+      },
+      "R": {
+        "rms": 0.37851679792132026,
+        "sample_peak": 1.0
+      }
+    }
+  },
+  "inputs": {
+    "dossier": {
+      "path": "/tmp/elis-a-check-review/dossier.json",
+      "sha256": "bb8a8a27b92035f68e213af9dd163a882f1c0ad84dd905b23478d82cfc492bd7"
+    },
+    "review": {
+      "path": "/tmp/elis-a-check-review/review.json",
+      "sha256": "db738902870f18080ee5bae3550d8dba35cc1013defb19bbc3f1cd9566f1057b"
+    }
+  },
+  "policy_input": null,
+  "branches": {
+    "SDV": {
+      "decision": "ABSTAIN",
+      "selected": null,
+      "rule": "S01_REFERENCE_ONLY",
+      "reason": "no reviewed policy supplied for this branch",
+      "s01": {
+        "route": "rr-b",
+        "source": "rr_b",
+        "slot": "instrum",
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_instrum_[B].wav",
+        "evidence": {
+          "source": "rr_b",
+          "sha256": "027b8ed1091dc8931754b4eae4e342d63145ce933498fdcc03d9e258428f7582",
+          "frames": 11411904,
+          "sample_rate": 44100,
+          "unit": "amplitude",
+          "mata_observer_version": "1",
+          "levels": {
+            "L": {
+              "rms": 0.3408807615698794,
+              "sample_peak": 1.3679825067520142
+            },
+            "R": {
+              "rms": 0.3255139534219081,
+              "sample_peak": 1.2674583196640015
+            }
+          }
+        },
+        "levels": {
+          "L": {
+            "rms": 0.3408807615698794,
+            "sample_peak": 1.3679825067520142
+          },
+          "R": {
+            "rms": 0.3255139534219081,
+            "sample_peak": 1.2674583196640015
+          }
+        }
+      },
+      "s06": "NOT_ACCREDITED",
+      "operational_status": "ABSTENTION",
+      "candidates": {
+        "bs-roformer-124:instrumental": {
+          "source": "bs-roformer-124:instrumental",
+          "family": "BS-Roformer",
+          "role": "instrumental",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "rr_b",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": -0.0009605498720478001,
+                "sample_peak": -0.019701838493347168
+              },
+              "R": {
+                "rms": -0.0009235693526329358,
+                "sample_peak": 0.04635584354400635
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+          "evidence": {
+            "source": "bs-roformer-124:instrumental",
+            "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3399202116978316,
+                "sample_peak": 1.348280668258667
+              },
+              "R": {
+                "rms": 0.32459038406927515,
+                "sample_peak": 1.3138141632080078
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "mel-band-roformer:instrumental": {
+          "source": "mel-band-roformer:instrumental",
+          "family": "Mel-Band RoFormer",
+          "role": "instrumental",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "rr_b",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": 0.002369311453223888,
+                "sample_peak": -0.01422572135925293
+              },
+              "R": {
+                "rms": 0.0022001896870811888,
+                "sample_peak": 0.10510647296905518
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+          "evidence": {
+            "source": "mel-band-roformer:instrumental",
+            "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3432500730231033,
+                "sample_peak": 1.3537567853927612
+              },
+              "R": {
+                "rms": 0.3277141431089893,
+                "sample_peak": 1.3725647926330566
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "bs-polarformer:instrumental": {
+          "source": "bs-polarformer:instrumental",
+          "family": "BS PolarFormer",
+          "role": "instrumental",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "rr_b",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": -0.0006778693751203768,
+                "sample_peak": -0.01925063133239746
+              },
+              "R": {
+                "rms": -0.0005868950707374476,
+                "sample_peak": 0.06459653377532959
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+          "evidence": {
+            "source": "bs-polarformer:instrumental",
+            "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.340202892194759,
+                "sample_peak": 1.3487318754196167
+              },
+              "R": {
+                "rms": 0.32492705835117064,
+                "sample_peak": 1.332054853439331
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "subroformer:instrumental": {
+          "source": "subroformer:instrumental",
+          "family": "SubRoformer",
+          "role": "instrumental",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "rr_b",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": -0.0006494936611280977,
+                "sample_peak": -0.01528465747833252
+              },
+              "R": {
+                "rms": -0.0006653810658960868,
+                "sample_peak": 0.07465028762817383
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+          "evidence": {
+            "source": "subroformer:instrumental",
+            "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.3402312679087513,
+                "sample_peak": 1.3526978492736816
+              },
+              "R": {
+                "rms": 0.324848572356012,
+                "sample_peak": 1.3421086072921753
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        }
+      }
+    },
+    "SDI": {
+      "decision": "ABSTAIN",
+      "selected": null,
+      "rule": "S01_REFERENCE_ONLY",
+      "reason": "no reviewed policy supplied for this branch",
+      "s01": {
+        "route": "k-e",
+        "source": "k_e",
+        "slot": "vocals-full",
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-full_[E].wav",
+        "evidence": {
+          "source": "k_e",
+          "sha256": "1dd1463fb8d3470ad20378d30d05d9310e3183b6d33956df8221aa451e6dac69",
+          "frames": 11411904,
+          "sample_rate": 44100,
+          "unit": "amplitude",
+          "mata_observer_version": "1",
+          "levels": {
+            "L": {
+              "rms": 0.17845676664582294,
+              "sample_peak": 1.2204539775848389
+            },
+            "R": {
+              "rms": 0.1748754228779041,
+              "sample_peak": 1.1295385360717773
+            }
+          }
+        },
+        "levels": {
+          "L": {
+            "rms": 0.17845676664582294,
+            "sample_peak": 1.2204539775848389
+          },
+          "R": {
+            "rms": 0.1748754228779041,
+            "sample_peak": 1.1295385360717773
+          }
+        }
+      },
+      "s06": "NOT_ACCREDITED",
+      "operational_status": "ABSTENTION",
+      "candidates": {
+        "bs-roformer-124:vocals": {
+          "source": "bs-roformer-124:vocals",
+          "family": "BS-Roformer",
+          "role": "vocals",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "k_e",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": 0.0028529612848613717,
+                "sample_peak": 0.03619062900543213
+              },
+              "R": {
+                "rms": 0.0029869537321410844,
+                "sample_peak": 0.007607579231262207
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+          "evidence": {
+            "source": "bs-roformer-124:vocals",
+            "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.1813097279306843,
+                "sample_peak": 1.256644606590271
+              },
+              "R": {
+                "rms": 0.1778623766100452,
+                "sample_peak": 1.1371461153030396
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "mel-band-roformer:vocals": {
+          "source": "mel-band-roformer:vocals",
+          "family": "Mel-Band RoFormer",
+          "role": "vocals",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "k_e",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": -0.0022027080921711018,
+                "sample_peak": -0.019801855087280273
+              },
+              "R": {
+                "rms": -0.002130234706477052,
+                "sample_peak": -0.049620747566223145
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+          "evidence": {
+            "source": "mel-band-roformer:vocals",
+            "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.17625405855365184,
+                "sample_peak": 1.2006521224975586
+              },
+              "R": {
+                "rms": 0.17274518817142706,
+                "sample_peak": 1.0799177885055542
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "bs-polarformer:vocals": {
+          "source": "bs-polarformer:vocals",
+          "family": "BS PolarFormer",
+          "role": "vocals",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "k_e",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": 0.0028422811756409483,
+                "sample_peak": 0.01570439338684082
+              },
+              "R": {
+                "rms": 0.002860414678518247,
+                "sample_peak": -0.013746261596679688
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+          "evidence": {
+            "source": "bs-polarformer:vocals",
+            "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.1812990478214639,
+                "sample_peak": 1.2361583709716797
+              },
+              "R": {
+                "rms": 0.17773583755642236,
+                "sample_peak": 1.1157922744750977
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        },
+        "subroformer:vocals": {
+          "source": "subroformer:vocals",
+          "family": "SubRoformer",
+          "role": "vocals",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "eligibility": "ELIGIBLE_FOR_REVIEW",
+          "diagnostic": null,
+          "state": "BLOCKED",
+          "comparison": {
+            "status": "DESCRIPTIVE_ONLY",
+            "base": "k_e",
+            "unit": "amplitude",
+            "support_minus_base": {
+              "L": {
+                "rms": 0.0019374904550942817,
+                "sample_peak": 0.021190166473388672
+              },
+              "R": {
+                "rms": 0.0018631146757234762,
+                "sample_peak": 0.009472966194152832
+              }
+            }
+          },
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+          "evidence": {
+            "source": "subroformer:vocals",
+            "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
+            "frames": 11411904,
+            "sample_rate": 44100,
+            "unit": "amplitude",
+            "mata_observer_version": "1",
+            "levels": {
+              "L": {
+                "rms": 0.18039425710091722,
+                "sample_peak": 1.2416441440582275
+              },
+              "R": {
+                "rms": 0.1767385375536276,
+                "sample_peak": 1.1390115022659302
+              }
+            }
+          },
+          "reason": "missing compatibility diagnostic"
+        }
+      }
+    }
+  },
+  "generation_authorized": false,
+  "audio_written": false,
+  "samplewise_compatibility": "NOT_VERIFIED",
+  "acoustic_alignment": "NOT_VERIFIED",
+  "phase_fidelity": "NOT_VERIFIED",
+  "polarity": "NOT_VERIFIED",
+  "scale": "NOT_VERIFIED"
+}
