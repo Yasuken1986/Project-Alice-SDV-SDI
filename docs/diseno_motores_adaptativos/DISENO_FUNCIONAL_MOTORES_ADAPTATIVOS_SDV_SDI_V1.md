@@ -54,8 +54,20 @@ flowchart LR
 - **Constructor de rutas:** declara o deriva una estimación sobre artefactos de solo lectura. Cada operación interna y la resta final conservan su comprobación de admisibilidad mediante la evidencia existente. La validez individual de un archivo no acredita compatibilidad ni calidad.
 - **Selectores adaptativos:** cada rama determina qué estrategia, entradas y configuración propone. Puede recomendar un candidato para revisión, presentar alternativas o abstenerse. SDV y SDI mantienen modelos, soportes, pesos y métodos propios.
 - **Motor de consensos y fusión:** combina estimaciones, máscaras o guías como operación intermedia con una justificación matemática, alcance, condiciones de rechazo y respaldo individual. Su presencia en la arquitectura está aprobada; cada método se habilitará por separado. Ningún resultado cerrado vuelve al motor de fusión.
-- **Bases y soporte:** MVSEP Reverb Removal es la base SDV y MVSEP Karaoke es la base SDI. BS-Roformer, Mel-Band RoFormer, BS-PolarFormer y SubRoformer pueden aportar evidencia o estimaciones complementarias según su stem y procedencia. Su presencia, número o parecido no desplazan la base automáticamente ni cuentan como votos independientes.
-- **MATA y su adaptador:** se reutilizan observaciones y comparaciones guardadas. MATA no selecciona, corrige, renderiza ni sobrescribe audio.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:05a2ce268a072da0781d96e610a87fa766e0b0eb23929d4980873f56ddb1fe67 -->
+
+- **Bases y soporte:** MVSEP Reverb Removal es la referencia principal de SDV y MVSEP Karaoke es la referencia principal de SDI. La ruta individual correspondiente debe permanecer disponible como respaldo técnico, sujeta a su admisibilidad y autorización. El selector adaptativo no puede desplazar estas bases por una puntuación automática; ninguna métrica automática puede declarar superioridad acústica. La aceptación sonora definitiva corresponde al usuario. BS-Roformer, Mel-Band RoFormer, BS-PolarFormer y SubRoformer pueden aportar evidencia o estimaciones complementarias según su stem y procedencia. Su presencia, número o parecido no desplazan la base automáticamente ni cuentan como votos independientes.
+
+<!-- /coderabbit-ai-generated:v1 -->
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:5e8cf32c2b0e7e50f941891f79094135b162d8e1c37e6a96b5e37492b361016a -->
+
+- **MATA y su adaptador:** se reutilizan observaciones y comparaciones guardadas. MATA no selecciona, corrige, renderiza ni sobrescribe audio. Librosa queda excluida de las dependencias y la implementación de Prueba B, también cuando pudiera incorporarse indirectamente mediante otros componentes.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ### Componentes reutilizables de Prueba A
 
@@ -235,8 +247,14 @@ La profundidad de bits es la única propiedad técnica que puede variar. Decodif
 
 ## 9. Memoria, precisión y continuidad
 
-- **Compartir lo necesario:** una referencia al Mix y sus metadatos y evidencia para las dos ramas. Procesar secuencialmente cuando evite duplicación; si se necesita reutilizar muestras, usar lecturas acotadas o el staging privado en disco, sin retener archivos decodificados completos en RAM.
-- **Presupuestar por etapa:** contar operandos vivos, frames por bloque, canales, precisión y estado del método. Un buffer de B frames estéreo FLOAT64 requiere B × 2 × 8 bytes de muestras; sumar decodificador, ventanas, FFT, solapamiento y escritura. Reutilizar buffers solo cuando no queden consumidores de sus datos. Liberar matrices, estimaciones e intermediarios tras su último uso.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a04b5c93fab420c61191b9717f5fe66bfd977456a42247faf8ba87cdd1576f15 -->
+
+- **Compartir lo necesario:** una referencia al Mix y sus metadatos y evidencia para las dos ramas, sin mantener copias completas innecesarias. La ejecución secuencial de SDV y SDI será el comportamiento predeterminado cuando reduzca el consumo de memoria. La concurrencia solo se permite si existe un presupuesto de memoria suficiente y justificado para ambas ramas y sus recursos compartidos. Si se necesita reutilizar muestras, usar lecturas acotadas o el staging privado en disco, sin retener archivos decodificados completos en RAM.
+- **Presupuestar por etapa:** contar operandos vivos, frames por bloque, canales, precisión, estado del método, buffers y memoria temporal. Un buffer de B frames estéreo FLOAT64 requiere B × 2 × 8 bytes de muestras; sumar el decodificador, las ventanas, el solapamiento, la escritura y los recursos y memoria nativa de FFT, además de los objetos y buffers de Python. Reutilizar buffers solo cuando no queden consumidores de sus datos. Liberar matrices, estimaciones e intermediarios tras su último uso.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Mantener la operación exacta:** conservar índices absolutos, estado, solapamiento y cola entre bloques. Un método espectral debe definir la rejilla, el tratamiento de bordes y la reconstrucción. Para estadísticas globales, preferir acumuladores o dos pasadas sobre la misma referencia estable. Si un método exige materializar la señal completa, justificar staging en disco o diferirlo. No reducir precisión ni truncar para entrar en memoria.
 - **Cerrar sin duplicar:** escribir progresivamente en staging propio, cerrar, verificar y publicar sin sobrescribir. Conservar el resultado anterior ante un fallo y limpiar solo los temporales propios. No publicar WAV parciales.
 - **Medir al implementar:** registrar el pico RSS por etapa y de extremo a extremo, incluyendo recursos concurrentes y memoria nativa, junto con espacio temporal, tamaño de bloque y duración. Comparar duraciones crecientes y validar invariancia numérica. Derivar el presupuesto del método, los recursos del dispositivo y el espacio de staging: si no alcanza, abortar con motivo explícito. No se fijan límites arbitrarios ni se presentan mediciones nuevas.
