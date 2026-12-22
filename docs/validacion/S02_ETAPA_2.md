@@ -1,8 +1,14 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:53735db446f7be97993e442bd0c773b08eaba260a9c9c07b861f7e2c155cca09 -->
+
 # S02 · Selección interpretable por canción (Nivel 1)
 
-**Entradas:** Prueba B en JSON. **Salida:** recomendación de revisión DCS de un candidato, subconjunto de revisión DES o `ABSTAIN`. La recomendación no inicia ninguna operación. Se preservan las referencias de Prueba A: SDV MVSEP Reverb Removal (`rr-b`, `rr-a-minus-d`); SDI MVSEP Karaoke (`k-e`, `k-c-plus-d`).
+**Entradas:** informes guardados de Prueba B en JSON. **Salida:** recomendación o abstención por rama, sin ejecutar operaciones. Se preservan las referencias de Prueba A: SDV MVSEP Reverb Removal (`rr-b`, `rr-a-minus-d`); SDI MVSEP Karaoke (`k-e`, `k-c-plus-d`).
+
+El selector anterior se abstenía ante un empate o la falta de perfil auditivo aun si podía presentar alternativas. También exigía mediciones de la base para pasar a revisión y podía omitir una regla activa que no favorecía a nadie. El informe `S02-level1-report-v2` distingue la revisión técnica de la preferencia documentada. El esquema de entrada del perfil permanece en `S02-level1-v1`; el comando `prueba_b adjudicate` conserva sus criterios y su formato.
 
 ## Procedencia y alcance
 
@@ -18,7 +24,7 @@ Fuentes: [integración V1.1, S02/S06/S10](../integracion_consensos_adaptativos/I
 | R6 | `structured_tonal_residual` | Investigar pérdida de voz | Investigar voz residual |
 | R7 | `major_density_changes` | Registrar; canción completa | Registrar; canción completa |
 
-Los descriptores guardados de Gemini se registran como referencias descriptivas a observaciones PRE MATA: periodograma/potencia por bandas y distribución estéreo. No se deduce la densidad instrumental del RMS ni la reverberación de Mid/Side. Complejidad vocal, densidad, reverberación, coros/dobles, dinámica/cambio de arreglo, timbres confundibles, desacuerdo, estabilidad regional y percusión permanecen sin evaluación automática en el selector. Pueden motivar una revisión cualitativa identificada; ni esa declaración ni las hipótesis R1–R7 constituyen calibración.
+El **Mix original** es la referencia musical y técnica. El informe identifica su ruta guardada, SHA-256, geometría y mediciones PRE; verifica que coincidan el dossier, la revisión y, si se aporta, el diagnóstico. Los descriptores de Gemini enlazan observaciones verificadas respecto al registro del Mix: periodograma, potencia por bandas y distribución estéreo. S02 muestra por canal las diferencias de RMS y pico de muestra del candidato frente al Mix como datos descriptivos. Si existe un stem base con observaciones válidas, lo muestra por separado como comparador auxiliar; su ausencia no bloquea S02. Las diferencias entre un stem, el Mix completo o un comparador de distinto alcance no estiman calidad ni acreditan una resta. No se deduce la densidad instrumental del RMS ni la reverberación de Mid/Side. Complejidad vocal, densidad, reverberación, coros/dobles, dinámica/cambio de arreglo, timbres confundibles, desacuerdo, estabilidad regional y percusión permanecen sin evaluación automática en el selector. Pueden motivar una revisión cualitativa identificada; ni esa declaración ni las hipótesis R1–R7 constituyen calibración.
 
 ## Ejecución
 
@@ -39,6 +45,19 @@ El cargador compartido concilia dossier, revisión y, si se aporta con `--compat
 - `facts` indexado por los identificadores de la tabla. Cada entrada contiene `state: "PRESENT|ABSENT|AMBIGUOUS"` y `refs`; una clave omitida queda `MISSING`.
 - `contrasts` indexado por regla activa y candidato (por ejemplo `bs-roformer-124:instrumental`). Cada registro contiene `state: "PREFERRED|REJECTED|UNCERTAIN|OUT_OF_SCOPE"`, `refs` y una `priority` de la rama (ver `PRIORITIES` en el selector). Los valores con barras describen alternativas, no valores literales. Referencias y prioridades deben reflejar el juicio documentado del revisor, sin inventar cobertura ni conclusiones.
 
-Se necesitan al menos dos candidatos válidos para revisión y un contraste de cada alternativa elegible por regla activa de canción completa. Las reglas R4 y R7 no ejecutan su acción regional. Cuando coinciden varias reglas, se conservan los candidatos apoyados por todas y se registra contradicción si sus preferencias son disjuntas o si una rechaza o excluye lo que otra prefiere. En DCS, si no hay opción única, el selector se abstiene. En DES el orden es de presentación por ID, no de calidad.
+### Estados del informe v2
+
+| Estado | Condición |
+|---|---|
+| `SELECT_FOR_REVIEW` | DCS, con al menos dos candidatos técnicamente revisables: un único candidato recibe respaldo consistente de todas las reglas activas de canción completa, con contrastes revisados para cada alternativa elegible. `selected` identifica ese candidato. |
+| `PRESENT_ALTERNATIVES` | Hay al menos dos candidatos técnicamente revisables y ningún hallazgo revisado impide compararlos; sin respaldo para una preferencia única, se muestran sin orden de calidad. Si varias reglas revisadas respaldan varias opciones, se muestra su intersección. DES solo devuelve un subconjunto (puede quedar una sola opción respaldada) y nunca asigna `selected`. |
+| `ABSTAIN` | Menos de dos candidatos técnicamente revisables, perfil ambiguo o fuera de alcance, contraste activo incompleto, incierto, sin respaldo o contradictorio. Se conservan los motivos, las exclusiones y la alternativa de Prueba A de esa rama. |
+
+El orden de presentación es por ID. `basis` separa `TECHNICAL_COMPARISON` de `REVIEWED_CONTRASTS`. `excluded_candidates` explica cada exclusión y `rules` distingue hallazgos ausentes, negativos y ambiguos. Las reglas R4 y R7 no ejecutan acciones regionales. Una regla activa sin respaldo positivo no se puede omitir para que otra decida. El perfil sigue siendo una declaración humana vinculada por hash a los informes: S02 verifica el vínculo y la coherencia del esquema, sin verificar por sí solo el contenido de las referencias auditivas.
+
+La procedencia `PARTIAL` puede bastar para revisión si están declarados proveedor, modelo, ID y rol y concuerdan con el expediente. Una discrepancia o un diagnóstico faltante excluyen al candidato de la comparación. S06 B requiere nueva verificación y una incompatibilidad explícita excluye al candidato; S06 C sin incompatibilidad permite solamente revisión individual. Un resultado S02, incluso con `selected`, conserva `generation_authorized: false` y requiere escucha crítica. No autoriza restas, fusiones ni generación.
 
 **Elis:** los JSON publicados aportan espectro y Mid/Side descriptivos, pero no incluyen un perfil revisado por rama ni diagnóstico de compatibilidad vinculado para los complementos. SDV y SDI quedan `ABSTAIN`, con sus referencias S01. Quedan pendientes la cobertura de las reglas, la calibración de detectores acústicos y la eficacia perceptual frente a S01. No se usaron umbrales ni pesos, ni se ejecutaron WAV, MVSEP, selección regional o fusión.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

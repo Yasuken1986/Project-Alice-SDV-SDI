@@ -82,7 +82,8 @@ def _diagnostic(row, sid, family, slot, provenance, levels, source):
     return None
 
 
-def _candidate(dossier, engine, slot, slug, family, reviewed, diagnostic, reference, mix):
+def _candidate(dossier, engine, slot, slug, family, reviewed, diagnostic, reference, mix, *,
+               require_base_levels=True):
     row = dossier["support"][slug][slot]
     sid = f"{slug}:{slot}"
     if (row.get("source_id"), row.get("family"), row.get("role"), row.get("destination"),
@@ -116,7 +117,7 @@ def _candidate(dossier, engine, slot, slug, family, reviewed, diagnostic, refere
         issue = _diagnostic(diagnostic, sid, family, slot, provenance, levels, source)
         if issue:
             raise ValueError(issue)
-        if not base_levels:
+        if require_base_levels and not base_levels:
             raise ValueError(reference["reason"])
     except ValueError as exc:
         return dict(result, reason=str(exc))

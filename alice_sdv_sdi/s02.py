@@ -7,6 +7,7 @@ from . import prueba_b as b
 from . import prueba_b_adjudication as saved
 
 REVISION = "S02-level1-v1"
+REPORT_SCHEMA = "S02-level1-report-v2"
 # Alice §4; R4/R7 are recorded, but their regional actions are disabled in Level 1.
 RULES = {
     "R1": ("high_vocal_reverb", "contrast vocal tail preservation", "low-priority reverb review"),
@@ -70,12 +71,18 @@ def _select(branch, candidates, review, mode):
         b._fields(review["contrasts"], (), tuple(RULES), "reviewed contrasts")
     facts = review["facts"] if review else {}
     traces, preferred, rejected, issues = {}, set(), set(), []
-    if review is None:
-        issues.append("no reviewed whole-song profile or Alice rule findings")
-    elif review["profile"]["state"] != "IN_SCOPE":
+    if review is not None and review["profile"]["state"] != "IN_SCOPE":
         issues.append("reviewed profile is ambiguous or out of scope")
-    available = {sid for sid, row in candidates.items() if row["reviewable"]
-                 and row.get("s06_summary", row.get("s06", {})).get("state") != "B"}
+    exclusions = {}
+    for sid, row in sorted(candidates.items()):
+        s06 = row.get("s06_summary", row.get("s06", {}))
+        if s06.get("status") == gate.Status.INCOMPATIBLE:
+            exclusions[sid] = "S06 found the operation incompatible"
+        elif s06.get("state") == "B":
+            exclusions[sid] = "S06 requires an intermediate transformation and recheck"
+        elif not row["reviewable"]:
+            exclusions[sid] = row.get("reason") or "candidate evidence is not reviewable"
+    available = set(candidates) - exclusions.keys()
     if len(available) < 2:
         issues.append("fewer than two semantically valid reviewable candidates")
     rule_preferences = []
@@ -107,8 +114,9 @@ def _select(branch, candidates, review, mode):
                     outside.add(sid)
                 else:
                     issues.append(f"{rid}: uncertain contrast for {sid}")
-            if favored:
-                rule_preferences.append(favored)
+            rule_preferences.append(favored)
+            if not favored:
+                issues.append(f"{rid}: no eligible candidate has a supported preference")
             trace["contrasts"] = contrast
         if action and fact["state"] == "AMBIGUOUS":
             issues.append(f"{rid}: ambiguous characterization")
@@ -117,18 +125,30 @@ def _select(branch, candidates, review, mode):
                 trace["status"] = "RECORDED_LEVEL_2_DEFERRED"
             elif not contrast or not available <= contrast.keys():
                 issues.append(f"{rid}: missing reviewed contrast for the eligible alternatives")
-    if preferred & (rejected | outside) or (rule_preferences and not set.intersection(*rule_preferences)):
+    if preferred & (rejected | outside) or (rule_preferences and all(rule_preferences)
+                                            and not set.intersection(*rule_preferences)):
         issues.append("contradictory preferences; keep the disagreement for review")
-    accepted = sorted((set.intersection(*rule_preferences) if rule_preferences else set()) - rejected - outside)
-    if not accepted:
-        issues.append("no documented branch-specific preference")
-    if mode == "DCS" and len(accepted) > 1:
-        issues.append("DCS has multiple preferred candidates and no unique choice")
-    return {"decision": "ABSTAIN" if issues else "SELECTED_FOR_REVIEW" if mode == "DCS"
-            else "SUBSET_FOR_REVIEW",
-            "selected": accepted[0] if not issues and mode == "DCS" else None,
-            "subset": accepted if not issues and mode == "DES" else [],
-            "priorities": PRIORITIES[branch], "reasons": issues, "rules": traces,
+    accepted = sorted(set.intersection(*rule_preferences) if rule_preferences else available)
+    decision, basis, reasons = "ABSTAIN", None, issues
+    if not issues:
+        basis = "REVIEWED_CONTRASTS" if rule_preferences else "TECHNICAL_COMPARISON"
+        if mode == "DCS" and len(accepted) == 1:
+            decision = "SELECT_FOR_REVIEW"
+            reasons = ["one candidate consistently supported by the reviewed branch contrasts"]
+        else:
+            decision = "PRESENT_ALTERNATIVES"
+            if not rule_preferences:
+                reasons = ["technically reviewable candidates; no reviewed preference"]
+            elif len(accepted) > 1:
+                reasons = ["reviewed alternatives; no exclusive recommendation"]
+            else:
+                reasons = ["DES presents a subset without selecting an individual"]
+    return {"decision": decision, "basis": basis, "critical_listening_required": True,
+            "selected": accepted[0] if decision == "SELECT_FOR_REVIEW" else None,
+            "alternatives": accepted if decision == "PRESENT_ALTERNATIVES" else [],
+            "subset": accepted if decision == "PRESENT_ALTERNATIVES" and mode == "DES" else [],
+            "priorities": PRIORITIES[branch], "reasons": reasons, "rules": traces,
+            "excluded_candidates": exclusions,
             "reviewed_profile": review["profile"] if review else None,
             "candidates": candidates}
 
@@ -147,8 +167,9 @@ def _mode(mode):
     return mode
 
 
-def _package(song, mode, inputs, indicators, candidates, profiles):
-    return {"schema": REVISION, "song_id": song, "mode": mode, "inputs": inputs,
+def _package(song, mode, inputs, indicators, candidates, profiles, *, mix=None):
+    return {"schema": REPORT_SCHEMA, "profile_schema": REVISION, "song_id": song, "mode": mode,
+            "mix": mix, "inputs": inputs,
             "indicators": indicators, "generation_authorized": False, "audio_written": False,
             "branches": {
                 engine.value: {**selector(candidates[engine.value], profiles.get(engine.value), mode=mode),
@@ -181,12 +202,22 @@ def select_saved(dossier_path, review_path, *, compatibility_path=None, profile_
         rows = branches[name] = {}
         for slug, family in b._FAMILIES.items():
             row = saved._candidate(dossier, name, slot, slug, family.value, reviews[slug],
-                                   checks.get(slug), base, mix)
+                                   checks.get(slug), base, mix, require_base_levels=False)
+            if row["state"] == "REVIEWABLE":
+                row["mix_comparison"] = {
+                    "status": "DESCRIPTIVE_ONLY", "reference": "mix", "unit": "amplitude",
+                    "candidate_minus_mix": {
+                        ch: {metric: value - mix["levels"][ch][metric]
+                             for metric, value in row["evidence"]["levels"][ch].items()}
+                        for ch in ("L", "R")
+                    },
+                }
             # Saved partial compatibility is descriptive. No operation
             # clearance can be imported from this JSON route.
             rows[row["source"]] = {**row, "reviewable": row["state"] == "REVIEWABLE",
                                   "s06": {"state": "C", "reason": "no exact operation accreditation"}}
-    return _package(song, _mode(mode), refs, _descriptors(dossier["mix"], mix), branches, profiles)
+    return _package(song, _mode(mode), refs, _descriptors(dossier["mix"], mix), branches, profiles,
+                    mix={**mix, "path": dossier["mix"]["path"], "channels": ["L", "R"]})
 
 
 def _gate_view(status, *, transformation_required=False):
