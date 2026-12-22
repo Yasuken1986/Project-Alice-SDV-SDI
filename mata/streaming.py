@@ -362,8 +362,46 @@ def read_wav(path: str | Path, consume: Callable[[Block], object], *,
     return _read_audio(path, consume, block_frames, wav_only=True)
 
 
-def read_audio(path: str | Path, consume: Callable[[Block], object], *,
+@dataclass(frozen=True)
+class SyntheticStereo:
+    """Immutable interleaved little-endian float32 frames, never a path."""
+    source_id: str
+    data: bytes
+
+    def __post_init__(self):
+        if (type(self.source_id) is not str or not self.source_id.strip()
+                or type(self.data) is not bytes or not self.data or len(self.data) % FRAME_BYTES):
+            raise ValueError("expected identified complete stereo float32 frames")
+
+    def __str__(self):
+        return "synthetic:" + self.source_id
+
+    def read(self, consume, block_frames):
+        if type(block_frames) is not int or not 1 <= block_frames <= MAX_BLOCK_FRAMES:
+            raise ValueError("invalid synthetic block size")
+        frames = len(self.data) // FRAME_BYTES
+        info = AudioInfo("MEMORY", "FLOAT", 32, RATE, 2, frames, len(self.data), 32)
+        continuity = Continuity(frames, RATE, info=info)
+        for index, start in enumerate(range(0, frames, block_frames)):
+            end = min(start + block_frames, frames)
+            block = Block(index, start, end - start, RATE,
+                          self.data[start * FRAME_BYTES:end * FRAME_BYTES],
+                          format=_format(info), info=info)
+            continuity.accept(block)
+            try:
+                if consume(block) is False:
+                    return continuity.finish(end_verified=False)
+            except Exception as exc:
+                raise ReadFailure(replace(continuity.finish(end_verified=False),
+                                          status=Status.FAILED, reason=str(exc))) from exc
+        return replace(continuity.finish(end_verified=True),
+                       sha256=hashlib.sha256(self.data).hexdigest())
+
+
+def read_audio(path: str | Path | SyntheticStereo, consume: Callable[[Block], object], *,
                block_frames: int = 4096) -> Result:
+    if type(path) is SyntheticStereo:
+        return path.read(consume, block_frames)
     return _read_audio(path, consume, block_frames, wav_only=False)
 
 

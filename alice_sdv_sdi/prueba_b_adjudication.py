@@ -211,3 +211,49 @@ def adjudicate(dossier_path: Path, review_path: Path, output: Path, *,
     b._write_json(output, {"schema": "alice-prueba-b-adjudication-v1", "song_id": song, "mix": mix,
                            "inputs": sources, "policy_input": policy_ref, "branches": branches,
                            "generation_authorized": False, "audio_written": False, **_FLAGS})
+
+
+def diagnose_synthetic(trials):
+    """Stage 1: candidate diagnostics only. No policy input, selection or execution."""
+    from dataclasses import asdict
+    from mata.streaming import ReadFailure
+    from .mata_evidence import assess
+
+    branches = {name: {"decision": "ABSTAIN", "selected": None, "candidates": {}}
+                for name in _BRANCHES}
+    run = None
+    for trial in trials:
+        op = trial.operation
+        identity = (op.song_id, op.run_id, op.mix)
+        if run is None:
+            run = identity
+        if identity != run or op.engine not in branches:
+            raise ValueError("mixed song, run, Mix or unknown branch")
+        candidates = branches[op.engine]["candidates"]
+        if op.candidate_id in candidates:
+            raise ValueError("duplicate branch candidate")
+        row = candidates[op.candidate_id] = {"decision": "ABSTAIN", "operation": asdict(op)}
+        try:
+            report, scope, records = assess(trial)
+        except (ValueError, ReadFailure, ArithmeticError, OSError) as exc:
+            row.update(reason=str(exc), evidence=[], s06=asdict(gate.evaluate(op)))
+            continue
+        reason = ("component differs from synthetic reference" if any(
+            not c["exact_samples"] for c in scope["channels"].values())
+            else "no operational accreditation")
+        # The gate must inspect and exclude these records by domain. Never
+        # expose verifier choice or accept precomputed records from the caller.
+        fixture_criteria = gate._criteria(op, records)
+        row["synthetic_s06"] = {
+            "status": gate._classify(fixture_criteria),
+            "criteria": [asdict(item) for item in fixture_criteria],
+            "scope": "known synthetic component only; never operational",
+        }
+        decision = gate._evaluate_with_verifier(op, verifier=lambda request, evidence=records: evidence)
+        row.update(reason=reason, mata=report, verification=scope, s06=asdict(decision),
+                   evidence=[asdict(r) for r in records],
+                   trace={r.property.value: r.id for r in records})
+    if run is None:
+        raise ValueError("empty run")
+    return {"schema": "prueba-b-synthetic-mata-v1", "song_id": run[0], "run_id": run[1],
+            "branches": branches, "generation_authorized": False, "audio_written": False}

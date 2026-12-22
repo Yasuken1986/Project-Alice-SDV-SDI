@@ -194,3 +194,20 @@ def _prepare(binding: Binding, branch: motor.Engine, candidate: motor.Candidate,
         frame_count=final.end, sample_rate=final.sample_rate, channels=final.channels,
     )
     return PreparedRoute(plan, operation)
+
+
+def diagnostic_direct(operation: gate.Operation, mix: gate.Artifact, stem: gate.Artifact,
+                      frames: int) -> None:
+    """Validate a hypothetical B operation without preparing an executable route."""
+    issue = gate._problem(operation)
+    if issue:
+        raise ValueError(issue)
+    expected = (gate.Operand(mix, 1), gate.Operand(stem, -1))
+    slot = "instrumental" if operation.engine == "SDV" else "vocals"
+    if (operation.recipe_revision != _RECIPE_REVISION + "direct"
+            or operation.configuration.family not in {f.value for f in motor.COMPLEMENTS}
+            or operation.configuration.native_stem != slot
+            or operation.frame_count != frames or operation.mix != mix
+            or operation.provider_input != mix or len(operation.steps) != 1
+            or operation.steps[0].operands != expected or mix.id == stem.id):
+        raise ValueError("direct diagnostic does not match the exact operands, role or geometry")
