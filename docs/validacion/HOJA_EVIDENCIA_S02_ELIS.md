@@ -1,6 +1,15 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:9166bcaf4ce418d63f68e79906c69389470f76ead696bf4c51915e52d08254de -->
+
 # Hoja única de evidencia S02 · Elis «Die Stadt»
+
+**Alcance para Prueba B:** esta hoja conserva los datos encontrados y sus carencias. El [diseño rector](../diseno_motores_adaptativos/DISENO_FUNCIONAL_MOTORES_ADAPTATIVOS_SDV_SDI_V1.md) establece que un diagnóstico no localizado limita el uso de la opción no respaldada y no abre una campaña de carga, alineación ni fase. La abstención consignada corresponde al expediente inspeccionado.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **Estado del expediente: PARTIALLY_READY.** Está respaldada la descripción técnica global del Mix original. El estado guardado de **SDV y SDI es ABSTAIN** y no hay base documental para cambiarlo. Esta hoja prepara la revisión; no es un perfil ejecutable ni el resultado de una nueva adjudicación.
 
