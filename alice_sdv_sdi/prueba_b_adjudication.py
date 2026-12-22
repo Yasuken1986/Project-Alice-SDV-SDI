@@ -164,10 +164,8 @@ def _decision(entry, candidates, role):
     return dict(decision, reason="no reviewable candidate in the policy")
 
 
-def adjudicate(dossier_path: Path, review_path: Path, output: Path, *,
-               compatibility_path: Path | None = None, policy_path: Path | None = None) -> None:
-    b._check_json_paths(output, *(p for p in (dossier_path, review_path, compatibility_path, policy_path)
-                                  if p is not None))
+def load_selection_inputs(dossier_path: Path, review_path: Path, compatibility_path: Path | None):
+    """Load and reconcile the saved JSON inputs shared by the review selectors."""
     dossier, dossier_ref = _input(dossier_path)
     review, review_ref = _input(review_path)
     sources = {"dossier": dossier_ref, "review": review_ref}
@@ -186,6 +184,15 @@ def adjudicate(dossier_path: Path, review_path: Path, output: Path, *,
                 or diagnostic.get("mix_format") != dossier["mix"]["m1"]["info"]
                 or any(diagnostic.get(k) != v for k, v in _FLAGS.items())):
             raise ValueError("compatibility does not refer to this review and Mix")
+    return dossier, review, diagnostic, sources, song, mix
+
+
+def adjudicate(dossier_path: Path, review_path: Path, output: Path, *,
+               compatibility_path: Path | None = None, policy_path: Path | None = None) -> None:
+    b._check_json_paths(output, *(p for p in (dossier_path, review_path, compatibility_path, policy_path)
+                                  if p is not None))
+    dossier, review, diagnostic, sources, song, mix = load_selection_inputs(
+        dossier_path, review_path, compatibility_path)
     policies, policy_ref = _policy(policy_path, song, sources)
     branches = {}
     for engine, (slot, role) in b._ROLES.items():
