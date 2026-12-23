@@ -143,6 +143,27 @@ class GraphTest(unittest.TestCase):
             self.graph(base=(replace(self.base, configuration=replace(self.base.configuration,
                                                                       family=Family.KARAOKE.value)),))
 
+    def test_base_configuration_model_must_match_source_model(self):
+        mismatched = replace(self.base, configuration=replace(self.base.configuration, model="mt_8"))
+        with self.assertRaisesRegex(ValueError, "configuration model must match"):
+            self.graph(base=(mismatched,))
+        result = consensus.evaluate(replace(self.graph(), base=(mismatched,)))
+        self.assertEqual(result.status, gate.Status.ABSTENTION)
+        self.assertFalse(result.generation_authorized)
+        self.assertFalse(result.execution_authorized)
+
+    def test_active_auxiliary_configuration_model_must_match_source_model(self):
+        # Change only the model; the catalog family remains BS-Roformer.
+        mismatched = replace(self.a, configuration=replace(self.a.configuration, model="mt_81"))
+        weights = consensus.Weights(1, 2, (consensus.WeightedSource(mismatched, 1),))
+        with self.assertRaisesRegex(ValueError, "configuration model must match"):
+            self.graph(weights)
+        valid = self.graph(consensus.Weights(1, 2, (consensus.WeightedSource(self.a, 1),)))
+        result = consensus.evaluate(replace(valid, weights=weights))
+        self.assertEqual(result.status, gate.Status.ABSTENTION)
+        zero = consensus.Weights(2, 2, (consensus.WeightedSource(mismatched, 0),))
+        self.assertEqual(self.graph(zero), self.graph())
+
     def test_incomplete_provenance_or_tampered_graph_abstains(self):
         graph = self.graph(base=(replace(self.base, pass_id=None),))
         result = consensus.evaluate(graph)

@@ -122,6 +122,8 @@ def _source(source, frames):
             or type(source.interval) is not tuple or any(type(i) is not int for i in source.interval)
             or source.interval != (0, frames) or source.channels != ("L", "R")):
         raise ValueError("invalid source identity, configuration or full L/R scope")
+    if source.configuration.model != source.model_id:
+        raise ValueError("configuration model must match the source model ID")
 
 
 def _leaf(source):
