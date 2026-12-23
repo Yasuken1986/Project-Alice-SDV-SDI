@@ -86,8 +86,8 @@ def _ref(reports, name, *parts):
 
 
 def _hash_issues(sha, *records):
-    return ["ARTIFACT_HASH_CONFLICT"] if any(
-        record.get("sha256") is not None and record["sha256"] != sha for record in records
+    return ["ARTIFACT_HASH_CONFLICT"] if _digest(sha) and any(
+        _digest(other) and other != sha for other in (record.get("sha256") for record in records)
     ) else []
 
 
@@ -249,8 +249,10 @@ def plan(dossier_path, *, review_path=None, declarations_path=None):
         if decl is not None:
             refs.append(_ref(reports, "declarations", "artifacts", sid))
             decl = _obj(decl, "artifact declaration")
-            if decl.get("sha256") != sha or decl.get("mix_sha256") != mix_sha:
+            if _hash_issues(sha, decl) or decl.get("mix_sha256") != mix_sha:
                 problems.add("DECLARATION_HASH_CONFLICT")
+            if not _digest(decl.get("sha256")):
+                missing.add("DECLARATION_ARTIFACT_IDENTITY_MISSING")
             if decl.get("model_id") != expected_model:
                 problems.add("MODEL_ID_CONFLICT")
             if kind != "base" or key == direct:

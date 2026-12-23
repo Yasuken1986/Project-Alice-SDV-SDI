@@ -114,6 +114,47 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(data["SDI"]["auxiliaries"][0]["state"], "EXCLUDED")
         self.assertEqual(data["SDV"]["auxiliaries"][0]["state"], "DOCUMENTED")
 
+    def test_missing_or_invalid_primary_hash_leaves_base_and_auxiliary_unknown(self):
+        base = self.dossier["base"]["SDV"]["stems"]["B"]
+        base["saved_mata"] = {"read": {"sha256": base["input"]["sha256"]}}
+        auxiliary = self.dossier["support"]["bs-roformer-124"]["vocals"]
+        for primary in (None, "invalid"):
+            with self.subTest(primary=primary):
+                base["input"]["sha256"] = primary
+                auxiliary["evidence"]["m1"]["sha256"] = primary
+                branches = self.run_plan()["branches"]
+                for record in (branches["SDV"]["base"]["artifacts"]["B"],
+                               branches["SDI"]["auxiliaries"][0]):
+                    self.assertEqual(record["state"], "UNKNOWN")
+                    self.assertEqual(record["sha256"], primary)
+                    self.assertEqual(record["issues"], ["ARTIFACT_IDENTITY_MISSING"])
+                self.assertEqual(branches["SDV"]["state"], "BLOCKED")
+                self.assertEqual(branches["SDI"]["state"], "INVENTORIED")
+
+    def test_base_conflict_requires_two_valid_different_hashes(self):
+        base = self.dossier["base"]["SDV"]["stems"]["B"]
+        read = base.setdefault("saved_mata", {}).setdefault("read", {})
+        for related in (None, "invalid", base["input"]["sha256"]):
+            with self.subTest(related=related):
+                read["sha256"] = related
+                record = self.run_plan()["branches"]["SDV"]["base"]["artifacts"]["B"]
+                self.assertNotIn("ARTIFACT_HASH_CONFLICT", record["issues"])
+        read["sha256"] = sha("different base")
+        record = self.run_plan()["branches"]["SDV"]["base"]["artifacts"]["B"]
+        self.assertEqual(record["state"], "EXCLUDED")
+        self.assertIn("ARTIFACT_HASH_CONFLICT", record["issues"])
+
+    def test_declaration_still_requires_valid_artifact_hash(self):
+        declaration = self.declarations["artifacts"]["base-SDV"]
+        declaration["sha256"] = "invalid"
+        record = self.run_plan()["branches"]["SDV"]["base"]["artifacts"]["B"]
+        self.assertEqual(record["state"], "UNKNOWN")
+        self.assertEqual(record["issues"], ["DECLARATION_ARTIFACT_IDENTITY_MISSING"])
+        declaration["sha256"] = sha("different declared base")
+        record = self.run_plan()["branches"]["SDV"]["base"]["artifacts"]["B"]
+        self.assertEqual(record["state"], "EXCLUDED")
+        self.assertEqual(record["issues"], ["DECLARATION_HASH_CONFLICT"])
+
     def test_duplicate_identity_is_excluded_in_both_buckets(self):
         left = self.dossier["support"]["bs-roformer-124"]["instrumental"]
         right = self.dossier["support"]["bs-roformer-124"]["vocals"]
