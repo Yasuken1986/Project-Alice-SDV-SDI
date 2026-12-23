@@ -1,10 +1,12 @@
 """Independent, fail-closed evidence gate. Does not read or render signals."""
 
+from __future__ import annotations
+
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import Enum
 import re
-from typing import Callable
+from typing import Callable, Protocol
 
 
 class Status(str, Enum):
@@ -90,6 +92,25 @@ class Operation:
     contract_version: int = 1
 
 
+class _ScopedStep(Protocol):
+    @property
+    def id(self) -> str: ...
+
+
+class _VersionedScope(Protocol):
+    @property
+    def steps(self) -> tuple[_ScopedStep, ...]: ...
+
+    @property
+    def frame_count(self) -> int: ...
+
+    @property
+    def channels(self) -> tuple[str, str]: ...
+
+    @property
+    def sha256(self) -> str: ...
+
+
 @dataclass(frozen=True)
 class ReviewAction:
     action: str
@@ -101,7 +122,7 @@ class VerifiedEvidence:
     """Data record; its type and fields do not authenticate its provenance."""
 
     id: str
-    operation: Operation
+    operation: Operation | _VersionedScope
     step_id: str
     property: Property
     finding: Finding
@@ -140,7 +161,7 @@ class EvidenceConflict:
 @dataclass(frozen=True)
 class Decision:
     status: Status
-    operation: Operation
+    operation: Operation | _VersionedScope
     criteria: tuple[Criterion, ...]
     evidence: tuple[VerifiedEvidence, ...]
     ignored_evidence: tuple[str, ...]
@@ -236,7 +257,7 @@ def _review_actions(records: tuple[VerifiedEvidence, ...]) -> tuple[ReviewAction
     return tuple(sorted(actions, key=_review_key))
 
 
-def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...],
+def _criteria(op: Operation | _VersionedScope, evidence: tuple[VerifiedEvidence, ...],
               conflicts: tuple[EvidenceConflict, ...] = ()) -> tuple[Criterion, ...]:
     findings = []
     for step in op.steps:
@@ -270,13 +291,19 @@ def _criteria(op: Operation, evidence: tuple[VerifiedEvidence, ...],
     return tuple(findings)
 
 
-def _check_record(op: Operation, item: VerifiedEvidence) -> str | None:
+def _matches_scope(op: Operation | _VersionedScope, item: VerifiedEvidence) -> bool:
+    return (item.operation == op and type(item.step_id) is str
+            and item.step_id in {step.id for step in op.steps}
+            and (type(op) is Operation or (type(item.operation) is type(op)
+                                          and item.operation.sha256 == op.sha256)))
+
+
+def _check_record(op: Operation | _VersionedScope, item: VerifiedEvidence) -> str | None:
     if type(item) is not VerifiedEvidence or item.domain is not EvidenceDomain.OPERATIONAL:
         return "not an operational verifier record"
     if type(item.id) is not str or not _text(item.id):
         return "invalid verifier record ID: expected a plain string"
-    if (item.operation != op or type(item.step_id) is not str
-            or item.step_id not in {step.id for step in op.steps}):
+    if not _matches_scope(op, item):
         return f"{item.id}: evidence scope does not match the operation"
     if not isinstance(item.finding, Finding):
         return f"{item.id}: invalid finding"
@@ -325,6 +352,11 @@ def _evaluate_with_verifier(operation: Operation, *, verifier: Verifier | None) 
         problem = "malformed operation"
     if problem:
         return Decision(Status.ABSTENTION, operation, (), (), (), problem)
+    return _evaluate_validated(operation, verifier=verifier)
+
+
+def _evaluate_validated(operation: Operation | _VersionedScope, *, verifier) -> Decision:
+    """Shared evidence reducer; callers must validate their operation version first."""
     groups = defaultdict(list)
     ignored = []
     if verifier is not None:
