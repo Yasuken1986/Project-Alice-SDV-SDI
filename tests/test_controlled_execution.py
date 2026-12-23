@@ -133,6 +133,20 @@ class ControlTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "order"):
             h4.bind(changed, self.graph)
 
+    def test_rehashed_plan_without_base_provenance_ref_is_rejected(self):
+        changed = deepcopy(self.plan)
+        del changed["base"]["provenance"]["provenance_ref"]
+        self.resign_plan(changed)
+        with self.assertRaisesRegex(ValueError, "plan operand does not match"):
+            h4.bind(changed, self.graph)
+
+    def test_rehashed_plan_with_different_auxiliary_provenance_ref_is_rejected(self):
+        changed = deepcopy(self.plan)
+        changed["auxiliaries"][0]["provenance"]["provenance_ref"] = "fixture:other-provenance"
+        self.resign_plan(changed)
+        with self.assertRaisesRegex(ValueError, "plan operand does not match"):
+            h4.bind(changed, self.graph)
+
     def test_default_denies_and_incomplete_evidence_blocks_signed_approval(self):
         default = h4.Controller().check(self.plan, self.graph)
         self.assertEqual(default.approval_status, "NO_TRUST_PROVISIONED")

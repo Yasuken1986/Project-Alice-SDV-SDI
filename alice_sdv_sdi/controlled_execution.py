@@ -92,7 +92,7 @@ def _bind_source(record, source, *, base):
             or not all(inventory._text(value) and provenance.get(key) == value
                        for key, value in exact.items())
             or provenance.get("model_id") not in (None, source.model_id)
-            or provenance.get("provenance_ref") not in (None, source.provenance_ref)
+            or provenance.get("provenance_ref") != source.provenance_ref
             or record["slot"] not in (None, source.configuration.native_stem)
             or provenance.get("slot") not in (None, source.configuration.native_stem)
             or (record["slot"] if base else provenance.get("slot")) != source.configuration.native_stem
