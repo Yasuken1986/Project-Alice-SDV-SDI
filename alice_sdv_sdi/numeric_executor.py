@@ -179,10 +179,15 @@ def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
 
 
 def _calculate_blocks(op, artifacts, source, sink, *, domain,
-                      cancelled=lambda: False, float64_staging=True):
+                      cancelled=lambda: False, float64_staging=True, local_coefficient=None):
     """Calculate matching sample indices for a graph validated by the caller."""
     session = None
     try:
+        if local_coefficient is not None and domain != "LOCAL":
+            raise _Invalid("explicit coefficients are exclusive to the local executor")
+        steps = tuple((step.id, tuple(
+            (term.source, term.sign if local_coefficient is None else local_coefficient(term))
+            for term in step.operands)) for step in op.steps)
         cursors = {key: _Cursor(source, artifact, op) for key, artifact in artifacts.items()}
         session = sink.begin()
         offset = 0
@@ -195,19 +200,19 @@ def _calculate_blocks(op, artifacts, source, sink, *, domain,
             packed = bytearray()
             for n in range(count):
                 calculated = {}
-                for step in op.steps:
+                for step_id, terms in steps:
                     values = [0.0, 0.0]
-                    for term in step.operands:
-                        if type(term.source) is gate.Artifact:
-                            cursor = cursors[term.source.id]
+                    for leaf, coefficient in terms:
+                        if type(leaf) is gate.Artifact:
+                            cursor = cursors[leaf.id]
                             frame = cursor.block.frames[cursor.index + n]
                         else:
-                            frame = calculated[term.source]
+                            frame = calculated[leaf]
                         for channel in (0, 1):
-                            values[channel] += term.sign * frame[channel]
+                            values[channel] += coefficient * frame[channel]
                             if not math.isfinite(values[channel]):
                                 raise _Invalid("non-finite intermediate")
-                    calculated[step.id] = values
+                    calculated[step_id] = values
                 try:
                     values = calculated[op.steps[-1].id]
                     if float64_staging:

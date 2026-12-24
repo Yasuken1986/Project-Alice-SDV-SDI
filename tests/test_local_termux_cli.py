@@ -122,6 +122,91 @@ class LocalCLI(unittest.TestCase):
         self.assertEqual(multiple.returncode, 2)
         self.assertFalse(list(self.output.iterdir()))
 
+    def _consensus_job(self):
+        for sid in ("instrumental-guide", "instrumental-guide-2", "vocal-guide"):
+            self.paths[sid] = self.root / f"{sid}.wav"
+        self.write("instrumental-guide", 6, 1)
+        self.write("instrumental-guide-2", 4, -5)
+        self.write("vocal-guide", 1, -2)
+        return {
+            "mix": self.paths["mix"].name, "rr_b": self.paths["rr_b"].name, "k_e": self.paths["k_e"].name,
+            "consensus": {
+                "SDV": {"base_numerator": 2, "denominator": 4, "guides": {
+                    "mt_189": {"numerator": 1, "path": self.paths["instrumental-guide-2"].name,
+                               "role": "instrumental-full"},
+                    "mt_171": {"numerator": 0},
+                    "mt_4": {"numerator": 1, "path": self.paths["instrumental-guide"].name,
+                             "role": "instrumental-full"}}},
+                "SDI": {"base_numerator": 1, "denominator": 2, "guides": {
+                    "mt_163": {"numerator": 1, "path": self.paths["vocal-guide"].name,
+                               "role": "vocals-full"}}},
+            },
+        }
+
+    def test_experimental_consensus_uses_only_selected_branch_and_preserves_lr(self):
+        job = self._consensus_job()
+        paths = {p: p.read_bytes() for p in self.paths.values()}
+        # Neither invocation has a usable configuration for the other branch.
+        full = job["consensus"]
+        for branch, recipe, base, guides, expected in (
+            ("SDV", "sdv-consensus", "rr_b", ("mt_189", "mt_4"), (4.5, -7.5)),
+            ("SDI", "sdi-consensus", "k_e", ("mt_163",), (6.0, -5.0)),
+        ):
+            with self.subTest(branch=branch):
+                job["consensus"] = {branch: full[branch]}
+                self.job.write_text(json.dumps(job))
+                result = self.invoke("run", "--route", recipe)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report, published = map(json.loads, result.stdout.splitlines())
+                self.assertEqual(report["domain"], "EXPERIMENTAL_LOCAL")
+                self.assertEqual(report["acoustic_compatibility"], "NOT_VERIFIED")
+                ids = [f"guide:{guide}" for guide in guides]
+                self.assertEqual(set(report["inputs"]), {"mix", base, *ids})
+                self.assertEqual([term["source"]["id"] for term in report["routes"][recipe]["steps"][0]["operands"]],
+                                 [base, *ids])
+                self.assertEqual(published["domain"], "EXPERIMENTAL_LOCAL")
+                dest = self.output / f"{branch}_{recipe}.wav"
+                samples = []
+                observed = read_audio(dest, lambda block: samples.extend(block.frames()))
+                self.assertEqual((observed.info.subtype, observed.info.sample_rate,
+                                  observed.info.channels, observed.info.frames), ("FLOAT", 44100, 2, self.frames))
+                self.assertEqual(samples, [expected] * self.frames)
+                self.assertEqual(observed.sha256, published["sha256"])
+                self.assertEqual(self.invoke("run", "--route", recipe).returncode, 1)
+        self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, paths)
+
+    def test_experimental_consensus_rejects_missing_guide_but_base_is_available(self):
+        job = self._consensus_job()
+        self.paths["instrumental-guide"].unlink()
+        self.job.write_text(json.dumps(job))
+        missing = self.invoke("run", "--route", "sdv-consensus")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("instrumental-guide.wav", missing.stderr)
+        self.assertFalse(list(self.output.iterdir()))
+        base = self.invoke("run", "--route", "rr-b")
+        self.assertEqual(base.returncode, 0, base.stderr)
+        self.assertEqual({p.name for p in self.output.iterdir()}, {"SDV_rr-b.wav"})
+
+    def test_experimental_consensus_rejects_crossed_roles_and_invalid_weights(self):
+        for change in ("role", "sum", "base", "no-active"):
+            with self.subTest(change=change):
+                job = self._consensus_job()
+                spec = job["consensus"]["SDV"]
+                if change == "role":
+                    spec["guides"]["mt_4"]["role"] = "vocals-full"
+                elif change == "sum":
+                    spec["denominator"] = 5
+                elif change == "base":
+                    spec.update(base_numerator=0, denominator=2)
+                else:
+                    spec["guides"]["mt_4"]["numerator"] = 0
+                    spec["guides"]["mt_189"]["numerator"] = 0
+                    spec["denominator"] = 2
+                self.job.write_text(json.dumps(job))
+                result = self.invoke("run", "--route", "sdv-consensus")
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertFalse(list(self.output.iterdir()))
+
     def test_flac_mix_preserves_stereo_arithmetic(self):
         import soundfile
 

@@ -4,9 +4,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 
-_BASES = {"SDV": ("rr_b", "mt_9", "instrumental"), "SDI": ("k_e", "mt_8", "vocals-full")}
-_AUX_ROLES = {"SDV": "instrumental-full", "SDI": "vocals-full"}
-_MODELS = ("mt_171", "mt_4", "mt_163", "mt_189", "mt_81")
+from .consensus_weights import BASES, GUIDE_ROLES, MODELS, Weights, active_weights
 
 
 @dataclass(frozen=True)
@@ -17,14 +15,6 @@ class SyntheticStem:
     model_id: str
     role: str
     samples: np.ndarray = field(repr=False, compare=False)
-
-
-@dataclass(frozen=True)
-class Weights:
-    """Base numerator and auxiliary numerators under one positive denominator."""
-    base_numerator: int
-    denominator: int
-    auxiliaries: tuple[tuple[str, int], ...]
 
 
 @dataclass(frozen=True)
@@ -54,37 +44,16 @@ def _stereo(samples):
     return samples.astype(np.float64, copy=False)
 
 
-def _canonical_weights(weights):
-    if (type(weights) is not Weights or type(weights.denominator) is not int
-            or weights.denominator <= 0 or type(weights.base_numerator) is not int
-            or weights.base_numerator <= 0 or type(weights.auxiliaries) is not tuple):
-        raise ValueError("invalid common denominator, base numerator or auxiliary terms")
-    terms = {}
-    for term in weights.auxiliaries:
-        if (type(term) is not tuple or len(term) != 2 or type(term[0]) is not str
-                or term[0] not in _MODELS or term[0] in terms
-                or type(term[1]) is not int or term[1] < 0):
-            raise ValueError("invalid or duplicate auxiliary weight")
-        terms[term[0]] = term[1]
-    if weights.base_numerator + sum(terms.values()) != weights.denominator:
-        raise ValueError("numerators must sum exactly to the denominator")
-    active = {model: num for model, num in terms.items() if num}
-    for num in (weights.base_numerator, *active.values()):
-        if num / weights.denominator == 0.0:
-            raise ValueError("positive coefficient underflows FLOAT64")
-    return active
-
-
 def evaluate_synthetic(mix, *, mix_fixture_id, branch, base, auxiliaries=(), configuration=None):
     """Run one caller-selected trial. None abstains; 'BASE_ONLY' requests the base.
 
     Labels identify test fixtures, not authentic artifacts, semantic evidence or approval.
     """
-    if (branch not in _BASES or type(mix_fixture_id) is not str or not mix_fixture_id.strip()
+    if (branch not in BASES or type(mix_fixture_id) is not str or not mix_fixture_id.strip()
             or type(auxiliaries) is not tuple):
         raise ValueError("invalid synthetic trial scope")
     mix = _stereo(mix)
-    base_id, base_model, base_role = _BASES[branch]
+    base_id, base_model, base_role = BASES[branch]
     artifacts = {mix_fixture_id}
     available = {}
 
@@ -106,21 +75,21 @@ def evaluate_synthetic(mix, *, mix_fixture_id, branch, base, auxiliaries=(), con
             raise ValueError("wrong reference base for this branch")
         base_values = bind(base, base_role)
     for stem in auxiliaries:
-        if (type(stem) is not SyntheticStem or stem.model_id not in _MODELS[:-1]
+        if (type(stem) is not SyntheticStem or stem.model_id not in MODELS[:-1]
                 or stem.model_id in available):
             raise ValueError("unknown, unavailable or duplicate auxiliary")
-        available[stem.model_id] = (stem.artifact_id, bind(stem, _AUX_ROLES[branch]))
+        available[stem.model_id] = (stem.artifact_id, bind(stem, GUIDE_ROLES[branch]))
 
     alternatives = (("BASE_ONLY", "AVAILABLE" if base is not None else "NOT_AVAILABLE"),) + tuple(
         (model, ("NOT_AVAILABLE" if model not in available else "BASE_REQUIRED" if base is None
-                 else "REQUIRES_EXPLICIT_WEIGHTS")) for model in _MODELS
+                 else "REQUIRES_EXPLICIT_WEIGHTS")) for model in MODELS
     )
     if configuration is None:
         return SyntheticResult(branch, "ABSTAIN", "no explicit synthetic configuration", alternatives)
     if type(configuration) is str and configuration == "BASE_ONLY":
         active = {}
     else:
-        active = _canonical_weights(configuration)
+        active = active_weights(configuration)
     if base is None or active.keys() - available.keys():
         missing = sorted(active.keys() - available.keys())
         reason = "reference base unavailable" if base is None else "requested auxiliary unavailable: " + ", ".join(missing)

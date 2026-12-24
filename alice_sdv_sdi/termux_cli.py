@@ -1,4 +1,4 @@
-"""Generate local SDV/SDI with one explicit V1 recipe or the full V1 batch."""
+"""Generate local SDV/SDI from base recipes or an explicit experimental consensus."""
 import argparse
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
@@ -13,6 +13,7 @@ from uuid import uuid4
 from mata.streaming import ReadFailure, Status, read_audio
 from . import compatibility_gate as graph
 from .audio_integrity import MAX_INPUT_BYTES
+from .consensus_weights import BASES, GUIDE_ROLES, Weights, active_weights
 from .engines import RECIPES
 from .numeric_executor import _calculate_blocks
 from .publication import _FileCommit
@@ -25,6 +26,23 @@ _ROUTE_INPUTS = {
     "k-c-plus-d": {"C": "k_c", "D": "k_d"},
 }
 _INPUTS = {"mix", *(sid for slots in _ROUTE_INPUTS.values() for sid in slots.values())}
+_CONSENSUS_BRANCHES = {"sdv-consensus": "SDV", "sdi-consensus": "SDI"}
+
+
+@dataclass(frozen=True)
+class _WeightedOperand:
+    source: graph.Artifact | str
+    numerator: int
+    denominator: int
+
+    def coefficient(self):
+        return self.numerator / self.denominator
+
+
+@dataclass(frozen=True)
+class _WeightedStep:
+    id: str
+    operands: tuple[_WeightedOperand, ...]
 
 
 @dataclass(frozen=True)
@@ -36,7 +54,7 @@ class _LocalOperation:
     recipe_revision: str
     engine: str
     frame_count: int
-    steps: tuple[graph.Step, ...]
+    steps: tuple[graph.Step | _WeightedStep, ...]
     sample_rate: int = 44100
     channels: tuple[str, str] = ("L", "R")
 
@@ -67,16 +85,57 @@ def _unique(pairs):
     return data
 
 
+def _consensus_spec(data, branch):
+    configs = data.get("consensus")
+    spec = configs.get(branch) if type(configs) is dict else None
+    if type(spec) is not dict or spec.keys() != {"base_numerator", "denominator", "guides"}:
+        raise ValueError(f"{branch}: specify consensus base_numerator, denominator and guides")
+    guides = spec["guides"]
+    if type(guides) is not dict or any(
+            type(guide) is not dict or "numerator" not in guide for guide in guides.values()):
+        raise ValueError(f"{branch}: guides must map model IDs to weighted entries")
+    weights = Weights(spec["base_numerator"], spec["denominator"],
+                      tuple((model, guide["numerator"]) for model, guide in guides.items()))
+    active = active_weights(weights)
+    if not active:
+        raise ValueError(f"{branch}: no active guide; select the individual base route instead")
+    paths = {}
+    for model in sorted(active):
+        guide = guides[model]
+        if guide.keys() != {"numerator", "path", "role"} or guide["role"] != GUIDE_ROLES[branch]:
+            raise ValueError(f"{branch}/{model}: active guide requires path and role {GUIDE_ROLES[branch]}")
+        paths[f"guide:{model}"] = guide["path"]
+    return weights, active, paths
+
+
+def _weighted_steps(branch, artifacts, weights, active):
+    base_id = BASES[branch][0]
+    denominator = weights.denominator
+    terms = (_WeightedOperand(artifacts[base_id], weights.base_numerator, denominator), *(
+        _WeightedOperand(artifacts[f"guide:{model}"], active[model], denominator)
+        for model in sorted(active)))
+    return (_WeightedStep("estimate-anchored-linear-v1", terms),
+            _WeightedStep("mix-minus-estimate-v1", (
+                _WeightedOperand(artifacts["mix"], 1, 1),
+                _WeightedOperand("estimate-anchored-linear-v1", -1, 1))))
+
+
 def _prepare(job, route=None):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
     if len(raw) > 65_536:
         raise ValueError("job JSON exceeds 65536 bytes")
     data = json.loads(raw, object_pairs_hook=_unique)
-    selected = _ROUTE_INPUTS if route is None else {route: _ROUTE_INPUTS[route]}
-    required = {"mix", *(sid for slots in selected.values() for sid in slots.values())}
-    if type(data) is not dict or data.keys() - _INPUTS:
-        raise ValueError("job must map known input roles: " + ", ".join(sorted(_INPUTS)))
+    branch = _CONSENSUS_BRANCHES.get(route)
+    if type(data) is not dict or data.keys() - (_INPUTS | {"consensus"}):
+        raise ValueError("job must map known input roles and optional consensus settings")
+    if branch is None:
+        selected = _ROUTE_INPUTS if route is None else {route: _ROUTE_INPUTS[route]}
+        required = {"mix", *(sid for slots in selected.values() for sid in slots.values())}
+    else:
+        weights, active, guides = _consensus_spec(data, branch)
+        required = {"mix", BASES[branch][0], *guides}
+        data.update(guides)
     if missing := required - data.keys():
         scope = route if route is not None else "full batch"
         raise ValueError(f"{scope}: missing required inputs: " + ", ".join(sorted(missing)))
@@ -114,6 +173,12 @@ def _prepare(job, route=None):
     run = uuid4().hex
     mix = artifacts["mix"]
     routes = {}
+    if branch is not None:
+        routes[route] = _LocalRoute(_LocalOperation(
+            paths["mix"].stem, run, f"{run}:{route}", route,
+            "local:anchored-linear-experiment:v1", branch, mix_info.frames,
+            _weighted_steps(branch, artifacts, weights, active)))
+        return routes, paths, artifacts, infos
     for name, slots in selected.items():
         recipe = next(r for r in RECIPES if r.id == name)
         terms = tuple(graph.Operand(artifacts[slots[slot]], sign)
@@ -132,8 +197,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "check", "run"))
     parser.add_argument("--job", type=Path, required=True, help="JSON mapping of input roles to paths")
-    parser.add_argument("--route", choices=tuple(_ROUTE_INPUTS), action="append",
-                        help="select one V1 recipe (default: full four-route batch)")
+    parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
+                        help="select one recipe or experimental consensus (default: four base routes)")
     parser.add_argument("--output", type=Path, help="existing private output directory for run")
     args = parser.parse_args(argv)
     if args.route is not None and len(args.route) != 1:
@@ -142,6 +207,7 @@ def main(argv=None):
         parser.error("--output is required for run")
     try:
         routes, paths, artifacts, infos = _prepare(args.job, args.route[0] if args.route else None)
+        experimental = bool(routes.keys() & _CONSENSUS_BRANCHES.keys())
         report = {
             "status": "LOCAL_CHECKS_PASSED",
             "provenance": "USER_DECLARED",
@@ -153,6 +219,8 @@ def main(argv=None):
                        for sid, a in artifacts.items()},
             "routes": {name: asdict(route.operation) for name, route in routes.items()},
         }
+        if experimental:
+            report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED")
         print(json.dumps(report, ensure_ascii=False), flush=True)
         if args.mode != "run":
             return 0
@@ -170,21 +238,27 @@ def main(argv=None):
         for name, route in routes.items():
             attempt = _FileCommit()
             op = route.operation
-            inputs = {sid: artifacts[sid] for sid in ("mix", *_ROUTE_INPUTS[name].values())}
+            inputs = artifacts if experimental else {
+                sid: artifacts[sid] for sid in ("mix", *_ROUTE_INPUTS[name].values())}
             try:
                 with ExitStack() as stack:
                     private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=output))
                     source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
                     result = _render_file(
                         private, targets[name], route,
-                        lambda staging: _calculate_blocks(op, inputs, source, staging, domain="LOCAL"),
+                        lambda staging: _calculate_blocks(
+                            op, inputs, source, staging, domain="LOCAL",
+                            local_coefficient=_WeightedOperand.coefficient if experimental else None),
                         attempt, "LOCAL",
                     )
             except BaseException as exc:
                 attempt.reconcile(exc)
                 raise
-            print(json.dumps({"route": name, "wav": str(result.path),
-                              "sha256": result.sha256, "frames": result.frames}), flush=True)
+            published = {"route": name, "wav": str(result.path),
+                         "sha256": result.sha256, "frames": result.frames}
+            if experimental:
+                published["domain"] = "EXPERIMENTAL_LOCAL"
+            print(json.dumps(published), flush=True)
         return 0
     except (OSError, ValueError, ReadFailure, RecursionError) as exc:
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
