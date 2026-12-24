@@ -176,9 +176,14 @@ def run_smoke(raw_root):
                         raise
                     print("Prueba_B se conserva porque contiene otros archivos.", file=sys.stderr)
             after = _snapshot(root)
-            changed = [name for name, metadata in before.items() if after.get(name) != metadata]
-            if changed:
-                raise RuntimeError(f"cambiaron metadatos de {len(changed)} entradas previas; revisar la carpeta")
+            added = after.keys() - before.keys()
+            removed = before.keys() - after.keys()
+            modified = {name for name in before.keys() & after.keys() if before[name] != after[name]}
+            if added or modified or removed:
+                raise RuntimeError(
+                    f"cambios entre snapshots: {len(added)} entradas añadidas, "
+                    f"{len(modified)} modificadas y {len(removed)} desaparecidas; revisar la carpeta"
+                )
             print(f"Metadatos de {len(before)} entradas previas conservados.")
         except BaseException as cleanup:
             if failure is not None:
