@@ -6,12 +6,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import stat
 import sys
 from tempfile import TemporaryDirectory, gettempdir
 from time import monotonic
-from unicodedata import category
 from uuid import uuid4
 
 from mata.streaming import ReadFailure, Status, _reader, read_audio
@@ -151,16 +149,37 @@ def _song_root(paths):
     return root
 
 
-def _save_consensus(root, result, op, method, report):
-    return _deliver_consensus(root, result, op, method, report)
+def _song_title(root):
+    from unicodedata import category
+
+    title = root.parent.name
+    if (not title or title in {".", ".."} or any(
+            char in "/\\" or category(char) == "Cc" for char in title)
+            or len(os.fsencode(title + "_[SDV].wav")) > 255):
+        raise ValueError("song directory name cannot be used as an exact output title")
+    return title
+
+
+def _real_directory(path):
+    path.mkdir(exist_ok=True, mode=0o700)
+    if path.is_symlink() or not path.is_dir():
+        raise ValueError(f"{path} must be a directory, not a symlink")
+    return path
 
 
 def _results_dir(root):
-    results = root / "Prueba_B"
-    results.mkdir(exist_ok=True)
-    if results.is_symlink() or not results.is_dir():
-        raise ValueError("Prueba_B must be a directory inside the song root, not a symlink")
-    return results
+    return _real_directory(root / "Prueba_B")
+
+
+def _song_dir(root):
+    title = _song_title(root)
+    return _real_directory(_results_dir(root) / title)
+
+
+def _save_consensus(root, result, op, method, report):
+    directory = _real_directory(_song_dir(root) / method)
+    final = directory / f"{_song_title(root)}_[{op.engine}].wav"
+    return _deliver_consensus(root, result, op, method, report, final=final)
 
 
 def _write_json(stream, data):
@@ -170,13 +189,11 @@ def _write_json(stream, data):
     os.fsync(stream.fileno())
 
 
-def _deliver_consensus(root, result, op, method, report, *, campaign_wav=None):
-    if campaign_wav is None:
-        run = _results_dir(root) / f"{op.engine}_{method}_{op.run_id}"
-        final, record = run / f"{op.engine}.wav", run / "manifest.json"
-    else:
-        final = campaign_wav
-        run, record = final.parent, final.with_suffix(".json")
+def _deliver_consensus(root, result, op, method, report, *, final):
+    record = final.with_suffix(".json")
+    for path in (final, record):
+        if os.path.lexists(path):
+            raise FileExistsError(f"output already exists: {path}")
     manifest = {
         "status": "COMPLETE",
         "domain": report["domain"],
@@ -198,8 +215,6 @@ def _deliver_consensus(root, result, op, method, report, *, campaign_wav=None):
             "denominator": op.steps[0].operands[0].denominator,
             "numerators": {term.source.id: term.numerator for term in op.steps[0].operands},
         }
-    if campaign_wav is None:
-        run.mkdir(mode=0o700)  # Campaign directories are reserved by the caller.
     created = []
     try:
         # Copy only the closed, verified result across mounts. No audio is decoded here.
@@ -222,10 +237,8 @@ def _deliver_consensus(root, result, op, method, report, *, campaign_wav=None):
         try:
             for path in reversed(created):
                 path.unlink(missing_ok=True)
-            if campaign_wav is None and not any(run.iterdir()):
-                run.rmdir()
         except OSError as cleanup:
-            exc.add_note(f"could not clean incomplete run {run}: {cleanup}")
+            exc.add_note(f"could not clean incomplete delivery {final}: {cleanup}")
         raise
     return final
 
@@ -392,7 +405,7 @@ def _run_route(name, route, inputs, infos, files, scratch, estimator, *, root=No
             else:
                 result = _stage_local_consensus(private, route, calculate)
                 final = (_save_consensus(root, result, op, method, report) if campaign_wav is None
-                         else _deliver_consensus(root, result, op, method, report, campaign_wav=campaign_wav))
+                         else _deliver_consensus(root, result, op, method, report, final=campaign_wav))
     except BaseException as exc:
         if root is None:
             attempt.reconcile(exc)
@@ -444,23 +457,10 @@ def _campaign(job, root, scratch):
     data = _read_job(job)
     if not isinstance(data.get("mix"), str) or not data["mix"].strip():
         raise ValueError("mix: expected a file path")
-    mix_title = Path(data["mix"]).stem
-    title = re.sub(r"[^\w.-]+", "_", mix_title).strip("._")
-    title = title.encode("utf-8")[:160].decode("utf-8", "ignore") or "Cancion"
-    file_title = "".join("_" if char in "/\\" or category(char) == "Cc" else char
-                         for char in mix_title)
-    # Keep the complete suffix within the 255-byte filename limit on Android/Linux.
-    limit = 255 - len("_[SDV].wav")
-    file_title = file_title.encode("utf-8")[:limit].decode("utf-8", "ignore") or "Cancion"
-    results = _results_dir(root)
-    campaign = results / title
-    try:
-        campaign.mkdir(mode=0o700)
-    except FileExistsError:
-        if campaign.is_symlink() or not campaign.is_dir():
-            raise
-        campaign = results / f"{title}__{uuid4().hex}"
-        campaign.mkdir(mode=0o700)
+    file_title = _song_title(root)
+    campaign = _results_dir(root) / file_title
+    # A campaign reserves the exact title and never replaces an earlier delivery.
+    campaign.mkdir(mode=0o700)
     outcomes = []
     input_hashes = {}
     interrupted = False
@@ -537,8 +537,7 @@ def main(argv=None):
     parser.add_argument("--job", type=Path, help="JSON mapping of input roles to paths")
     parser.add_argument("--song-dir", type=Path,
                         help="CodeRabbit_Audios directory for consensus "
-                             "(campaign: <song directory name>.json, then trabajo.json; "
-                             "other modes: trabajo.json)")
+                             "(<song directory name>.json, then trabajo.json)")
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
                         help="select one recipe or experimental consensus (default: four base routes)")
     parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
@@ -572,7 +571,7 @@ def main(argv=None):
                 job = _campaign_job(song_dir)
             return _campaign(job, song_dir, _scratch_directory(args.output, song_dir))
         if job is None:
-            job = song_dir / "trabajo.json"
+            job = _campaign_job(song_dir) if args.mode == "run" else song_dir / "trabajo.json"
         estimator = None
         if args.mode == "run" and method != "weighted_mean":
             from .local_consensus import block_estimator

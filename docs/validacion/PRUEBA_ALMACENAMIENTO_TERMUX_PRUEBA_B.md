@@ -2,7 +2,17 @@
 
 # Prueba de almacenamiento de Prueba B en Termux
 
-Esta comprobación llama a `_save_consensus` con un archivo pequeño de texto opaco. El archivo se llama temporalmente `SDV.wav`, pero su contenido declara que **no es audio** y el manifiesto indica `STORAGE_SMOKE_NOT_AUDIO`. No ejecuta el motor ni verifica sonido.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:155d6294290ca69b7b746198f79fd5e33830cdd0f93ca70f490acfcb06c50b9a -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:69069afe2b9097dd626306d5ad0a9fbf29e4ebb200f97d217369b8a158624ec3 -->
+
+Esta comprobación llama a `_deliver_consensus` con un archivo pequeño de texto opaco. El archivo se llama temporalmente `SDV.wav`, pero su contenido declara que **no es audio** y el manifiesto indica `STORAGE_SMOKE_NOT_AUDIO`. No ejecuta el motor ni verifica sonido.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Ejecución en el teléfono
 

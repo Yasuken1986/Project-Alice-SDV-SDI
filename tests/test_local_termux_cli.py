@@ -181,8 +181,8 @@ class LocalCLI(unittest.TestCase):
                 prepared, delivered = map(json.loads, out.getvalue().splitlines())
                 self.assertEqual(prepared["status"], "LOCAL_INPUTS_PREPARED")
                 wav = Path(delivered["wav"])
-                self.assertEqual(wav.parent.parent, prior.parent)
-                manifest = json.loads(wav.with_name("manifest.json").read_text())
+                self.assertEqual(wav.parent.parent.parent, prior.parent)
+                manifest = json.loads(wav.with_suffix(".json").read_text())
                 self.assertEqual(manifest["status"], "COMPLETE")
                 self.assertEqual(manifest["consensus_method"], method)
                 self.assertEqual(manifest["result"]["sha256"], hashlib.sha256(wav.read_bytes()).hexdigest())
@@ -263,7 +263,9 @@ class LocalCLI(unittest.TestCase):
                                  [base, *ids])
                 self.assertEqual(published["domain"], "EXPERIMENTAL_LOCAL")
                 dest = Path(published["wav"])
-                self.assertEqual((dest.parent.parent, dest.name), (self.song / "Prueba_B", f"{branch}.wav"))
+                self.assertEqual((dest.parent.parent, dest.name),
+                                 (self.song / "Prueba_B" / self.song.parent.name,
+                                  f"{self.song.parent.name}_[{branch}].wav"))
                 samples = []
                 observed = read_audio(dest, lambda block: samples.extend(block.frames()))
                 self.assertEqual((observed.info.subtype, observed.info.sample_rate,
@@ -272,8 +274,8 @@ class LocalCLI(unittest.TestCase):
                                  + [expected] * (self.frames - 1))
                 self.assertEqual(observed.sha256, published["sha256"])
                 rerun = self.invoke("run", "--route", recipe)
-                self.assertEqual(rerun.returncode, 0, rerun.stderr)
-                self.assertNotEqual(Path(json.loads(rerun.stdout.splitlines()[-1])["wav"]), dest)
+                self.assertEqual(rerun.returncode, 1, rerun.stderr)
+                self.assertIn("FileExistsError", rerun.stderr)
                 self.assertTrue(dest.is_file())
         self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, paths)
 
@@ -329,7 +331,9 @@ class LocalCLI(unittest.TestCase):
                     self.assertEqual(report["domain"], "EXPERIMENTAL_LOCAL")
                     self.assertEqual(set(report["inputs"]), {"mix", base, *(f"guide:{m}" for m in self.core4)})
                     dest = Path(publication["wav"])
-                    self.assertEqual((dest.parent.parent, dest.name), (self.song / "Prueba_B", f"{branch}.wav"))
+                    self.assertEqual((dest.parent.parent, dest.name),
+                                 (self.song / "Prueba_B" / self.song.parent.name,
+                                  f"{self.song.parent.name}_[{branch}].wav"))
                     self.assertIn(method, dest.parent.name)
                     samples = []
                     observed = read_audio(dest, lambda block: samples.extend(block.frames()))

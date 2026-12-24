@@ -52,9 +52,13 @@ python -B -m alice_sdv_sdi.termux_cli campaign --song-dir "$song"
 
 <!-- coderabbit-ai-generated-section:v1:4241f0fd841e2b36b19291267671a96a65dc4d0e39f4ba53147e66f90179126e -->
 
-El comando calcula SDV y SDI en secuencia para `weighted_mean`, `median` y `huber`. Guarda los archivos bajo `CodeRabbit_Audios/Prueba_B/Titulo_Cancion/<método>/`. El identificador de la carpeta usa guiones bajos en lugar de espacios. Si la carpeta ya existe, la campaña nueva recibe un sufijo único y deja intactos los resultados previos.
+<!-- coderabbit-ai-generated:v1 -->
 
-Los WAV y sus manifiestos conservan el título del Mix sin extensión, incluidos espacios y caracteres Unicode: por ejemplo, `Elis - Die Stadt_[SDV].wav` y `Elis - Die Stadt_[SDV].json`. El nombre sustituye separadores y caracteres de control, y se acorta solo si es necesario para respetar el límite del sistema de archivos.
+<!-- coderabbit-ai-generated-section:v1:61de75449a9feb5063de900f5c375af420627b31f173bf183984a5087f0c5687 -->
+
+El comando calcula SDV y SDI en secuencia para cada método. Guarda los resultados bajo `CodeRabbit_Audios/Prueba_B/<Título de la canción>/<método>/`, usando exactamente el nombre de la carpeta que contiene `CodeRabbit_Audios`. Conserva los espacios y caracteres Unicode. Si el nombre no es válido para la salida, el comando lo rechaza. Una campaña no sobrescribe una carpeta de resultados existente.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 El progreso se muestra en `stderr`. El porcentaje global cuenta los WAV ya entregados con su manifiesto, de un total de seis. El porcentaje del WAV actual usa los frames escritos al temporal por el cálculo; al llegar al 100 % todavía falta verificar y entregar el archivo. La CLI muestra el primer avance, actualizaciones como máximo una vez por segundo durante el cálculo y el último bloque, además del estado final de cada resultado.
 
@@ -84,25 +88,55 @@ También puedes usar `--method median` o cambiar el método de cualquiera de las
 
 Con `--song-dir`, `--job` puede indicar otro JSON y las rutas de audio siguen siendo relativas a la carpeta de la canción. El comando anterior con solo `--job /ruta/trabajo.json` sigue interpretando las rutas relativas desde ese JSON y deduce la carpeta de la canción a partir del Mix. `prepare` y `check` del consenso registran formato, geometría, hashes y receta sin decodificar todas las muestras; `run` valida las muestras al consumirlas por bloques. Las recetas base conservan sus comandos y su `--output` obligatorio.
 
-Cada comando de consenso publica un único WAV y un `manifest.json` en una carpeta nueva bajo `CodeRabbit_Audios/Prueba_B`. Por ejemplo:
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:20d0a91147c09e66dfd7254cbeb509585d6324a1f7f0ec803bfdf87aa077b806 -->
+
+Cada `run` publica un WAV y un JSON con el mismo nombre base. SDV y SDI de un mismo método comparten directorio. Si ya existe el WAV o el manifiesto de la rama solicitada, el comando se detiene sin sobrescribirlo.
 
 ```text
-CodeRabbit_Audios/
-├── archivos originales y trabajo.json
-└── Prueba_B/
-    ├── SDV_weighted_mean_<id>/
-    │   ├── SDV.wav
-    │   └── manifest.json
-    └── SDI_huber_<id>/
-        ├── SDI.wav
-        └── manifest.json
+Prueba_B/
+└── Título de la canción/
+    ├── weighted_mean/
+    ├── median/
+    └── huber/
+        ├── Título de la canción_[SDV].wav
+        ├── Título de la canción_[SDV].json
+        ├── Título de la canción_[SDI].wav
+        └── Título de la canción_[SDI].json
 ```
 
-El manifiesto identifica los archivos y sus hashes, la receta, el método, los pesos aplicados (si corresponde), la geometría de salida y las limitaciones de la comparación. Cada intento reserva su carpeta con creación exclusiva; repetir el mismo método conserva las ejecuciones anteriores. La CLI imprime la ruta del WAV tras completar el manifiesto. Un intento sin manifiesto válido con estado `COMPLETE` no cuenta como resultado terminado.
+El manifiesto conserva el ID del intento, las entradas, sus hashes y la receta. La CLI imprime la ruta al completar el manifiesto. Un WAV sin manifiesto válido con estado `COMPLETE` no cuenta como resultado terminado.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:83e543a4f58c83d3c4328a83236977d04cf588eea07b22475b721868fd0831e7 -->
+
+## Migrar un par de entregas anteriores
+
+Detén otros procesos que escriban en la carpeta de la canción. Desde la raíz del repositorio, indica los dos IDs de las carpetas antiguas. Por ejemplo:
+
+```sh
+python -B -m scripts.migrate_prueba_b \
+  --song-dir "/ruta/Tristania - Lethean River/CodeRabbit_Audios" \
+  --method huber \
+  --sdv-run a21a2d8d32db46978198728d97c0c8a6 \
+  --sdi-run 0ad28907e89a42eb93157ed44c71b8a9
+```
+
+Se comprueban ambos manifiestos, sus IDs y hashes, y las cuatro rutas antes de mover archivos. La salida muestra el SHA-256 anterior y posterior por rama. El comando conserva los manifiestos byte por byte, por lo que `result.file` conserva el nombre histórico en ellos. Los resultados de otros métodos se quedan en sus ubicaciones originales. Si se interrumpe el traslado, repite el mismo comando para completarlo; una colisión con un archivo distinto se rechaza. En Termux la migración requiere que el montaje admita `renameat2(RENAME_NOREPLACE)`; si no lo admite, el comando se detiene. No se decodifica ni se vuelve a escribir audio.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4b883836f15c071773490158c7dbbc4726848b6718335343306222bdd6c40d2b -->
 
 La CLI local ejecuta la rama explícitamente solicitada. No consulta TrustedHost ni S06 y no convierte los hashes o las declaraciones del usuario en acreditación. Exige 44.100 Hz, estéreo, igual número de frames, muestras finitas y hasta 100.000.000 bytes por entrada. La preparación y la alineación de los stems corresponden al usuario.
 
-El cálculo conserva FLOAT64 y L/R por bloques hasta escribir el WAV IEEE Float32, sin procesamiento posterior. Se verifica el WAV cerrado y se copia directamente desde el espacio privado a la carpeta nueva del intento, sin requerir `os.link` ni `renameat2` en Prueba B. Reserva espacio temporal para una copia de los seis archivos elegidos y el WAV final, además de otra copia del WAV en el destino. Opcionalmente, usa `--output` para seleccionar un directorio privado de temporales fuera de `Prueba_B`. Se eliminan los temporales propios ante éxito o fallo controlado; un cierre forzado puede dejar una entrega incompleta. La limitación frente a sustituciones simultáneas de directorios descrita en la [guía de almacenamiento](PRUEBA_ALMACENAMIENTO_TERMUX_PRUEBA_B.md) sigue vigente.
+El cálculo conserva FLOAT64 y L/R por bloques hasta escribir el WAV IEEE Float32, sin procesamiento posterior. Se verifica el WAV cerrado y se copia desde el espacio privado al destino canónico. Reserva espacio para los seis archivos elegidos, el WAV temporal y el WAV de destino. `--output` permite seleccionar un directorio privado de temporales fuera de `Prueba_B`. Los temporales propios se eliminan tras un éxito o fallo controlado; un cierre forzado puede dejar una entrega incompleta. Evita que otros procesos escriban en la carpeta durante la entrega o la migración.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 <!-- /coderabbit-ai-generated:v1 -->

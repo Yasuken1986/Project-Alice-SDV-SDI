@@ -72,15 +72,16 @@ class ConsensusLayout(unittest.TestCase):
         song_b, job_b = self.make_job("Segunda canción", "SDI")
         results = []
         for song, job, branch, method in (
-            (song_a, job_a, "SDV", "weighted_mean"), (song_a, job_a, "SDV", "weighted_mean"),
+            (song_a, job_a, "SDV", "weighted_mean"),
             (song_a, job_a, "SDV", "median"), (song_b, job_b, "SDI", "huber"),
         ):
             code, rows, err = self.invoke(job, branch, method, output=not results)
             self.assertEqual(code, 0, err)
             final = Path(rows[-1]["wav"])
-            manifest = json.loads(final.with_name("manifest.json").read_text())
-            self.assertEqual((final.parent.parent, final.name), (song / "Prueba_B", f"{branch}.wav"))
-            self.assertEqual({p.name for p in final.parent.iterdir()}, {final.name, "manifest.json"})
+            manifest = json.loads(final.with_suffix(".json").read_text())
+            self.assertEqual((final.parent, final.name),
+                             (song / "Prueba_B" / song.parent.name / method, f"{song.parent.name}_[{branch}].wav"))
+            self.assertEqual({p.name for p in final.parent.iterdir()}, {final.name, final.with_suffix(".json").name})
             self.assertEqual((manifest["branch"], manifest["consensus_method"], manifest["status"]),
                              (branch, method, "COMPLETE"))
             self.assertEqual(manifest["result"]["sha256"], hashlib.sha256(final.read_bytes()).hexdigest())
@@ -92,9 +93,55 @@ class ConsensusLayout(unittest.TestCase):
                 self.assertNotIn("weights", manifest)
             self.assertEqual((song / "mix.txt").read_text(), "mix")
             results.append(final)
-        self.assertEqual(len(set(results)), 4)
+        self.assertEqual(len(set(results)), 3)
         self.assertTrue(all(final.is_file() for final in results))
         self.assert_scratch_is_clean()
+
+    def make_dual_job(self):
+        song, job = self.make_job("Tristán - Río 夜")
+        data = json.loads(job.read_text())
+        (song / "k_e.txt").write_text("vocal base")
+        data["k_e"] = "CodeRabbit_Audios/k_e.txt"
+        spec = data["consensus"]["SDV"]
+        data["consensus"]["SDI"] = {
+            **spec, "guides": {model: {**guide, "role": cli.GUIDE_ROLES["SDI"]}
+                                for model, guide in spec["guides"].items()}}
+        job.write_text(json.dumps(data))
+        return song, job
+
+    def test_two_single_branches_share_method_directory(self):
+        song, job = self.make_dual_job()
+        directory = song / "Prueba_B" / song.parent.name / "huber"
+        for branch in ("SDV", "SDI"):
+            code, rows, error = self.invoke(job, branch, "huber")
+            self.assertEqual(code, 0, error)
+            self.assertEqual(Path(rows[-1]["wav"]),
+                             directory / f"{song.parent.name}_[{branch}].wav")
+        self.assertEqual({path.name for path in directory.iterdir()},
+                         {f"{song.parent.name}_[{branch}].{ext}"
+                          for branch in ("SDV", "SDI") for ext in ("wav", "json")})
+
+    def test_campaign_uses_same_title_and_never_overwrites(self):
+        song, job = self.make_dual_job()
+        job.write_text(job.read_text().replace("CodeRabbit_Audios/", ""))
+        output, error = StringIO(), StringIO()
+        args = ["campaign", "--song-dir", str(song), "--job", str(job),
+                "--output", str(self.scratch)]
+        with redirect_stdout(output), redirect_stderr(error):
+            self.assertEqual(cli.main(args), 0, error.getvalue())
+        summary = json.loads(output.getvalue())
+        campaign = song / "Prueba_B" / song.parent.name
+        self.assertEqual(summary["campaign"], str(campaign))
+        self.assertEqual(summary["completed"], 6)
+        for row in summary["results"]:
+            wav = campaign / row["method"] / f"{song.parent.name}_[{row['branch']}].wav"
+            self.assertEqual(Path(row["wav"]), wav)
+            self.assertEqual(Path(row["manifest"]), wav.with_suffix(".json"))
+        before = {p: p.read_bytes() for p in campaign.rglob("*") if p.is_file()}
+        with redirect_stdout(StringIO()), redirect_stderr(error):
+            self.assertEqual(cli.main(args), 1)
+        self.assertIn("FileExistsError", error.getvalue())
+        self.assertEqual({p: p.read_bytes() for p in before}, before)
 
     def test_cross_song_symlink_is_rejected_before_reading(self):
         song, job = self.make_job("canción")
@@ -149,10 +196,10 @@ class ConsensusLayout(unittest.TestCase):
             raise OSError("manifest failed")
 
         with patch.object(cli.json, "dump", side_effect=fail):
-            code, _, err = self.invoke(job)
+            code, _, err = self.invoke(job, method="median")
         self.assertEqual(code, 1)
         self.assertIn("manifest failed", err)
-        self.assertEqual(list((song / "Prueba_B").iterdir()), [prior.parent])
+        self.assertEqual(list((prior.parent.parent / "median").iterdir()), [])
         self.assertEqual({p: p.read_bytes() for p in prior.parent.iterdir()}, prior_contents)
         self.assert_scratch_is_clean()
 
@@ -164,7 +211,7 @@ class ConsensusLayout(unittest.TestCase):
         self.assertIn("not a symlink", err)
         self.assert_scratch_is_clean()
 
-    def test_run_id_collision_preserves_existing_run(self):
+    def test_fixed_destination_collision_preserves_existing_run(self):
         _, job = self.make_job("canción")
         with patch.object(cli, "uuid4", return_value=SimpleNamespace(hex="same-id")):
             code, rows, err = self.invoke(job)
@@ -189,7 +236,7 @@ class ConsensusLayout(unittest.TestCase):
         code, _, err = self.invoke(job)
         self.assertEqual(code, 1)
         self.assertIn("result hash changed", err)
-        self.assertEqual(list((song / "Prueba_B").iterdir()), [])
+        self.assertEqual(list((song / "Prueba_B" / song.parent.name / "weighted_mean").iterdir()), [])
         self.assert_scratch_is_clean()
 
 

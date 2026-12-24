@@ -10,7 +10,7 @@ import tempfile
 from types import SimpleNamespace
 from uuid import uuid4
 
-from alice_sdv_sdi.termux_cli import _save_consensus
+from alice_sdv_sdi.termux_cli import _deliver_consensus
 
 
 PAYLOAD = b"PRUEBA DE ALMACENAMIENTO FICTICIA: NO ES AUDIO NI UN RESULTADO SDV/SDI.\n"
@@ -69,14 +69,14 @@ def _cleanup_run(results, run, identity, expected_files):
             if (info.st_dev, info.st_ino) != expected_files["directory"]:
                 raise RuntimeError(f"la carpeta cambió; revisar manualmente: {run}")
             names = set(os.listdir(run_fd))
-            if names != {"SDV.wav", "manifest.json"}:
+            if names != {"SDV.wav", "SDV.json"}:
                 raise RuntimeError(f"archivos inesperados; revisar manualmente: {run}")
             for name in names:
                 info = os.stat(name, dir_fd=run_fd, follow_symlinks=False)
                 if not stat.S_ISREG(info.st_mode) or (info.st_dev, info.st_ino) != expected_files[name]:
                     raise RuntimeError(f"archivo reemplazado; limpieza detenida: {run / name}")
             # Remove only the verified names through the already-open directory.
-            for name in ("manifest.json", "SDV.wav"):
+            for name in ("SDV.json", "SDV.wav"):
                 os.unlink(name, dir_fd=run_fd)
         finally:
             os.close(run_fd)
@@ -131,21 +131,27 @@ def run_smoke(raw_root):
             source.flush()
             fake = SimpleNamespace(path=Path(source.name),
                                    sha256=hashlib.sha256(PAYLOAD).hexdigest(), frames=0)
-            delivered = _save_consensus(root, fake, op, "median", report)
-            owned = True  # _save_consensus returned only after creating the exclusive run
+            run.mkdir(mode=0o700)
+            try:
+                delivered = _deliver_consensus(root, fake, op, "median", report, final=run / "SDV.wav")
+            except BaseException:
+                if not any(run.iterdir()):
+                    run.rmdir()
+                raise
+            owned = True
             if delivered != run / "SDV.wav":
                 raise RuntimeError("la ruta devuelta no coincide con la ejecución")
             if _identity(root) != root_identity or _identity(results) != result_identity:
                 raise RuntimeError("la ruta de trabajo cambió; prueba detenida")
             expected_files = {"directory": _identity(run)}
-            for name in ("SDV.wav", "manifest.json"):
+            for name in ("SDV.wav", "SDV.json"):
                 path = run / name
                 info = path.lstat()
                 if not stat.S_ISREG(info.st_mode):
                     raise RuntimeError(f"archivo inesperado: {path}")
                 expected_files[name] = (info.st_dev, info.st_ino)
             data = _read_created(delivered, expected_files["SDV.wav"])
-            manifest = json.loads(_read_created(run / "manifest.json", expected_files["manifest.json"]))
+            manifest = json.loads(_read_created(run / "SDV.json", expected_files["SDV.json"]))
             digest = hashlib.sha256(data).hexdigest()
             if (data != PAYLOAD or digest != fake.sha256
                     or manifest["result"]["sha256"] != digest

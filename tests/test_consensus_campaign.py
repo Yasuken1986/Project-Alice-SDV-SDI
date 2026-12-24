@@ -55,9 +55,9 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual((summary["status"], summary["completed"]), ("COMPLETE", 6))
         campaign = Path(summary["campaign"])
-        self.assertEqual(campaign, self.song / "Prueba_B" / "Elís_-_La_canción_夜")
+        self.assertEqual(campaign, self.song / "Prueba_B" / "Tristán - Río 夜")
         self.assertEqual(json.loads((campaign / "campaign_summary.json").read_text()), summary)
-        self.assertIn("PRUEBA B — Elís - La canción 夜", self.progress)
+        self.assertIn("PRUEBA B — Tristán - Río 夜", self.progress)
         self.assertIn("6/6 resultados completados (100%) | Estado: CAMPAÑA COMPLETADA", self.progress)
         self.assertEqual(self.progress.count("Estado: PREPARANDO ENTRADAS"), 6)
         self.assertEqual(self.progress.count("Estado: INICIANDO WAV"), 6)
@@ -75,7 +75,7 @@ class ConsensusCampaign(unittest.TestCase):
             self.assertEqual([row["branch"] for row in report["results"]], ["SDV", "SDI"])
             for row in report["results"]:
                 branch = row["branch"]
-                wav = campaign / method / f"Elís - La canción 夜_[{branch}].wav"
+                wav = campaign / method / f"Tristán - Río 夜_[{branch}].wav"
                 self.assertEqual(row["wav"], str(wav))
                 self.assertEqual(row["manifest"], str(wav.with_suffix(".json")))
                 manifest = json.loads(wav.with_suffix(".json").read_text())
@@ -89,9 +89,9 @@ class ConsensusCampaign(unittest.TestCase):
                     expected = (6., -7.) if branch == "SDV" else (5., -6.)
                     self.assertEqual(stream.read(), struct.pack("<ff", *expected) * 4101)
         before = {p: p.read_bytes() for p in campaign.rglob("*") if p.is_file()}
-        code, repeated = self.invoke()
-        self.assertEqual(code, 0)
-        self.assertNotEqual(repeated["campaign"], str(campaign))
+        code, _ = self.invoke(expect_summary=False)
+        self.assertEqual(code, 1)
+        self.assertIn("FileExistsError", self.progress)
         self.assertEqual({p: p.read_bytes() for p in before}, before)
         self.assertEqual({p: p.read_bytes() for p in originals}, originals)
         self.assertFalse(list(self.scratch.iterdir()))
@@ -153,7 +153,7 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertEqual((code, summary["status"], summary["completed"]), (1, "INCOMPLETE", 5))
         median = Path(summary["campaign"]) / "median"
         self.assertEqual({p.name for p in median.iterdir()},
-                         {"Elís - La canción 夜_[SDV].wav", "Elís - La canción 夜_[SDV].json",
+                         {"Tristán - Río 夜_[SDV].wav", "Tristán - Río 夜_[SDV].json",
                           "execution_report.json"})
         report = json.loads((median / "execution_report.json").read_text())
         self.assertIn("simulated manifest write failure", report["results"][1]["error"])
