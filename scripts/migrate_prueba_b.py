@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import stat
+from tempfile import TemporaryDirectory
 
 from alice_sdv_sdi._atomic_publish import _android, _native_rename, _probe, commit
 from alice_sdv_sdi.termux_cli import _METHODS, _song_title
@@ -49,6 +50,47 @@ def _move(source, target, publish):
         source.unlink()
 
 
+def _manifest_payload(record, manifest, wav, final, run_id, branch, method, digest):
+    has_source = _present(record, stat.S_ISREG)
+    has_target = _present(manifest, stat.S_ISREG)
+    if not (has_source or has_target):
+        raise FileNotFoundError(f"missing both {record} and {manifest}")
+    current = record if has_source else manifest
+    original = current.read_bytes()
+    data = json.loads(original)
+    expected_name = wav.name if has_source else final.name
+    if (data.get("status"), data.get("run_id"), data.get("branch"), data.get("consensus_method"),
+            data.get("result", {}).get("file"), data.get("result", {}).get("sha256")) != (
+            "COMPLETE", run_id, branch, method, expected_name, digest):
+        raise ValueError(f"manifest identity or SHA-256 mismatch: {current}")
+    if has_source:
+        data["result"]["file"] = final.name
+        payload = (json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
+    else:
+        payload = original
+    # A canonical manifest can only be a completed delivery or a retry after publication.
+    if has_target and (not _present(final, stat.S_ISREG) or manifest.read_bytes() != payload):
+        raise FileExistsError(f"destination already exists: {manifest}")
+    return original if has_source else None, payload
+
+
+def _publish_manifest(record, manifest, original, payload, publish):
+    if original is not None and record.read_bytes() != original:
+        raise ValueError(f"source manifest changed: {record}")
+    if not _present(manifest, stat.S_ISREG):
+        with TemporaryDirectory(prefix=".manifest-", dir=manifest.parent) as scratch:
+            staged = Path(scratch) / "manifest.json"
+            with staged.open("xb") as stream:
+                stream.write(payload)
+                stream.flush()
+                os.fsync(stream.fileno())
+            publish(staged, manifest)
+    if manifest.read_bytes() != payload:
+        raise ValueError(f"published manifest changed: {manifest}")
+    if original is not None:
+        record.unlink()
+
+
 def migrate(root, method, sdv_run, sdi_run):
     root = Path(root).resolve(strict=True)
     if root.name != "CodeRabbit_Audios" or not root.is_dir() or method not in _METHODS:
@@ -68,14 +110,9 @@ def migrate(root, method, sdv_run, sdi_run):
         wav, record = legacy / f"{branch}.wav", legacy / "manifest.json"
         final = directory / f"{title}_[{branch}].wav"
         manifest = final.with_suffix(".json")
-        current_wav, current_record = _locate(wav, final), _locate(record, manifest)
-        data = json.loads(current_record.read_bytes())
-        digest = _sha(current_wav)
-        if (data.get("status"), data.get("run_id"), data.get("branch"), data.get("consensus_method"),
-                data.get("result", {}).get("file"), data.get("result", {}).get("sha256")) != (
-                "COMPLETE", run_id, branch, method, wav.name, digest):
-            raise ValueError(f"manifest identity or SHA-256 mismatch: {current_record}")
-        moves.append((branch, legacy, wav, record, final, manifest, digest, _sha(current_record)))
+        digest = _sha(_locate(wav, final))
+        original, payload = _manifest_payload(record, manifest, wav, final, run_id, branch, method, digest)
+        moves.append((branch, legacy, wav, record, final, manifest, digest, original, payload))
     # Validate both runs and all four destinations before moving any file.
     song.mkdir(exist_ok=True, mode=0o700)
     directory.mkdir(exist_ok=True, mode=0o700)
@@ -86,13 +123,11 @@ def migrate(root, method, sdv_run, sdi_run):
         publish = _native_rename()
         _probe(publish, directory)
     output = {}
-    for branch, legacy, wav, record, final, manifest, digest, manifest_digest in moves:
+    for branch, legacy, wav, record, final, manifest, digest, original, payload in moves:
         _move(wav, final, publish)
         if _sha(final) != digest:
             raise ValueError(f"published SHA-256 mismatch: {final}")
-        _move(record, manifest, publish)
-        if _sha(manifest) != manifest_digest:
-            raise ValueError(f"published manifest changed: {manifest}")
+        _publish_manifest(record, manifest, original, payload, publish)
         if os.path.lexists(legacy):
             legacy.rmdir()
         output[branch] = {"wav": str(final), "manifest": str(manifest),

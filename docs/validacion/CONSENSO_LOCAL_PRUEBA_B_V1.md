@@ -126,7 +126,13 @@ python -B -m scripts.migrate_prueba_b \
   --sdi-run 0ad28907e89a42eb93157ed44c71b8a9
 ```
 
-Se comprueban ambos manifiestos, sus IDs y hashes, y las cuatro rutas antes de mover archivos. La salida muestra el SHA-256 anterior y posterior por rama. El comando conserva los manifiestos byte por byte, por lo que `result.file` conserva el nombre histórico en ellos. Los resultados de otros métodos se quedan en sus ubicaciones originales. Si se interrumpe el traslado, repite el mismo comando para completarlo; una colisión con un archivo distinto se rechaza. En Termux la migración requiere que el montaje admita `renameat2(RENAME_NOREPLACE)`; si no lo admite, el comando se detiene. No se decodifica ni se vuelve a escribir audio.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:39e7d053db6b4597abbd370fa20febfe0531631a892bd82e4675e67b757a91f8 -->
+
+Se comprueban ambos manifiestos, sus IDs y hashes, y las cuatro rutas antes de mover archivos. La salida muestra el SHA-256 anterior y posterior por rama. El comando verifica el nombre histórico en el manifiesto de origen y cambia únicamente `result.file` al nombre canónico del WAV en el manifiesto de destino. Los demás valores del JSON se conservan. Los resultados de otros métodos se quedan en sus ubicaciones originales. Si se interrumpe el traslado, repite el mismo comando para completarlo; una colisión con un archivo distinto se rechaza. En Termux la migración requiere que el montaje admita `renameat2(RENAME_NOREPLACE)`; si no lo admite, el comando se detiene. No se decodifica ni se vuelve a escribir audio.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

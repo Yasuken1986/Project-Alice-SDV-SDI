@@ -37,7 +37,7 @@ class MigrationTests(unittest.TestCase):
     def migrate(self):
         return migration.migrate(self.root, "huber", *self.ids)
 
-    def test_hashes_manifest_bytes_and_repeat(self):
+    def test_hashes_manifest_values_and_repeat(self):
         original = self.migrate()
         self.assertEqual(original, self.migrate())
         self.assertEqual(len(list(self.destination.iterdir())), 4)
@@ -45,7 +45,9 @@ class MigrationTests(unittest.TestCase):
             self.assertFalse(legacy.exists())
             final = self.destination / f"{self.title}_[{branch}].wav"
             self.assertEqual(final.read_bytes(), payload)
-            self.assertEqual(final.with_suffix(".json").read_bytes(), manifest)
+            expected = json.loads(manifest)
+            expected["result"]["file"] = final.name
+            self.assertEqual(json.loads(final.with_suffix(".json").read_bytes()), expected)
             self.assertEqual(original[branch]["sha256_before"], digest)
             self.assertEqual(original[branch]["sha256_after"], digest)
         for method in ("weighted_mean", "median"):
@@ -62,18 +64,49 @@ class MigrationTests(unittest.TestCase):
             self.assertEqual(len(list(legacy.iterdir())), 2)
 
     def test_resume_after_wav_move(self):
-        actual = migration._move
-
-        def interrupt(source, target, publish):
-            if source.name == "manifest.json":
-                raise KeyboardInterrupt
-            actual(source, target, publish)
-
-        with patch.object(migration, "_move", side_effect=interrupt):
+        with patch.object(migration, "_publish_manifest", side_effect=KeyboardInterrupt):
             with self.assertRaises(KeyboardInterrupt):
                 self.migrate()
         self.assertEqual(len(list(self.destination.iterdir())), 1)
-        self.test_hashes_manifest_bytes_and_repeat()
+        self.test_hashes_manifest_values_and_repeat()
+
+    def test_resume_after_manifest_publication_before_source_removal(self):
+        actual = migration.commit
+
+        def interrupt(source, target):
+            actual(source, target)
+            if target.suffix == ".json":
+                raise KeyboardInterrupt
+
+        with patch.object(migration, "commit", side_effect=interrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.migrate()
+        original = self.originals["SDV"][0] / "manifest.json"
+        final = self.destination / f"{self.title}_[SDV].json"
+        self.assertTrue(original.is_file())
+        self.assertTrue(final.is_file())
+        self.test_hashes_manifest_values_and_repeat()
+
+    def test_source_manifest_must_name_original_wav(self):
+        source = self.originals["SDI"][0] / "manifest.json"
+        data = json.loads(source.read_bytes())
+        data["result"]["file"] = f"{self.title}_[SDI].wav"
+        source.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "manifest identity"):
+            self.migrate()
+        self.assertFalse(self.destination.exists())
+        self.assertTrue((self.originals["SDV"][0] / "SDV.wav").exists())
+
+    def test_conflicting_manifest_on_retry_is_not_overwritten(self):
+        with patch.object(migration, "_publish_manifest", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                self.migrate()
+        collision = self.destination / f"{self.title}_[SDV].json"
+        collision.write_bytes(b'{"unexpected": true}')
+        with self.assertRaises(FileExistsError):
+            self.migrate()
+        self.assertEqual(collision.read_bytes(), b'{"unexpected": true}')
+        self.assertTrue((self.originals["SDV"][0] / "manifest.json").exists())
 
     def test_hash_mismatch_leaves_both_runs_intact(self):
         legacy = self.originals["SDI"][0]
