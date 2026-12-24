@@ -51,6 +51,9 @@ def execute(coordinator: BranchCoordinator, authorization: Authorization, route:
     return ExecutionReceipt("ABSTENTION", "operational execution is unavailable")
 
 
+_FLOAT32_MAX = float.fromhex("0x1.fffffep127")
+
+
 class _Invalid(Exception):
     pass
 
@@ -210,6 +213,8 @@ def _calculate_blocks(op, artifacts, source, sink, *, domain,
                     if float64_staging:
                         encoded = struct.pack("<dd", *values)
                     else:
+                        if any(abs(value) > _FLOAT32_MAX for value in values):
+                            raise _Invalid("result not representable in float32")
                         encoded = struct.pack("<ff", *values)
                         decoded = struct.unpack("<ff", encoded)
                         if any(not math.isfinite(out) or (original != 0.0 and out == 0.0)
