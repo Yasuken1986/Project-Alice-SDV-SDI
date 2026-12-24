@@ -9,7 +9,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from alice_sdv_sdi import termux_cli
+from alice_sdv_sdi import route_integration, termux_cli
 from alice_sdv_sdi.wav_adapter import _header
 from mata.streaming import _inspect_wav
 
@@ -23,7 +23,7 @@ class ConsensusCampaign(unittest.TestCase):
         self.scratch.mkdir(mode=0o700)
         template = Path(__file__).resolve().parents[1] / "docs/validacion/prueba-b-local.example.json"
         data = json.loads(template.read_text())
-        data["mix"] = "Título Canción.wav"
+        data["mix"] = "Elís - La canción 夜.wav"
         inputs = {data["mix"]: (8., -10.), data["rr_b"]: (2., -3.), data["k_e"]: (3., -4.)}
         for branch, center in (("SDV", (2., -3.)), ("SDI", (3., -4.))):
             for i, guide in zip((-2, -1, 1, 2), data["consensus"][branch]["guides"].values(), strict=True):
@@ -37,6 +37,7 @@ class ConsensusCampaign(unittest.TestCase):
         stdout, stderr = StringIO(), StringIO()
         with redirect_stdout(stdout), redirect_stderr(stderr):
             code = termux_cli.main(["campaign", "--song-dir", str(self.song), "--output", str(self.scratch)])
+        self.progress = stderr.getvalue()
         self.assertTrue(stdout.getvalue(), stderr.getvalue())
         return code, json.loads(stdout.getvalue())
 
@@ -46,16 +47,29 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual((summary["status"], summary["completed"]), ("COMPLETE", 6))
         campaign = Path(summary["campaign"])
-        self.assertEqual(campaign, self.song / "Prueba_B" / "Título_Canción")
+        self.assertEqual(campaign, self.song / "Prueba_B" / "Elís_-_La_canción_夜")
         self.assertEqual(json.loads((campaign / "campaign_summary.json").read_text()), summary)
+        self.assertIn("PRUEBA B — Elís - La canción 夜", self.progress)
+        self.assertIn("6/6 resultados completados (100%) | Estado: CAMPAÑA COMPLETADA", self.progress)
+        self.assertEqual(self.progress.count("Estado: PREPARANDO ENTRADAS"), 6)
+        self.assertEqual(self.progress.count("Estado: INICIANDO WAV"), 6)
+        self.assertEqual(self.progress.count("WAV █████████░ 99% | Frames: 4,096 / 4,101"), 6)
+        self.assertEqual(self.progress.count("WAV ██████████ 100% | Frames: 4,101 / 4,101"), 6)
+        self.assertRegex(self.progress, r"Tiempo: \d{2}:\d{2}")
+        finished = [line for line in self.progress.splitlines() if line.endswith("Estado: COMPLETADO")]
+        self.assertEqual(len(finished), 6)
+        for count, (line, row) in enumerate(zip(finished, summary["results"], strict=True), 1):
+            self.assertIn(f"{count}/6 resultados completados ({count * 100 // 6}%)", line)
+            self.assertIn(f"{row['method']} / {row['branch']}", line)
         for method in ("weighted_mean", "median", "huber"):
             report = json.loads((campaign / method / "execution_report.json").read_text())
             self.assertEqual(report["method"], method)
             self.assertEqual([row["branch"] for row in report["results"]], ["SDV", "SDI"])
             for row in report["results"]:
                 branch = row["branch"]
-                wav = campaign / method / f"Título_Canción_[{branch}].wav"
+                wav = campaign / method / f"Elís - La canción 夜_[{branch}].wav"
                 self.assertEqual(row["wav"], str(wav))
+                self.assertEqual(row["manifest"], str(wav.with_suffix(".json")))
                 manifest = json.loads(wav.with_suffix(".json").read_text())
                 self.assertEqual((manifest["branch"], manifest["consensus_method"]), (branch, method))
                 self.assertEqual(manifest["result"]["sha256"], hashlib.sha256(wav.read_bytes()).hexdigest())
@@ -90,6 +104,9 @@ class ConsensusCampaign(unittest.TestCase):
                 self.assertNotIn("wav", row)
         self.assertEqual(len(list(Path(summary["campaign"]).rglob("*.wav"))), 3)
         self.assertFalse(list(self.scratch.iterdir()))
+        self.assertEqual(self.progress.count("Estado: FALLÓ"), 3)
+        self.assertIn("3/6 resultados completados (50%) | Estado: CAMPAÑA INCOMPLETA", self.progress)
+        self.assertNotIn("6/6 resultados completados", self.progress)
 
     def test_failed_manifest_does_not_leave_a_partial_result(self):
         write_json = termux_cli._write_json
@@ -105,7 +122,40 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertEqual((code, summary["status"], summary["completed"]), (1, "INCOMPLETE", 5))
         median = Path(summary["campaign"]) / "median"
         self.assertEqual({p.name for p in median.iterdir()},
-                         {"Título_Canción_[SDV].wav", "Título_Canción_[SDV].json",
+                         {"Elís - La canción 夜_[SDV].wav", "Elís - La canción 夜_[SDV].json",
                           "execution_report.json"})
         report = json.loads((median / "execution_report.json").read_text())
         self.assertIn("simulated manifest write failure", report["results"][1]["error"])
+
+    def test_interruption_reports_only_blocks_actually_written(self):
+        write = route_integration._WavStaging.write
+
+        def interrupt_on_second_block(session, start, data):
+            if start:
+                raise KeyboardInterrupt
+            return write(session, start, data)
+
+        with patch.object(route_integration._WavStaging, "write", interrupt_on_second_block):
+            code, summary = self.invoke()
+        self.assertEqual((code, summary["status"], summary["completed"]), (130, "INTERRUPTED", 0))
+        self.assertEqual([row["status"] for row in summary["results"]], ["INTERRUPTED"] + ["NOT_RUN"] * 5)
+        self.assertIn("Frames: 4,096 / 4,101", self.progress)
+        self.assertNotIn("Frames: 4,101 / 4,101", self.progress)
+        self.assertIn("weighted_mean / SDV | Estado: INTERRUMPIDO", self.progress)
+        self.assertIn("0/6 resultados completados (0%) | Estado: CAMPAÑA INTERRUMPIDA", self.progress)
+        self.assertFalse(list(Path(summary["campaign"]).rglob("*.wav")))
+        self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_wav_progress_coalesces_blocks_but_always_reports_the_last(self):
+        stderr = StringIO()
+        with redirect_stderr(stderr), patch.object(
+            termux_cli, "monotonic", side_effect=[100, 100.1, 100.2, 101.5, 101.7]
+        ):
+            report = termux_cli._wav_progress(2, "median", "SDI")
+            for frames in (20, 40, 70, 100):
+                report(frames, 100)
+        self.assertEqual(len(stderr.getvalue().splitlines()), 3)
+        self.assertIn("Frames: 20 / 100", stderr.getvalue())
+        self.assertNotIn("Frames: 40 / 100", stderr.getvalue())
+        self.assertIn("Frames: 70 / 100", stderr.getvalue())
+        self.assertIn("Frames: 100 / 100 | Tiempo: 00:01", stderr.getvalue())

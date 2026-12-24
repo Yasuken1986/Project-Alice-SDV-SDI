@@ -10,6 +10,8 @@ import re
 import stat
 import sys
 from tempfile import TemporaryDirectory, gettempdir
+from time import monotonic
+from unicodedata import category
 from uuid import uuid4
 
 from mata.streaming import ReadFailure, Status, _reader, read_audio
@@ -368,7 +370,7 @@ def _scratch_directory(output, root):
 
 
 def _run_route(name, route, inputs, infos, files, scratch, estimator, *, root=None,
-               report=None, method=None, target=None, campaign_wav=None):
+               report=None, method=None, target=None, campaign_wav=None, progress=None):
     attempt = _FileCommit()
     op = route.operation
     try:
@@ -381,7 +383,8 @@ def _run_route(name, route, inputs, infos, files, scratch, estimator, *, root=No
                     op, inputs, source, staging, domain="LOCAL",
                     local_coefficient=_WeightedOperand.coefficient
                     if root is not None and estimator is None else None,
-                    local_estimator=(op.steps[0].id, estimator) if estimator is not None else None)
+                    local_estimator=(op.steps[0].id, estimator) if estimator is not None else None,
+                    progress=progress)
 
             if root is None:
                 result = _render_file(private, target, route, calculate, attempt, "LOCAL")
@@ -400,14 +403,55 @@ def _run_route(name, route, inputs, infos, files, scratch, estimator, *, root=No
     return published
 
 
+def _progress_line(message):
+    try:
+        print(message, file=sys.stderr, flush=True)
+    except (OSError, ValueError):
+        # A closed or unavailable progress stream must not affect audio delivery.
+        pass
+
+
+def _campaign_progress(completed, state, *, method=None, branch=None, detail=None):
+    context = f" | {method} / {branch}" if method is not None else ""
+    extra = f" | {detail}" if detail else ""
+    _progress_line(f"Campaña: {completed}/6 resultados completados ({completed * 100 // 6}%)"
+                   f"{context} | Estado: {state}{extra}")
+
+
+def _wav_progress(completed, method, branch):
+    started = monotonic()
+    last_update = None
+
+    def report(frames, total):
+        nonlocal last_update
+        now = monotonic()
+        if last_update is not None and frames != total and now - last_update < 1:
+            return
+        last_update = now
+        filled = 10 * frames // total
+        bar = "█" * filled + "░" * (10 - filled)
+        minutes, seconds = divmod(int(now - started), 60)
+        _campaign_progress(completed, "PROCESANDO", method=method, branch=branch,
+                           detail=f"WAV {bar} {100 * frames // total}% | Frames: {frames:,} / {total:,}"
+                                  f" | Tiempo: {minutes:02d}:{seconds:02d}")
+
+    return report
+
+
 def _campaign(job, root, scratch):
     from .local_consensus import block_estimator
 
     data = _read_job(job)
     if not isinstance(data.get("mix"), str) or not data["mix"].strip():
         raise ValueError("mix: expected a file path")
-    title = re.sub(r"[^\w.-]+", "_", Path(data["mix"]).stem).strip("._")
+    mix_title = Path(data["mix"]).stem
+    title = re.sub(r"[^\w.-]+", "_", mix_title).strip("._")
     title = title.encode("utf-8")[:160].decode("utf-8", "ignore") or "Cancion"
+    file_title = "".join("_" if char in "/\\" or category(char) == "Cc" else char
+                         for char in mix_title)
+    # Keep the complete suffix within the 255-byte filename limit on Android/Linux.
+    limit = 255 - len("_[SDV].wav")
+    file_title = file_title.encode("utf-8")[:limit].decode("utf-8", "ignore") or "Cancion"
     results = _results_dir(root)
     campaign = results / title
     try:
@@ -420,6 +464,9 @@ def _campaign(job, root, scratch):
     outcomes = []
     input_hashes = {}
     interrupted = False
+    complete = 0
+    _progress_line(f"PRUEBA B — {file_title}")
+    _campaign_progress(complete, "INICIADA")
     for method in _METHODS:
         directory = campaign / method
         directory.mkdir(mode=0o700)
@@ -430,6 +477,7 @@ def _campaign(job, root, scratch):
                 row.update(status="NOT_RUN")
             else:
                 try:
+                    _campaign_progress(complete, "PREPARANDO ENTRADAS", method=method, branch=branch)
                     estimator = None if method == "weighted_mean" else block_estimator(method)
                     routes, paths, artifacts, infos = _prepare(
                         job, name, method, song_dir=root, job_data=data)
@@ -437,29 +485,37 @@ def _campaign(job, root, scratch):
                     if any(input_hashes.get(path, digest) != digest for path, digest in hashes.items()):
                         raise ValueError("input changed between campaign runs")
                     input_hashes.update(hashes)
-                    wav = directory / f"{title}_[{branch}].wav"
+                    wav = directory / f"{file_title}_[{branch}].wav"
+                    _campaign_progress(complete, "INICIANDO WAV", method=method, branch=branch)
                     row.update(_run_route(
                         name, routes[name], artifacts, infos, _LocalFiles(paths), scratch, estimator,
                         root=root, method=method, report=_report(routes, paths, artifacts, infos, method, True),
-                        campaign_wav=wav))
-                    row.update(status="COMPLETE", manifest=str(wav.with_suffix(".json")))
+                        campaign_wav=wav, progress=_wav_progress(complete, method, branch)))
                 except (OSError, ValueError, ReadFailure, RecursionError) as exc:
                     row.update(status="FAILED", error=f"{type(exc).__name__}: {exc}",
                                notes=list(getattr(exc, "__notes__", ())))
+                    _campaign_progress(complete, "FALLÓ", method=method, branch=branch,
+                                       detail=row["error"])
                 except KeyboardInterrupt:
                     interrupted = True
                     row.update(status="INTERRUPTED")
+                    _campaign_progress(complete, "INTERRUMPIDO", method=method, branch=branch)
+                else:
+                    row.update(status="COMPLETE", manifest=str(wav.with_suffix(".json")))
+                    complete += 1
+                    _campaign_progress(complete, "COMPLETADO", method=method, branch=branch)
             branches.append(row)
         with (directory / "execution_report.json").open("x", encoding="utf-8") as stream:
             _write_json(stream, {"method": method, "results": branches})
         outcomes.extend(branches)
-    complete = sum(row["status"] == "COMPLETE" for row in outcomes)
     status = "COMPLETE" if complete == 6 else ("INTERRUPTED" if interrupted else "INCOMPLETE")
     summary = {"status": status, "campaign": str(campaign), "completed": complete,
                "expected": 6, "results": outcomes}
     with (campaign / "campaign_summary.json").open("x", encoding="utf-8") as stream:
         _write_json(stream, summary)
     print(json.dumps(summary, ensure_ascii=False), flush=True)
+    _campaign_progress(complete, "CAMPAÑA " + {
+        "COMPLETE": "COMPLETADA", "INCOMPLETE": "INCOMPLETA", "INTERRUPTED": "INTERRUMPIDA"}[status])
     return 130 if interrupted else int(complete != 6)
 
 
@@ -528,11 +584,15 @@ def main(argv=None):
             print(json.dumps(published), flush=True)
         return 0
     except (OSError, ValueError, ReadFailure, RecursionError) as exc:
+        if campaign:
+            _progress_line("Estado: CAMPAÑA FALLIDA")
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         for note in getattr(exc, "__notes__", ()):
             print(note, file=sys.stderr)
         return 1
     except KeyboardInterrupt as exc:
+        if campaign:
+            _progress_line("Estado: CAMPAÑA INTERRUMPIDA")
         for note in getattr(exc, "__notes__", ()):
             print(note, file=sys.stderr)
         return 130

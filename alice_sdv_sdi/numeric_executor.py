@@ -180,8 +180,8 @@ def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
 
 def _calculate_blocks(op, artifacts, source, sink, *, domain,
                       cancelled=lambda: False, float64_staging=True, local_coefficient=None,
-                      local_estimator=None):
-    """Calculate matching sample indices for a graph validated by the caller."""
+                      local_estimator=None, progress=None):
+    """Calculate matching sample indices and optionally report frames written to staging."""
     session = None
     try:
         if local_coefficient is not None and domain != "LOCAL":
@@ -256,6 +256,8 @@ def _calculate_blocks(op, artifacts, source, sink, *, domain,
             for cursor in cursors.values():
                 cursor.index += count
                 cursor.offset += count
+            if progress is not None:
+                progress(offset, op.frame_count)
         for cursor in cursors.values():
             cursor.finish()
         if cancelled():

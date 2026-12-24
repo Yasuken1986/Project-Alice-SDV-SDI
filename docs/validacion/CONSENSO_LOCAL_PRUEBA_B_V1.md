@@ -40,9 +40,19 @@ song="/ruta/de/la/canción/CodeRabbit_Audios"
 python -B -m alice_sdv_sdi.termux_cli campaign --song-dir "$song"
 ```
 
-El comando calcula SDV y SDI en secuencia para `weighted_mean`, `median` y `huber`. Guarda los archivos bajo `CodeRabbit_Audios/Prueba_B/Titulo_Cancion/<método>/`. El título se toma del nombre del Mix sin extensión, con espacios sustituidos por guiones bajos. Si esa carpeta de campaña ya existe, la nueva recibe un sufijo único y los resultados previos quedan intactos.
+<!-- coderabbit-ai-generated:v1 -->
 
-Cada método produce `Titulo_Cancion_[SDV].wav` y `Titulo_Cancion_[SDI].wav`, un manifiesto JSON con el mismo nombre de cada WAV y su propio `execution_report.json`. El `campaign_summary.json` en la raíz registra los seis estados. Si falla una combinación, se conservan los resultados válidos y se continúa con las restantes. Una interrupción controlada marca las combinaciones restantes como no ejecutadas. El código de salida es 0 solo si se completan los seis resultados, 1 si hay fallos y 130 si se interrumpe. El comando imprime el resumen al terminar.
+<!-- coderabbit-ai-generated-section:v1:4241f0fd841e2b36b19291267671a96a65dc4d0e39f4ba53147e66f90179126e -->
+
+El comando calcula SDV y SDI en secuencia para `weighted_mean`, `median` y `huber`. Guarda los archivos bajo `CodeRabbit_Audios/Prueba_B/Titulo_Cancion/<método>/`. El identificador de la carpeta usa guiones bajos en lugar de espacios. Si la carpeta ya existe, la campaña nueva recibe un sufijo único y deja intactos los resultados previos.
+
+Los WAV y sus manifiestos conservan el título del Mix sin extensión, incluidos espacios y caracteres Unicode: por ejemplo, `Elis - Die Stadt_[SDV].wav` y `Elis - Die Stadt_[SDV].json`. El nombre sustituye separadores y caracteres de control, y se acorta solo si es necesario para respetar el límite del sistema de archivos.
+
+El progreso se muestra en `stderr`. El porcentaje global cuenta los WAV ya entregados con su manifiesto, de un total de seis. El porcentaje del WAV actual usa los frames escritos al temporal por el cálculo; al llegar al 100 % todavía falta verificar y entregar el archivo. La CLI muestra el primer avance, actualizaciones como máximo una vez por segundo durante el cálculo y el último bloque, además del estado final de cada resultado.
+
+Cada método guarda su propio `execution_report.json` y `campaign_summary.json` reúne los seis estados en la raíz. El resumen final se imprime como JSON en `stdout`. Si falla una combinación, se conservan los resultados válidos y se continúa con las restantes. Una interrupción controlada marca las combinaciones posteriores como no ejecutadas. El código de salida es 0 si se entregan los seis WAV, 1 si hay fallos y 130 si se interrumpe.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Preparar y ejecutar una rama
 
