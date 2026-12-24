@@ -27,6 +27,7 @@ _ROUTE_INPUTS = {
 }
 _INPUTS = {"mix", *(sid for slots in _ROUTE_INPUTS.values() for sid in slots.values())}
 _CONSENSUS_BRANCHES = {"sdv-consensus": "SDV", "sdi-consensus": "SDI"}
+_CORE_4 = frozenset({"mt_171", "mt_4", "mt_163", "mt_189"})
 
 
 @dataclass(frozen=True)
@@ -91,20 +92,27 @@ def _consensus_spec(data, branch):
     if type(spec) is not dict or spec.keys() != {"base_numerator", "denominator", "guides"}:
         raise ValueError(f"{branch}: specify consensus base_numerator, denominator and guides")
     guides = spec["guides"]
-    if type(guides) is not dict or any(
-            type(guide) is not dict or "numerator" not in guide for guide in guides.values()):
-        raise ValueError(f"{branch}: guides must map model IDs to weighted entries")
-    weights = Weights(spec["base_numerator"], spec["denominator"],
-                      tuple((model, guide["numerator"]) for model, guide in guides.items()))
-    active = active_weights(weights)
-    if not active:
-        raise ValueError(f"{branch}: no active guide; select the individual base route instead")
+    if type(guides) is not dict:
+        raise ValueError(f"{branch}: guides must map Core-4 model IDs to weighted entries")
+    missing = sorted(_CORE_4 - guides.keys())
+    extra = sorted(guides.keys() - _CORE_4)
+    if missing or extra:
+        raise ValueError(f"{branch}: expected exactly Core-4; missing={missing}, unexpected={extra}")
     paths = {}
-    for model in sorted(active):
+    terms = []
+    for model in sorted(_CORE_4):
         guide = guides[model]
-        if guide.keys() != {"numerator", "path", "role"} or guide["role"] != GUIDE_ROLES[branch]:
-            raise ValueError(f"{branch}/{model}: active guide requires path and role {GUIDE_ROLES[branch]}")
+        if type(guide) is not dict or guide.keys() != {"numerator", "path", "role"}:
+            raise ValueError(f"{branch}/{model}: guide requires numerator, path and role")
+        if guide["role"] != GUIDE_ROLES[branch]:
+            raise ValueError(f"{branch}/{model}: expected role {GUIDE_ROLES[branch]}")
+        numerator = guide["numerator"]
+        if type(numerator) is not int or numerator <= 0:
+            raise ValueError(f"{branch}/{model}: numerator must be a positive integer")
+        terms.append((model, numerator))
         paths[f"guide:{model}"] = guide["path"]
+    weights = Weights(spec["base_numerator"], spec["denominator"], tuple(terms))
+    active = active_weights(weights)
     return weights, active, paths
 
 
@@ -220,7 +228,8 @@ def main(argv=None):
             "routes": {name: asdict(route.operation) for name, route in routes.items()},
         }
         if experimental:
-            report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED")
+            report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED",
+                          consensus_method="weighted_mean")
         print(json.dumps(report, ensure_ascii=False), flush=True)
         if args.mode != "run":
             return 0

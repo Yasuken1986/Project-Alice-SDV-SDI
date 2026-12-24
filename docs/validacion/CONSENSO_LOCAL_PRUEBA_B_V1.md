@@ -1,12 +1,14 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:1bbc7bbb5a178a9078ec3789725a7afac47a1b8df337b2a3bcaefc160e5b5d8d -->
+
 # Prueba B: consenso lineal experimental en Termux
 
 ## Decisión y alcance
 
-La CLI práctica ya producía las cuatro recetas individuales. Esta ampliación añade un único método de fusión: ponderación lineal en tiempo, anclada a la base, con pesos explícitos para una canción. El [diseño asistido, estrategia inicial](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/7571e29ba5d827aefa52898ce0cdbc23ae520297/docs/diseno_motores_adaptativos/ARQUITECTURA_MOTOR_SELECTIVO_ASISTIDO_SDV_SDI_V1.md) y el [núcleo DSP sintético](NUCLEO_DSP_SINTETICO_HITO_8_1.md) definen esta aritmética. La CLI comparte su validación de pesos y usa el ejecutor por bloques y el escritor WAV existentes.
+El método de consenso local es `weighted_mean`: una media ponderada en el dominio temporal con la base y las cuatro guías Core-4. Los pesos se declaran por canción y rama. El [diseño asistido, estrategia inicial](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/7571e29ba5d827aefa52898ce0cdbc23ae520297/docs/diseno_motores_adaptativos/ARQUITECTURA_MOTOR_SELECTIVO_ASISTIDO_SDV_SDI_V1.md) y el [núcleo DSP sintético](NUCLEO_DSP_SINTETICO_HITO_8_1.md) definen esta aritmética. La CLI comparte su validación de pesos y usa el ejecutor por bloques y el escritor WAV existentes.
 
-| Ruta solicitada | Base obligatoria | Guías activas | Salida experimental |
+| Ruta solicitada | Base obligatoria | Guías Core-4 obligatorias | Salida experimental |
 |---|---|---|---|
 | `sdv-consensus` | `rr_b`, instrumental Reverb Removal `mt_9` | `instrumental-full` | Mix − estimación instrumental ponderada |
 | `sdi-consensus` | `k_e`, voz completa Karaoke `mt_8` | `vocals-full` | Mix − estimación vocal ponderada |
@@ -17,9 +19,9 @@ La CLI práctica ya producía las cuatro recetas individuales. Esta ampliación 
 
 | Alternativa | Decisión inicial | Motivo |
 |---|---|---|
-| Base sola, S01 | Respaldo explícito: `rr-b` y `k-e`. | Permite evaluar cada base sola y continuar si ninguna guía disponible está justificada. |
-| Lineal con ancla | Implementada en modo experimental. | Permite variar las guías y sus pesos por canción y rama, empezando por base más una guía. No requiere FFT, nuevas dependencias ni ponderar las salidas finales. |
-| Core-4 o especialista | Catálogo de opciones; selección explícita por canción y rama. | La [comparación MATA de Elis](elis-prueba-b/COMPARACION_DESCRIPTIVA_HITO_7_3.md) documenta diferencias de descriptores para `mt_171`, `mt_4`, `mt_163` y `mt_189`, pero no demuestra compatibilidad, diversidad de errores ni ganancia perceptual. `mt_81` puede declararse para otra canción si el operador dispone de esa salida. No está disponible en la evidencia publicada de Elis. |
+| Base sola, S01 | Respaldo explícito: `rr-b` y `k-e`. | Permite evaluar cada base sola y comparar contra el consenso completo. |
+| Lineal con ancla | Implementada en modo experimental. | Permite variar los pesos de las mismas guías por canción y rama, manteniendo las cinco contribuciones. No requiere FFT, nuevas dependencias ni ponderar las salidas finales. |
+| Core-4 | Obligatorio para el consenso local. | Son `mt_171`, `mt_4`, `mt_163` y `mt_189`. El informe MATA de Elis describe diferencias; no demuestra mejora perceptual. |
 | S02 o S03 automático | Aplazado. Adaptación inicial mediante configuración explícita. | MATA aporta contexto para decidir qué probar; las reglas y pesos automáticos requieren evidencia validada. No se deducen de RMS, espectro, nombre del modelo ni de puntuaciones externas. |
 | S09 robusto | Aplazado. | El [informe integrado V1.1](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md) requiere al menos tres estimaciones comparables y diversidad justificada, además de definir distancia, representación y continuidad. El acuerdo de una mayoría puede borrar detalles legítimos o reforzar errores compartidos. |
 | Máscaras, STFT compleja, Wiener o híbridos | Fuera de esta primera versión. | Requieren representaciones, evidencia o parámetros no demostrados en las guías disponibles. |
@@ -28,7 +30,7 @@ El encargo adjunto a Antigravity aportó preguntas sobre cardinalidad, redundanc
 
 ## Preparar y ejecutar una rama
 
-Ejemplo ilustrativo de `trabajo.json`. Los pesos y nombres se muestran solo para explicar el formato; no son una recomendación para Elis ni otra canción. Las rutas relativas se resuelven desde el archivo JSON.
+Ejemplo de `trabajo.json` con la distribución inicial de referencia: 50 % para la base y 12,5 % para cada guía. Los pesos se declaran por separado para cada rama; no hay valores predeterminados ni una ponderación recomendada para todas las canciones. Las rutas relativas se resuelven desde el JSON.
 
 ```json
 {
@@ -37,25 +39,31 @@ Ejemplo ilustrativo de `trabajo.json`. Los pesos y nombres se muestran solo para
   "k_e": "Karaoke-E.wav",
   "consensus": {
     "SDV": {
-      "base_numerator": 3,
-      "denominator": 4,
+      "base_numerator": 4,
+      "denominator": 8,
       "guides": {
-        "mt_4": {"path": "MelBand-I.wav", "role": "instrumental-full", "numerator": 1}
+        "mt_171": {"path": "mt_171-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_4": {"path": "mt_4-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_163": {"path": "mt_163-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_189": {"path": "mt_189-I.wav", "role": "instrumental-full", "numerator": 1}
       }
     },
     "SDI": {
-      "base_numerator": 3,
-      "denominator": 4,
+      "base_numerator": 4,
+      "denominator": 8,
       "guides": {
-        "mt_163": {"path": "PolarFormer-V.wav", "role": "vocals-full", "numerator": 1}
+        "mt_171": {"path": "mt_171-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_4": {"path": "mt_4-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_163": {"path": "mt_163-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_189": {"path": "mt_189-V.wav", "role": "vocals-full", "numerator": 1}
       }
     }
   }
 }
 ```
 
-- Incluye solo las guías elegidas para esa canción. Los numeradores son enteros no negativos; el de la base es positivo y la suma debe igualar exactamente al denominador positivo. Un término de peso cero, por ejemplo `"mt_189": {"numerator": 0}`, no necesita archivo y no se lee. Si se seleccionó una guía activa y falta, el comando falla. El operador puede corregir la configuración o ejecutar la base por separado: no se cambian pesos ni receta en silencio.
-- Cada invocación analiza solo el Mix, la base de la rama seleccionada y sus guías activas. El mismo JSON admite ambas ramas; sus pesos y guías pueden ser completamente distintos. Sin `--route`, el lote de las cuatro recetas individuales conserva su comportamiento.
+- La rama seleccionada necesita su base y exactamente las cuatro guías Core-4. Todos los numeradores deben ser enteros positivos y sumar exactamente el denominador común positivo. Si falta una contribución, hay un peso no positivo o aparece otro modelo, el consenso falla sin redistribuir pesos.
+- Cada invocación lee el Mix, la base y las cuatro guías de la rama seleccionada. La otra rama puede omitirse del JSON. Sin `--route`, sigue disponible el lote de cuatro recetas individuales.
 - Usa el mismo Mix preparado para todos los operandos de esa rama. Acepta Mix WAV o FLAC según el lector disponible; entrega las guías como WAV con el alcance semántico indicado. La CLI conserva los controles de integridad de lectura y de viabilidad numérica: 44.100 Hz, dos canales, el mismo número de frames, valores finitos, límite vigente de 100.000.000 bytes por entrada y publicación sin reemplazo. Igualdad de frames no demuestra alineación o fase.
 
 ```sh
@@ -71,4 +79,6 @@ El cálculo recorre muestras L/R por bloques en FLOAT64, con la base primero y l
 
 ## Ampliación y validación
 
-Conservar el catálogo y la aritmética separados de la elección por canción. Antes de incorporar una segunda familia, comparar primero la base con base más una única guía en un pasaje documentado; buscar en SDV pérdidas de timbre, respiraciones y colas, y en SDI restos vocales o pérdida de ataques y cuerpo. Incorporar varios auxiliares solo si aportan efectos útiles diferenciados; conservar la base si el beneficio es incierto. Las pruebas sintéticas comprueban aritmética y contratos de lectura/escritura. La escucha y el ensayo en Android siguen pendientes.
+Para una comparación futura, contrastar cada consenso completo con su receta base individual. En SDV revisar timbre vocal, respiraciones y colas; en SDI revisar restos vocales, ataques y cuerpo instrumental. Las pruebas sintéticas verifican aritmética y el formato de salida; la escucha y la ejecución en Android quedan pendientes.
+
+<!-- /coderabbit-ai-generated:v1 -->
