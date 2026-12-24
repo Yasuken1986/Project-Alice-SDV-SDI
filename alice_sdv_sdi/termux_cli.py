@@ -519,12 +519,26 @@ def _campaign(job, root, scratch):
     return 130 if interrupted else int(complete != 6)
 
 
+def _campaign_job(song_dir):
+    named = song_dir / f"{song_dir.parent.name}.json"
+    legacy = song_dir / "trabajo.json"
+    for candidate in (named, legacy):
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(
+        f'No se encontró la configuración de campaña. Se esperaba "{named}" o "{legacy}". '
+        "También puedes indicar la ruta con --job."
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "check", "run", "campaign"))
     parser.add_argument("--job", type=Path, help="JSON mapping of input roles to paths")
     parser.add_argument("--song-dir", type=Path,
-                        help="CodeRabbit_Audios directory for consensus (default job: trabajo.json)")
+                        help="CodeRabbit_Audios directory for consensus "
+                             "(campaign: <song directory name>.json, then trabajo.json; "
+                             "other modes: trabajo.json)")
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
                         help="select one recipe or experimental consensus (default: four base routes)")
     parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
@@ -552,9 +566,13 @@ def main(argv=None):
             song_dir = args.song_dir.resolve(strict=True)
             if song_dir.name != _SONG_FOLDER or not song_dir.is_dir():
                 raise ValueError("--song-dir must identify the song's CodeRabbit_Audios directory")
-        job = args.job if args.job is not None else song_dir / "trabajo.json"
+        job = args.job
         if campaign:
+            if job is None:
+                job = _campaign_job(song_dir)
             return _campaign(job, song_dir, _scratch_directory(args.output, song_dir))
+        if job is None:
+            job = song_dir / "trabajo.json"
         estimator = None
         if args.mode == "run" and method != "weighted_mean":
             from .local_consensus import block_estimator

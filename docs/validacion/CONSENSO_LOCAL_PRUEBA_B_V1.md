@@ -33,7 +33,15 @@ El método predeterminado es `weighted_mean`. También se puede elegir `median` 
 
 ## Campaña completa por canción
 
-Copia el [JSON de ejemplo](prueba-b-local.example.json) a `CodeRabbit_Audios/trabajo.json` y ajusta las rutas. Para la campaña conserva **las dos ramas y sus pesos** de la media ponderada. Mediana y Huber usan las mismas guías e ignoran esos pesos. La campaña requiere NumPy; si el Mix es FLAC, también requiere SoundFile.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:eb8beac8f3db5606b622c674ae2e19eaf6f6aa7c9a3d5050a110e9dab4d8ff3f -->
+
+Copia el [JSON de ejemplo](prueba-b-local.example.json) dentro de `CodeRabbit_Audios` con el nombre de la carpeta que la contiene. Por ejemplo, para `Tristania - Lethean River/CodeRabbit_Audios` usa `Tristania - Lethean River.json`. Con `campaign --song-dir`, si falta ese archivo se busca `trabajo.json`. Si indicas `--job`, se usa exclusivamente esa ruta.
+
+Ajusta las rutas y conserva **las dos ramas y sus pesos** de la media ponderada. Mediana y Huber usan las mismas guías e ignoran esos pesos. La campaña requiere NumPy; si el Mix es FLAC, también requiere SoundFile.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```sh
 song="/ruta/de/la/canción/CodeRabbit_Audios"

@@ -17,8 +17,10 @@ from mata.streaming import _inspect_wav
 class ConsensusCampaign(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
-        self.song = self.root / "CodeRabbit_Audios"
-        self.song.mkdir()
+        self.song = self.root / "Tristán - Río 夜" / "CodeRabbit_Audios"
+        self.song.mkdir(parents=True)
+        self.named_job = self.song / "Tristán - Río 夜.json"
+        self.legacy_job = self.song / "trabajo.json"
         self.scratch = self.root / "scratch"
         self.scratch.mkdir(mode=0o700)
         template = Path(__file__).resolve().parents[1] / "docs/validacion/prueba-b-local.example.json"
@@ -31,17 +33,23 @@ class ConsensusCampaign(unittest.TestCase):
         for filename, frame in inputs.items():
             payload = struct.pack("<ff", *frame) * 4101
             (self.song / filename).write_bytes(_header(len(payload)) + payload)
-        (self.song / "trabajo.json").write_text(json.dumps(data))
+        self.legacy_job.write_text(json.dumps(data))
 
-    def invoke(self):
+    def invoke(self, *options, expect_summary=True):
         stdout, stderr = StringIO(), StringIO()
         with redirect_stdout(stdout), redirect_stderr(stderr):
-            code = termux_cli.main(["campaign", "--song-dir", str(self.song), "--output", str(self.scratch)])
+            code = termux_cli.main(
+                ["campaign", "--song-dir", str(self.song), "--output", str(self.scratch), *options])
         self.progress = stderr.getvalue()
+        if not expect_summary:
+            self.assertEqual(stdout.getvalue(), "")
+            return code, None
         self.assertTrue(stdout.getvalue(), stderr.getvalue())
         return code, json.loads(stdout.getvalue())
 
     def test_all_six_wavs_and_manifests_and_safe_repeat(self):
+        self.legacy_job.rename(self.named_job)
+        self.legacy_job.write_text("invalid legacy JSON")
         originals = {p: p.read_bytes() for p in self.song.iterdir()}
         code, summary = self.invoke()
         self.assertEqual(code, 0)
@@ -87,6 +95,29 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertEqual({p: p.read_bytes() for p in before}, before)
         self.assertEqual({p: p.read_bytes() for p in originals}, originals)
         self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_explicit_campaign_job_takes_priority(self):
+        explicit = self.root / "elegido.json"
+        self.legacy_job.rename(explicit)
+        self.named_job.write_text("invalid named JSON")
+        self.legacy_job.write_text("invalid legacy JSON")
+        code, summary = self.invoke("--job", str(explicit))
+        self.assertEqual((code, summary["status"], summary["completed"]), (0, "COMPLETE", 6))
+        code, _ = self.invoke("--job", str(self.root / "missing.json"), expect_summary=False)
+        self.assertEqual(code, 1)
+        self.assertIn(str(self.root / "missing.json"), self.progress)
+
+    def test_missing_campaign_job_lists_both_paths_without_creating_results(self):
+        self.legacy_job.unlink()
+        # An output-style manifest is never considered a campaign configuration.
+        (self.song / f"{self.song.parent.name}_[SDV].json").write_text("{}")
+        before = set(self.song.iterdir())
+        code, _ = self.invoke(expect_summary=False)
+        self.assertEqual(code, 1)
+        self.assertIn(str(self.named_job), self.progress)
+        self.assertIn(str(self.legacy_job), self.progress)
+        self.assertIn("--job", self.progress)
+        self.assertEqual(set(self.song.iterdir()), before)
 
     def test_missing_sdi_guide_keeps_sdv_and_records_errors(self):
         (self.song / "mt_171-V.wav").unlink()
