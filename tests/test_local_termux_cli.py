@@ -33,10 +33,10 @@ class LocalCLI(unittest.TestCase):
         body = struct.pack("<ff", left, right) * frames
         self.paths[sid].write_bytes(_header(len(body)) + body)
 
-    def invoke(self, mode):
+    def invoke(self, mode, *options):
         return subprocess.run(
             [sys.executable, "-S", "-m", "alice_sdv_sdi.termux_cli", mode,
-             "--job", str(self.job), "--output", str(self.output)],
+             "--job", str(self.job), "--output", str(self.output), *options],
             capture_output=True, text=True, timeout=20,
         )
 
@@ -73,6 +73,55 @@ class LocalCLI(unittest.TestCase):
         self.assertEqual({p.name: p.read_bytes() for p in self.output.iterdir()}, outputs)
         self.assertEqual({sid: path.read_bytes() for sid, path in self.paths.items()}, before)
 
+    def test_each_recipe_runs_with_only_its_operands(self):
+        cases = (
+            ("rr-b", ("rr_b",), "SDV", (6, -7)),
+            ("rr-a-minus-d", ("rr_a", "rr_d"), "SDV", (5, -6)),
+            ("k-e", ("k_e",), "SDI", (5, -2)),
+            ("k-c-plus-d", ("k_c", "k_d"), "SDI", (2, -3)),
+        )
+        for route, stems, branch, expected in cases:
+            with self.subTest(route=route):
+                sources = ("mix", *stems)
+                self.job.write_text(json.dumps({sid: self.paths[sid].name for sid in sources}))
+                before = set(self.output.iterdir())
+                result = self.invoke("run", "--route", route)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                report = json.loads(result.stdout.splitlines()[0])
+                self.assertEqual(set(report["routes"]), {route})
+                self.assertEqual(set(report["inputs"]), set(sources))
+                target = self.output / f"{branch}_{route}.wav"
+                self.assertEqual(set(self.output.iterdir()) - before, {target})
+                frames = []
+                observed = read_audio(target, lambda block: frames.extend(block.frames()))
+                self.assertEqual((observed.info.subtype, observed.info.sample_rate,
+                                  observed.info.channels), ("FLOAT", 44100, 2))
+                self.assertEqual(frames, [expected] * self.frames)
+
+    def test_shared_job_ignores_unselected_inputs_and_outputs(self):
+        self.paths["rr_a"].unlink()
+        self.paths["k_c"].unlink()
+        self.write("k_e", float("nan"), -8)
+        first = self.invoke("run", "--route", "rr-b")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        sdv = self.output / "SDV_rr-b.wav"
+        prior = sdv.read_bytes()
+        self.write("k_e", 3, -8)
+        self.paths["rr_b"].unlink()
+        second = self.invoke("run", "--route", "k-e")
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(sdv.read_bytes(), prior)
+        self.assertEqual({p.name for p in self.output.iterdir()}, {"SDV_rr-b.wav", "SDI_k-e.wav"})
+
+    def test_missing_operand_and_multiple_selections_do_not_fall_back(self):
+        self.job.write_text(json.dumps({sid: self.paths[sid].name for sid in ("mix", "rr_b", "k_e", "k_c")}))
+        missing = self.invoke("run", "--route", "k-c-plus-d")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("k-c-plus-d: missing required inputs: k_d", missing.stderr)
+        multiple = self.invoke("run", "--route", "rr-b", "--route", "k-e")
+        self.assertEqual(multiple.returncode, 2)
+        self.assertFalse(list(self.output.iterdir()))
+
     def test_flac_mix_preserves_stereo_arithmetic(self):
         import soundfile
 
@@ -102,8 +151,8 @@ class LocalCLI(unittest.TestCase):
     def test_changed_source_is_rejected_and_temporaries_removed(self):
         original = termux_cli._prepare
 
-        def changed(job):
-            plan = original(job)
+        def changed(job, route):
+            plan = original(job, route)
             self.write("rr_b", 1, -1)
             return plan
 

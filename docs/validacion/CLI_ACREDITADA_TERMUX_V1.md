@@ -50,9 +50,39 @@ python -m alice_sdv_sdi.termux_cli run --job "$job" --output "$out"
 
 El cálculo es secuencial y los snapshots por ruta se guardan en disco. Reserva espacio para los cuatro WAV y los temporales de la ruta más grande. El destino debe ser un directorio privado de Termux; se comprueba que ninguno de los cuatro nombres exista antes de calcular y la publicación de cada archivo es atómica y sin reemplazo. Si falla una ruta, se limpia su temporal y las salidas anteriores ya publicadas se conservan. Se escribe WAV IEEE Float32 estéreo L/R a 44.100 Hz, sin normalización ni otros efectos.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8a815a961fd5384d465ec76a1c114f839ef3a2cf18a16f73ad8851dfbf6784e8 -->
+
+## Generar una sola receta
+
+Usa `--route` en `prepare`, `check` o `run` para elegir una receta por invocación. Puedes reutilizar el JSON de siete entradas: la CLI no consulta las rutas de las demás recetas. También puedes usar un JSON reducido con `mix` y las claves de la fila correspondiente.
+
+| Rama | Valor de `--route` | Entradas además de `mix` |
+|---|---|---|
+| SDV, base | `rr-b` | `rr_b` |
+| SDV, alternativa | `rr-a-minus-d` | `rr_a`, `rr_d` |
+| SDI, base | `k-e` | `k_e` |
+| SDI, alternativa | `k-c-plus-d` | `k_c`, `k_d` |
+
+Por ejemplo, para generar las dos bases por separado en el mismo directorio privado:
+
+```sh
+job="$HOME/alice-termux/trabajo.json"
+out=$(mktemp -d "$HOME/alice-sdv-sdi.XXXXXX")
+python -m alice_sdv_sdi.termux_cli run --route rr-b --job "$job" --output "$out"
+python -m alice_sdv_sdi.termux_cli run --route k-e --job "$job" --output "$out"
+```
+
+Cada invocación evalúa solo la receta elegida y deja intacta la salida de la otra rama. Si falta un operando de la receta elegida, el comando falla y lo identifica; no cambia de receta automáticamente. Sin `--route` sigue disponible el lote de cuatro resultados.
+
+La selección es del operador: B y E son las bases V1; las relaciones A−D y C+D son alternativas explícitas. Esta vía local no aplica fusiones entre candidatos ni pesos automáticos. El [plan V1](../diseno_motores_adaptativos/PLAN_MOTOR_OPERATIVO_SDV_SDI_V1.md) delimita esas cuatro recetas, y los consensos entre candidatos siguen fuera de esta vía.
+
 ## Qué verifican los controles
 
-MATA comprueba formato, estereofonía, frecuencia de 44.100 Hz, formato de muestras compatible, finitud e integridad de lectura. Se exige el mismo número de frames entre las siete fuentes y SHA-256 coincidente al fijar los bytes de cada snapshot. El ejecutor coteja la continuidad e identidad de cada bloque y empareja el frame de índice N con el de índice N. Conserva el orden L/R del contenedor; un WAV extensible debe identificar sus posiciones correctamente.
+MATA comprueba formato, estereofonía, frecuencia de 44.100 Hz, formato de muestras compatible, finitud e integridad de lectura. Se exige el mismo número de frames entre las entradas de la ejecución y SHA-256 coincidente al fijar los bytes de cada snapshot. El ejecutor coteja la continuidad e identidad de cada bloque y empareja el frame de índice N con el de índice N. Conserva el orden L/R del contenedor; un WAV extensible debe identificar sus posiciones correctamente.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 **La procedencia es declarada por el usuario.** No se verifica si las señales están alineadas acústicamente, si tienen la polaridad o fase adecuadas, ni si el contenido se asignó al canal físico correcto. Si las señales sufrieron retrasos, cambios de fase o inversión de canales, la resta puede dar un resultado distinto aunque las cabeceras coincidan. La CLI no corrige desplazamientos ni afirma calidad de separación.
 

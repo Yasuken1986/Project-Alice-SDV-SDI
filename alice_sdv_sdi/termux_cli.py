@@ -1,4 +1,4 @@
-"""Local SDV/SDI from seven explicitly selected audio files."""
+"""Generate local SDV/SDI with one explicit V1 recipe or the full V1 batch."""
 import argparse
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
@@ -67,17 +67,24 @@ def _unique(pairs):
     return data
 
 
-def _prepare(job):
+def _prepare(job, route=None):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
     if len(raw) > 65_536:
         raise ValueError("job JSON exceeds 65536 bytes")
     data = json.loads(raw, object_pairs_hook=_unique)
-    if type(data) is not dict or data.keys() != _INPUTS:
-        raise ValueError("job must contain exactly: " + ", ".join(sorted(_INPUTS)))
+    selected = _ROUTE_INPUTS if route is None else {route: _ROUTE_INPUTS[route]}
+    required = {"mix", *(sid for slots in selected.values() for sid in slots.values())}
+    if type(data) is not dict or data.keys() - _INPUTS:
+        raise ValueError("job must map known input roles: " + ", ".join(sorted(_INPUTS)))
+    if missing := required - data.keys():
+        scope = route if route is not None else "full batch"
+        raise ValueError(f"{scope}: missing required inputs: " + ", ".join(sorted(missing)))
 
     paths, artifacts, infos, identities = {}, {}, {}, set()
     for sid, value in data.items():
+        if sid not in required:
+            continue
         if type(value) is not str or not value.strip():
             raise ValueError(f"{sid}: expected a file path")
         path = (job.parent / value).resolve(strict=True)
@@ -107,7 +114,7 @@ def _prepare(job):
     run = uuid4().hex
     mix = artifacts["mix"]
     routes = {}
-    for name, slots in _ROUTE_INPUTS.items():
+    for name, slots in selected.items():
         recipe = next(r for r in RECIPES if r.id == name)
         terms = tuple(graph.Operand(artifacts[slots[slot]], sign)
                       for slot, sign, _ in recipe.terms)
@@ -125,12 +132,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "check", "run"))
     parser.add_argument("--job", type=Path, required=True, help="JSON mapping of input roles to paths")
+    parser.add_argument("--route", choices=tuple(_ROUTE_INPUTS), action="append",
+                        help="select one V1 recipe (default: full four-route batch)")
     parser.add_argument("--output", type=Path, help="existing private output directory for run")
     args = parser.parse_args(argv)
+    if args.route is not None and len(args.route) != 1:
+        parser.error("select one recipe per invocation")
     if args.mode == "run" and args.output is None:
         parser.error("--output is required for run")
     try:
-        routes, paths, artifacts, infos = _prepare(args.job)
+        routes, paths, artifacts, infos = _prepare(args.job, args.route[0] if args.route else None)
         report = {
             "status": "LOCAL_CHECKS_PASSED",
             "provenance": "USER_DECLARED",
