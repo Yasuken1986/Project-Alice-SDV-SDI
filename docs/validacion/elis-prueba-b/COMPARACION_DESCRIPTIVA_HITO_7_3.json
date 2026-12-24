@@ -1,0 +1,5389 @@
+{
+  "schema": "alice-elis-descriptor-comparison-v1",
+  "song_id": "Elis - Die Stadt",
+  "input_report": {
+    "path": "/tmp/elis-h73-input.json",
+    "sha256": "e1877697b348363076d5a1d89b4b4b0b0883317110d6022650826e58b8af22eb"
+  },
+  "source_documents": {
+    "dossier": {
+      "path": "docs/validacion/elis-prueba-b/dossier-integrado.json",
+      "sha256": "bb8a8a27b92035f68e213af9dd163a882f1c0ad84dd905b23478d82cfc492bd7"
+    },
+    "review": {
+      "path": "evidencia/elis/elis-prueba-b-revision-tecnica.json",
+      "sha256": "db738902870f18080ee5bae3550d8dba35cc1013defb19bbc3f1cd9566f1057b"
+    },
+    "inventory": {
+      "path": "evidencia/elis/inventario_tecnico_elis.json",
+      "sha256": "bc4e202f76e1c3844cd166981a3b338d01f82e0f694c974aa3022bfff3e11903"
+    },
+    "characterization": {
+      "path": "evidencia/elis/MATA_caracterizacion_Elis.json",
+      "sha256": "69256ffb15ee23183f168a7e451e72f49e0592414c86c3b1d2924785d19ab306"
+    },
+    "summary": {
+      "path": "evidencia/elis/MATA_RESUMEN_Elis.json",
+      "sha256": "af1120d7f19ac257883089d6702ab3c74c24f0f1ad880b77b5ea688d5453b1f4"
+    },
+    "csv": {
+      "path": "evidencia/elis/MATA_tramos_Elis.csv",
+      "sha256": "6ee9609bf2ec0ee5b17d9c4372804f4dbdf5f4b460f6d8e435dfdd511eb1f4a1"
+    }
+  },
+  "branches": {
+    "SDV": {
+      "decision": "ABSTAIN",
+      "reference": {
+        "source_id": "rr_b",
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_instrum_[B].wav",
+        "sha256": "027b8ed1091dc8931754b4eae4e342d63145ce933498fdcc03d9e258428f7582",
+        "provenance": {
+          "provider": "MVSEP",
+          "model": null,
+          "pass_id": null,
+          "status": "ROLE_DECLARED"
+        },
+        "dossier_pointer": "/base/SDV/stems/B",
+        "semantics_confirmed": false,
+        "geometry": {
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 11411904,
+          "subtype": "FLOAT"
+        },
+        "model_id": "mt_9"
+      },
+      "auxiliaries": {
+        "mt_171": {
+          "source_id": "bs-roformer-124:instrumental",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+          "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/bs-roformer-124/instrumental",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "instrumental",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.04609472706205854,
+              "auxiliary_value": 0.04611415862857351,
+              "auxiliary_minus_reference": 1.943156651496719e-05
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00027631989003396436,
+              "auxiliary_value": 0.00014731136604991934,
+              "auxiliary_minus_reference": -0.00012900852398404502
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00025693106994398405,
+              "auxiliary_value": 0.00011556982442130252,
+              "auxiliary_minus_reference": -0.0001413612455226815
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1326059.7482891702,
+              "auxiliary_value": 1318597.0102677823,
+              "auxiliary_minus_reference": -7462.738021387951
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 952468.8195762432,
+              "auxiliary_value": 947583.2138777866,
+              "auxiliary_minus_reference": -4885.605698456522
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1209197.7460553225,
+              "auxiliary_value": 1202345.8512578206,
+              "auxiliary_minus_reference": -6851.894797501853
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 315159.92759555497,
+              "auxiliary_value": 312888.2168843749,
+              "auxiliary_minus_reference": -2271.710711180058
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3408807615698794,
+              "auxiliary_value": 0.3399202116978316,
+              "auxiliary_minus_reference": -0.0009605498720478001
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.2888991931079901,
+              "auxiliary_value": 0.2881572989134911,
+              "auxiliary_minus_reference": -0.0007418941944989932
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3255139534219081,
+              "auxiliary_value": 0.32459038406927515,
+              "auxiliary_minus_reference": -0.0009235693526329358
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1661829412482627,
+              "auxiliary_value": 0.16558292471838387,
+              "auxiliary_minus_reference": -0.0006000165298788163
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.3679825067520142,
+              "auxiliary_value": 1.348280668258667,
+              "auxiliary_minus_reference": -0.019701838493347168
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2674583196640015,
+              "auxiliary_value": 1.3138141632080078,
+              "auxiliary_minus_reference": 0.04635584354400635
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.24862163176616744,
+              "auxiliary_value": 0.24823110563892964,
+              "auxiliary_minus_reference": -0.0003905261272378058
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5032916987210856,
+              "auxiliary_value": 0.5040740346129614,
+              "auxiliary_minus_reference": 0.0007823358918758183
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_4": {
+          "source_id": "mel-band-roformer:instrumental",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+          "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/mel-band-roformer/instrumental",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "instrumental",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.04609472706205854,
+              "auxiliary_value": 0.046284450398559135,
+              "auxiliary_minus_reference": 0.00018972333650059403
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00027631989003396436,
+              "auxiliary_value": 0.00026990562327600066,
+              "auxiliary_minus_reference": -6.414266757963697e-06
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00025693106994398405,
+              "auxiliary_value": 0.0002632350880276703,
+              "auxiliary_minus_reference": 6.3040180836862404e-06
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1326059.7482891702,
+              "auxiliary_value": 1344557.5205589212,
+              "auxiliary_minus_reference": 18497.772269750945
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 952468.8195762432,
+              "auxiliary_value": 962700.5030282132,
+              "auxiliary_minus_reference": 10231.683451969991
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1209197.7460553225,
+              "auxiliary_value": 1225599.2280131166,
+              "auxiliary_minus_reference": 16401.481957794167
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 315159.92759555497,
+              "auxiliary_value": 322377.8712569237,
+              "auxiliary_minus_reference": 7217.943661368743
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3408807615698794,
+              "auxiliary_value": 0.3432500730231033,
+              "auxiliary_minus_reference": 0.002369311453223888
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.2888991931079901,
+              "auxiliary_value": 0.290446765608749,
+              "auxiliary_minus_reference": 0.0015475725007588759
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3255139534219081,
+              "auxiliary_value": 0.3277141431089893,
+              "auxiliary_minus_reference": 0.0022001896870811888
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1661829412482627,
+              "auxiliary_value": 0.16807516907429113,
+              "auxiliary_minus_reference": 0.0018922278260284364
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.3679825067520142,
+              "auxiliary_value": 1.3537567853927612,
+              "auxiliary_minus_reference": -0.01422572135925293
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2674583196640015,
+              "auxiliary_value": 1.3725647926330566,
+              "auxiliary_minus_reference": 0.10510647296905518
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.24862163176616744,
+              "auxiliary_value": 0.250862420306665,
+              "auxiliary_minus_reference": 0.002240788540497557
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5032916987210856,
+              "auxiliary_value": 0.49880973350050184,
+              "auxiliary_minus_reference": -0.00448196522058375
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_163": {
+          "source_id": "bs-polarformer:instrumental",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+          "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/bs-polarformer/instrumental",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "instrumental",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.04609472706205854,
+              "auxiliary_value": 0.04590916572595327,
+              "auxiliary_minus_reference": -0.00018556133610526937
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00027631989003396436,
+              "auxiliary_value": 0.000197142441484813,
+              "auxiliary_minus_reference": -7.917744854915134e-05
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00025693106994398405,
+              "auxiliary_value": 0.00018156057985815947,
+              "auxiliary_minus_reference": -7.537049008582458e-05
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1326059.7482891702,
+              "auxiliary_value": 1320791.0348230766,
+              "auxiliary_minus_reference": -5268.713466093643
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 952468.8195762432,
+              "auxiliary_value": 949609.7840596227,
+              "auxiliary_minus_reference": -2859.035516620497
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1209197.7460553225,
+              "auxiliary_value": 1204841.3587057267,
+              "auxiliary_minus_reference": -4356.387349595781
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 315159.92759555497,
+              "auxiliary_value": 313206.4127039731,
+              "auxiliary_minus_reference": -1953.5148915818427
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3408807615698794,
+              "auxiliary_value": 0.340202892194759,
+              "auxiliary_minus_reference": -0.0006778693751203768
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.2888991931079901,
+              "auxiliary_value": 0.28846527138697164,
+              "auxiliary_minus_reference": -0.00043392172101847093
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3255139534219081,
+              "auxiliary_value": 0.32492705835117064,
+              "auxiliary_minus_reference": -0.0005868950707374476
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1661829412482627,
+              "auxiliary_value": 0.16566709919830835,
+              "auxiliary_minus_reference": -0.0005158420499543348
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.3679825067520142,
+              "auxiliary_value": 1.3487318754196167,
+              "auxiliary_minus_reference": -0.01925063133239746
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2674583196640015,
+              "auxiliary_value": 1.332054853439331,
+              "auxiliary_minus_reference": 0.06459653377532959
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.24862163176616744,
+              "auxiliary_value": 0.24802216942312993,
+              "auxiliary_minus_reference": -0.0005994623430375101
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5032916987210856,
+              "auxiliary_value": 0.5044875835835053,
+              "auxiliary_minus_reference": 0.0011958848624197271
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_189": {
+          "source_id": "subroformer:instrumental",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+          "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "instrumental",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/subroformer/instrumental",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "instrumental",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.04609472706205854,
+              "auxiliary_value": 0.04623345941502434,
+              "auxiliary_minus_reference": 0.000138732352965798
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00027631989003396436,
+              "auxiliary_value": 0.0005253796410942854,
+              "auxiliary_minus_reference": 0.000249059751060321
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00025693106994398405,
+              "auxiliary_value": 0.00046238408835210177,
+              "auxiliary_minus_reference": 0.00020545301840811772
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1326059.7482891702,
+              "auxiliary_value": 1321011.37364153,
+              "auxiliary_minus_reference": -5048.3746476401575
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 952468.8195762432,
+              "auxiliary_value": 949316.564780682,
+              "auxiliary_minus_reference": -3152.2547955611954
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1209197.7460553225,
+              "auxiliary_value": 1204259.371150251,
+              "auxiliary_minus_reference": -4938.374905071454
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 315159.92759555497,
+              "auxiliary_value": 313318.8076145324,
+              "auxiliary_minus_reference": -1841.1199810225517
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3408807615698794,
+              "auxiliary_value": 0.3402312679087513,
+              "auxiliary_minus_reference": -0.0006494936611280977
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.2888991931079901,
+              "auxiliary_value": 0.2884207319820994,
+              "auxiliary_minus_reference": -0.00047846112589072787
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.3255139534219081,
+              "auxiliary_value": 0.324848572356012,
+              "auxiliary_minus_reference": -0.0006653810658960868
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1661829412482627,
+              "auxiliary_value": 0.16569682156009685,
+              "auxiliary_minus_reference": -0.00048611968816583695
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.3679825067520142,
+              "auxiliary_value": 1.3526978492736816,
+              "auxiliary_minus_reference": -0.01528465747833252
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2674583196640015,
+              "auxiliary_value": 1.3421086072921753,
+              "auxiliary_minus_reference": 0.07465028762817383
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.24862163176616744,
+              "auxiliary_value": 0.24814670526786195,
+              "auxiliary_minus_reference": -0.0004749264983054946
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5032916987210856,
+              "auxiliary_value": 0.5042457987217615,
+              "auxiliary_minus_reference": 0.0009541000006758615
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_81": {
+          "status": "NOT_AVAILABLE",
+          "role": "instrumental",
+          "reason": "no published Elis output in Hito 7.2"
+        }
+      }
+    },
+    "SDI": {
+      "decision": "ABSTAIN",
+      "reference": {
+        "source_id": "k_e",
+        "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-full_[E].wav",
+        "sha256": "1dd1463fb8d3470ad20378d30d05d9310e3183b6d33956df8221aa451e6dac69",
+        "provenance": {
+          "provider": "MVSEP",
+          "model": null,
+          "pass_id": null,
+          "status": "ROLE_DECLARED"
+        },
+        "dossier_pointer": "/base/SDI/stems/E",
+        "semantics_confirmed": false,
+        "geometry": {
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 11411904,
+          "subtype": "FLOAT"
+        },
+        "model_id": "mt_8"
+      },
+      "auxiliaries": {
+        "mt_171": {
+          "source_id": "bs-roformer-124:vocals",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+          "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-Roformer 124 bands",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_171",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/bs-roformer-124/vocals",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "vocals",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.020269740354550734,
+              "auxiliary_value": 0.019194329000298667,
+              "auxiliary_minus_reference": -0.001075411354252067
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0003882409336072601,
+              "auxiliary_value": 0.0005172356318055596,
+              "auxiliary_minus_reference": 0.00012899469819829947
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00033831695242333266,
+              "auxiliary_value": 0.00047963219654174297,
+              "auxiliary_minus_reference": 0.0001413152441184103
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 363432.82471942564,
+              "auxiliary_value": 375146.0016226391,
+              "auxiliary_minus_reference": 11713.176903213433
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 283927.59636329784,
+              "auxiliary_value": 292488.6763092052,
+              "auxiliary_minus_reference": 8561.079945907346
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 348992.1553512961,
+              "auxiliary_value": 361015.8684902178,
+              "auxiliary_minus_reference": 12023.713138921652
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 72284.8936716581,
+              "auxiliary_value": 75592.25874681455,
+              "auxiliary_minus_reference": 3307.3650751564564
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.17845676664582294,
+              "auxiliary_value": 0.1813097279306843,
+              "auxiliary_minus_reference": 0.0028529612848613717
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.15773379346318156,
+              "auxiliary_value": 0.1600941540799145,
+              "auxiliary_minus_reference": 0.0023603606167329483
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1748754228779041,
+              "auxiliary_value": 0.1778623766100452,
+              "auxiliary_minus_reference": 0.0029869537321410844
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0795874735362459,
+              "auxiliary_value": 0.0813878557110147,
+              "auxiliary_minus_reference": 0.0018003821747687998
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2204539775848389,
+              "auxiliary_value": 1.256644606590271,
+              "auxiliary_minus_reference": 0.03619062900543213
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.1295385360717773,
+              "auxiliary_value": 1.1371461153030396,
+              "auxiliary_minus_reference": 0.007607579231262207
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.20292633103506455,
+              "auxiliary_value": 0.20536857942753775,
+              "auxiliary_minus_reference": 0.002442248392473201
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5942694319488303,
+              "auxiliary_value": 0.589371419924217,
+              "auxiliary_minus_reference": -0.004898012024613263
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_4": {
+          "source_id": "mel-band-roformer:vocals",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+          "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "Mel-Band v2024.10",
+            "checkpoint": null,
+            "version": "2024.10",
+            "config_sha256": null,
+            "model_id": "mt_4",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/mel-band-roformer/vocals",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "vocals",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.020269740354550734,
+              "auxiliary_value": 0.02010615070197281,
+              "auxiliary_minus_reference": -0.00016358965257792443
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0003882409336072601,
+              "auxiliary_value": 0.00039464137596584227,
+              "auxiliary_minus_reference": 6.4004423585821576e-06
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00033831695242333266,
+              "auxiliary_value": 0.00033196693610716954,
+              "auxiliary_minus_reference": -6.35001631616312e-06
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 363432.82471942564,
+              "auxiliary_value": 354516.4256161657,
+              "auxiliary_minus_reference": -8916.399103259959
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 283927.59636329784,
+              "auxiliary_value": 279844.7891677149,
+              "auxiliary_minus_reference": -4082.807195582951
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 348992.1553512961,
+              "auxiliary_value": 340541.48648878495,
+              "auxiliary_minus_reference": -8450.668862511171
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 72284.8936716581,
+              "auxiliary_value": 67684.16688438941,
+              "auxiliary_minus_reference": -4600.726787268679
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.17845676664582294,
+              "auxiliary_value": 0.17625405855365184,
+              "auxiliary_minus_reference": -0.0022027080921711018
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.15773379346318156,
+              "auxiliary_value": 0.15659560084082652,
+              "auxiliary_minus_reference": -0.0011381926223550387
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1748754228779041,
+              "auxiliary_value": 0.17274518817142706,
+              "auxiliary_minus_reference": -0.002130234706477052
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0795874735362459,
+              "auxiliary_value": 0.07701307936822133,
+              "auxiliary_minus_reference": -0.002574394168024574
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2204539775848389,
+              "auxiliary_value": 1.2006521224975586,
+              "auxiliary_minus_reference": -0.019801855087280273
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.1295385360717773,
+              "auxiliary_value": 1.0799177885055542,
+              "auxiliary_minus_reference": -0.049620747566223145
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.20292633103506455,
+              "auxiliary_value": 0.19475835237810132,
+              "auxiliary_minus_reference": -0.008167978656963226
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5942694319488303,
+              "auxiliary_value": 0.6106067288323949,
+              "auxiliary_minus_reference": 0.016337296883564556
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_163": {
+          "source_id": "bs-polarformer:vocals",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+          "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "BS-PolarFormer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_163",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/bs-polarformer/vocals",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "vocals",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.020269740354550734,
+              "auxiliary_value": 0.01984686998401943,
+              "auxiliary_minus_reference": -0.00042287037053130236
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0003882409336072601,
+              "auxiliary_value": 0.0004674045579036514,
+              "auxiliary_minus_reference": 7.916362429639126e-05
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00033831695242333266,
+              "auxiliary_value": 0.00041364144531292853,
+              "auxiliary_minus_reference": 7.532449288959588e-05
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 363432.82471942564,
+              "auxiliary_value": 375101.8067268482,
+              "auxiliary_minus_reference": 11668.982007422543
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 283927.59636329784,
+              "auxiliary_value": 292195.3276186256,
+              "auxiliary_minus_reference": 8267.731255327759
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 348992.1553512961,
+              "auxiliary_value": 360502.3663442049,
+              "auxiliary_minus_reference": 11510.210992908746
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 72284.8936716581,
+              "auxiliary_value": 75606.75891656269,
+              "auxiliary_minus_reference": 3321.8652449045912
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.17845676664582294,
+              "auxiliary_value": 0.1812990478214639,
+              "auxiliary_minus_reference": 0.0028422811756409483
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.15773379346318156,
+              "auxiliary_value": 0.1600138514980421,
+              "auxiliary_minus_reference": 0.0022800580348605326
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1748754228779041,
+              "auxiliary_value": 0.17773583755642236,
+              "auxiliary_minus_reference": 0.002860414678518247
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0795874735362459,
+              "auxiliary_value": 0.08139566127969651,
+              "auxiliary_minus_reference": 0.0018081877434506094
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2204539775848389,
+              "auxiliary_value": 1.2361583709716797,
+              "auxiliary_minus_reference": 0.01570439338684082
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.1295385360717773,
+              "auxiliary_value": 1.1157922744750977,
+              "auxiliary_minus_reference": -0.013746261596679688
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.20292633103506455,
+              "auxiliary_value": 0.20556370310131247,
+              "auxiliary_minus_reference": 0.0026373720662479228
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5942694319488303,
+              "auxiliary_value": 0.5889886060132297,
+              "auxiliary_minus_reference": -0.0052808259356006415
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_189": {
+          "source_id": "subroformer:vocals",
+          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+          "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
+          "provenance": {
+            "status": "PARTIAL",
+            "pass_id": null,
+            "provider": "MVSEP",
+            "model": "SubRoformer",
+            "checkpoint": null,
+            "version": null,
+            "config_sha256": null,
+            "model_id": "mt_189",
+            "slot": "vocals",
+            "semantics_ref": null
+          },
+          "dossier_pointer": "/support/subroformer/vocals",
+          "semantics_confirmed": false,
+          "geometry": {
+            "sample_rate": 44100,
+            "channels": 2,
+            "frames": 11411904,
+            "subtype": "FLOAT"
+          },
+          "role": "vocals",
+          "matrix": [
+            {
+              "reference": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 12,
+                "method": "balance",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.020269740354550734,
+              "auxiliary_value": 0.020470461345959718,
+              "auxiliary_minus_reference": 0.00020072099140898414
+            },
+            {
+              "reference": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 3,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0003882409336072601,
+              "auxiliary_value": 0.00013850794598610375,
+              "auxiliary_minus_reference": -0.00024973298762115637
+            },
+            {
+              "reference": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 7,
+                "method": "dc",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.00033831695242333266,
+              "auxiliary_value": 0.00013227844334585834,
+              "auxiliary_minus_reference": -0.00020603850907747432
+            },
+            {
+              "reference": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 0,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 363432.82471942564,
+              "auxiliary_value": 371367.1841583991,
+              "auxiliary_minus_reference": 7934.359438973479
+            },
+            {
+              "reference": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 8,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 283927.59636329784,
+              "auxiliary_value": 289893.2828158681,
+              "auxiliary_minus_reference": 5965.686452570255
+            },
+            {
+              "reference": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 4,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 348992.1553512961,
+              "auxiliary_value": 356468.06090803945,
+              "auxiliary_minus_reference": 7475.905556743324
+            },
+            {
+              "reference": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 10,
+                "method": "energy",
+                "version": "1",
+                "unit": "amplitude²·frame",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 72284.8936716581,
+              "auxiliary_value": 74024.33971709145,
+              "auxiliary_minus_reference": 1739.4460454333603
+            },
+            {
+              "reference": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 15,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "auxiliary": {
+                "observation_index": 16,
+                "method": "mean_periodogram",
+                "version": "1",
+                "unit": "amplitude²/Hz",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": {
+                  "config": {
+                    "window_frames": 2048,
+                    "hop_frames": 1024,
+                    "fft_frames": 2048,
+                    "window": "sine",
+                    "bands": []
+                  },
+                  "sample_rate_hz": 44100,
+                  "step_hz": 21.533203125,
+                  "region_origin_frame": 0,
+                  "windows": 11144,
+                  "last_window_frames": 1472
+                }
+              },
+              "status": "NOT_COMPARABLE",
+              "reason": "matching grid; vector comparison omitted from this scalar report"
+            },
+            {
+              "reference": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 1,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.17845676664582294,
+              "auxiliary_value": 0.18039425710091722,
+              "auxiliary_minus_reference": 0.0019374904550942817
+            },
+            {
+              "reference": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 9,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "M",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.15773379346318156,
+              "auxiliary_value": 0.1593822749179088,
+              "auxiliary_minus_reference": 0.0016484814547272353
+            },
+            {
+              "reference": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 5,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.1748754228779041,
+              "auxiliary_value": 0.1767385375536276,
+              "auxiliary_minus_reference": 0.0018631146757234762
+            },
+            {
+              "reference": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 11,
+                "method": "rms",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.0795874735362459,
+              "auxiliary_value": 0.08053936781328003,
+              "auxiliary_minus_reference": 0.0009518942770341265
+            },
+            {
+              "reference": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 2,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "L",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.2204539775848389,
+              "auxiliary_value": 1.2416441440582275,
+              "auxiliary_minus_reference": 0.021190166473388672
+            },
+            {
+              "reference": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 6,
+                "method": "sample_peak",
+                "version": "1",
+                "unit": "amplitude",
+                "channel": "R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 1.1295385360717773,
+              "auxiliary_value": 1.1390115022659302,
+              "auxiliary_minus_reference": 0.009472966194152832
+            },
+            {
+              "reference": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 13,
+                "method": "side_fraction",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "M/S",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.20292633103506455,
+              "auxiliary_value": 0.20340960462937507,
+              "auxiliary_minus_reference": 0.00048327359431052375
+            },
+            {
+              "reference": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "auxiliary": {
+                "observation_index": 14,
+                "method": "uncentered_correlation",
+                "version": "1",
+                "unit": "ratio",
+                "channel": "L/R",
+                "region": {
+                  "name": "song",
+                  "start": 0,
+                  "end": 11411904
+                },
+                "band": null,
+                "grid": null
+              },
+              "status": "DESCRIPTIVE_ONLY",
+              "reference_value": 0.5942694319488303,
+              "auxiliary_value": 0.5933051129907112,
+              "auxiliary_minus_reference": -0.0009643189581191036
+            }
+          ],
+          "counts": {
+            "DESCRIPTIVE_ONLY": 15,
+            "NOT_COMPARABLE": 2
+          },
+          "status": "DESCRIPTIVE_ONLY",
+          "reason": null
+        },
+        "mt_81": {
+          "status": "NOT_AVAILABLE",
+          "role": "vocals",
+          "reason": "no published Elis output in Hito 7.2"
+        }
+      }
+    }
+  },
+  "evidence": {
+    "descriptors": "DECLARED_REAL",
+    "operational": "NOT_ACCREDITED",
+    "temporal_correspondence": "NOT_VERIFIED"
+  },
+  "limitations": [
+    "differences describe saved observations, not residual signal, bleed or quality",
+    "matching measurement settings do not confirm source semantics or alignment",
+    "no spectral vectors expanded or subtracted"
+  ],
+  "execution_authorized": false,
+  "generation_authorized": false,
+  "audio_written": false
+}
