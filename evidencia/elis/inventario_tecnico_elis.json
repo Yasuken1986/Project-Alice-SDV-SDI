@@ -1,0 +1,615 @@
+{
+  "directorio": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios",
+  "cantidad_archivos": 19,
+  "metodo": "lectura por bloques; sin modificar audio",
+  "archivos": [
+    {
+      "archivo": "Elis - Die Stadt.flac",
+      "bytes": 34218604,
+      "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
+      "formato": "FLAC",
+      "subtipo": "PCM_16",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.3946429797708997,
+        0.37851679792132026
+      ],
+      "peak_por_canal": [
+        1.0,
+        1.0
+      ],
+      "rms_dbfs_por_canal": [
+        -8.075912367441035,
+        -8.438296849954034
+      ],
+      "peak_dbfs_por_canal": [
+        0.0,
+        0.0
+      ],
+      "crest_factor_db_por_canal": [
+        8.075912367441035,
+        8.438296849954034
+      ],
+      "correlacion_LR": 0.5090102856800137
+    },
+    {
+      "archivo": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-back_[C].wav",
+      "bytes": 45647660,
+      "sha256": "09625dd2dc0c15a1ec9c8c1461d419cae66cdeaf6243bdb8731af2e6fcc79473",
+      "formato": "WAV",
+      "subtipo": "PCM_16",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.10705293065341763,
+        0.10391425354250816
+      ],
+      "peak_por_canal": [
+        0.93035888671875,
+        0.951568603515625
+      ],
+      "rms_dbfs_por_canal": [
+        -19.40802878146166,
+        -19.666497555055994
+      ],
+      "peak_dbfs_por_canal": [
+        -0.6269897933155724,
+        -0.431197914134219
+      ],
+      "crest_factor_db_por_canal": [
+        18.781038988146086,
+        19.235299640921774
+      ],
+      "correlacion_LR": 0.021127694418732718
+    },
+    {
+      "archivo": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-full_[E].wav",
+      "bytes": 91295320,
+      "sha256": "1dd1463fb8d3470ad20378d30d05d9310e3183b6d33956df8221aa451e6dac69",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.17845676664593307,
+        0.17487542287819527
+      ],
+      "peak_por_canal": [
+        1.2204539775848389,
+        1.1295385360717773
+      ],
+      "rms_dbfs_por_canal": [
+        -14.969339600142932,
+        -15.14542444603438
+      ],
+      "peak_dbfs_por_canal": [
+        1.73042814277744,
+        1.0580210436461965
+      ],
+      "crest_factor_db_por_canal": [
+        16.699767742920372,
+        16.203445489680576
+      ],
+      "correlacion_LR": 0.5942694319473968
+    },
+    {
+      "archivo": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-lead_[D].wav",
+      "bytes": 45647660,
+      "sha256": "f48c37d8346b80aedfe3d0f33dd0ae61a4980da2674126a8cb7dd9523497164c",
+      "formato": "WAV",
+      "subtipo": "PCM_16",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.1388228743266251,
+        0.1369745065647994
+      ],
+      "peak_por_canal": [
+        0.940673828125,
+        0.960601806640625
+      ],
+      "rms_dbfs_por_canal": [
+        -17.150779355528208,
+        -17.267205107745802
+      ],
+      "peak_dbfs_por_canal": [
+        -0.5312187790954683,
+        -0.34913201804031246
+      ],
+      "crest_factor_db_por_canal": [
+        16.61956057643274,
+        16.91807308970549
+      ],
+      "correlacion_LR": 0.9316477153673595
+    },
+    {
+      "archivo": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_dry_[D].wav",
+      "bytes": 91295320,
+      "sha256": "b77d32fe8fe992e1b2adf16bff2b3333f60695d45ce548c35802dc945d9e21bd",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.17794373574604547,
+        0.1743800588122953
+      ],
+      "peak_por_canal": [
+        1.216553807258606,
+        1.128103256225586
+      ],
+      "rms_dbfs_por_canal": [
+        -14.994345922105357,
+        -15.170063604002497
+      ],
+      "peak_dbfs_por_canal": [
+        1.7026264441893957,
+        1.0469770560075544
+      ],
+      "crest_factor_db_por_canal": [
+        16.69697236629475,
+        16.217040660010053
+      ],
+      "correlacion_LR": 0.594320495714763
+    },
+    {
+      "archivo": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_instrum_[B].wav",
+      "bytes": 91295320,
+      "sha256": "027b8ed1091dc8931754b4eae4e342d63145ce933498fdcc03d9e258428f7582",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.3408807615697414,
+        0.32551395342177053
+      ],
+      "peak_por_canal": [
+        1.3679825067520142,
+        1.2674583196640015
+      ],
+      "rms_dbfs_por_canal": [
+        -9.347950170779685,
+        -9.74860780617412
+      ],
+      "peak_dbfs_por_canal": [
+        2.7216108764882962,
+        2.0586737295345467
+      ],
+      "crest_factor_db_por_canal": [
+        12.069561047267982,
+        11.807281535708666
+      ],
+      "correlacion_LR": 0.5032916987216028
+    },
+    {
+      "archivo": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_restored_[A].wav",
+      "bytes": 91295320,
+      "sha256": "ae40a02d84047129a1193eeeee07fcb2c35ddb97fcf7d67909bd61c314679678",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.3943820098239574,
+        0.37826002599367625
+      ],
+      "peak_por_canal": [
+        1.0005038976669312,
+        1.001368522644043
+      ],
+      "rms_dbfs_por_canal": [
+        -8.08165808214093,
+        -8.444191038678568
+      ],
+      "peak_dbfs_por_canal": [
+        0.004375697164610049,
+        0.011878710363949583
+      ],
+      "crest_factor_db_por_canal": [
+        8.08603377930554,
+        8.456069749042518
+      ],
+      "correlacion_LR": 0.5089728592671284
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+      "bytes": 91295320,
+      "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.34020289219461136,
+        0.32492705835099295
+      ],
+      "peak_por_canal": [
+        1.3487318754196167,
+        1.332054853439331
+      ],
+      "rms_dbfs_por_canal": [
+        -9.365239972092679,
+        -9.764282424179648
+      ],
+      "peak_dbfs_por_canal": [
+        2.5985124315485586,
+        2.4904421852067733
+      ],
+      "crest_factor_db_por_canal": [
+        11.963752403641237,
+        12.25472460938642
+      ],
+      "correlacion_LR": 0.5044875835840272
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+      "bytes": 91295320,
+      "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.18129904782153003,
+        0.17773583755648867
+      ],
+      "peak_por_canal": [
+        1.2361583709716797,
+        1.1157922744750977
+      ],
+      "rms_dbfs_por_canal": [
+        -14.832089536064588,
+        -15.004499898164912
+      ],
+      "peak_dbfs_por_canal": [
+        1.8414822829044708,
+        0.9516670023142153
+      ],
+      "crest_factor_db_por_canal": [
+        16.67357181896906,
+        15.956166900479126
+      ],
+      "correlacion_LR": 0.58898860601287
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+      "bytes": 91295320,
+      "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.3399202116976992,
+        0.3245903840690995
+      ],
+      "peak_por_canal": [
+        1.348280668258667,
+        1.3138141632080078
+      ],
+      "rms_dbfs_por_canal": [
+        -9.372460228914854,
+        -9.773287004279942
+      ],
+      "peak_dbfs_por_canal": [
+        2.5956061524141405,
+        2.3706787869558297
+      ],
+      "crest_factor_db_por_canal": [
+        11.968066381328992,
+        12.143965791235772
+      ],
+      "correlacion_LR": 0.5040740346133824
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+      "bytes": 91295320,
+      "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.1813097279307915,
+        0.1778623766101473
+      ],
+      "peak_por_canal": [
+        1.256644606590271,
+        1.1371461153030396
+      ],
+      "rms_dbfs_por_canal": [
+        -14.831577875803735,
+        -14.998318178136014
+      ],
+      "peak_dbfs_por_canal": [
+        1.984249432477928,
+        1.116325441384648
+      ],
+      "crest_factor_db_por_canal": [
+        16.815827308281662,
+        16.114643619520663
+      ],
+      "correlacion_LR": 0.5893714199235965
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+      "bytes": 91295320,
+      "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.343250073022946,
+        0.3277141431088297
+      ],
+      "peak_por_canal": [
+        1.3537567853927612,
+        1.3725647926330566
+      ],
+      "rms_dbfs_por_canal": [
+        -9.287787233989672,
+        -9.690096308661353
+      ],
+      "peak_dbfs_por_canal": [
+        2.630812928789397,
+        2.750657094046729
+      ],
+      "crest_factor_db_por_canal": [
+        11.91860016277907,
+        12.44075340270808
+      ],
+      "correlacion_LR": 0.49880973350096236
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+      "bytes": 91295320,
+      "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.17625405855361825,
+        0.17274518817138385
+      ],
+      "peak_por_canal": [
+        1.2006521224975586,
+        1.0799177885055542
+      ],
+      "rms_dbfs_por_canal": [
+        -15.077217476842225,
+        -15.25188082173469
+      ],
+      "peak_dbfs_por_canal": [
+        1.5883438588865135,
+        0.6678138994171183
+      ],
+      "crest_factor_db_por_canal": [
+        16.66556133572874,
+        15.91969472115181
+      ],
+      "correlacion_LR": 0.6106067288327018
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+      "bytes": 91295320,
+      "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.34023126790863495,
+        0.3248485723559018
+      ],
+      "peak_por_canal": [
+        1.3526978492736816,
+        1.3421086072921753
+      ],
+      "rms_dbfs_por_canal": [
+        -9.364515527804004,
+        -9.766380750625252
+      ],
+      "peak_dbfs_por_canal": [
+        2.6240159903773304,
+        2.55575323229535
+      ],
+      "crest_factor_db_por_canal": [
+        11.988531518181333,
+        12.322133982920603
+      ],
+      "correlacion_LR": 0.504245798722034
+    },
+    {
+      "archivo": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+      "bytes": 91295320,
+      "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.18039425710088075,
+        0.17673853755359625
+      ],
+      "peak_por_canal": [
+        1.2416441440582275,
+        1.1390115022659302
+      ],
+      "rms_dbfs_por_canal": [
+        -14.875545849085256,
+        -15.053374859096092
+      ],
+      "peak_dbfs_por_canal": [
+        1.8799428923945607,
+        1.1305621961632186
+      ],
+      "crest_factor_db_por_canal": [
+        16.75548874147982,
+        16.18393705525931
+      ],
+      "correlacion_LR": 0.5933051129909195
+    },
+    {
+      "archivo": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+      "bytes": 91295290,
+      "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.34090343868055417,
+        0.32553946193911604
+      ],
+      "peak_por_canal": [
+        1.369781494140625,
+        1.267852783203125
+      ],
+      "rms_dbfs_por_canal": [
+        -9.347372360728265,
+        -9.747927173336999
+      ],
+      "peak_dbfs_por_canal": [
+        2.7330258911949175,
+        2.0613765669029784
+      ],
+      "crest_factor_db_por_canal": [
+        12.080398251923183,
+        11.809303740239978
+      ],
+      "correlacion_LR": 0.5032149319932948
+    },
+    {
+      "archivo": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+      "bytes": 91295290,
+      "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.3408800532001562,
+        0.3255130961431157
+      ],
+      "peak_por_canal": [
+        1.3679094314575195,
+        1.267592191696167
+      ],
+      "rms_dbfs_por_canal": [
+        -9.347968220570483,
+        -9.748630681499469
+      ],
+      "peak_dbfs_por_canal": [
+        2.7211468786713238,
+        2.0595911058888903
+      ],
+      "crest_factor_db_por_canal": [
+        12.069115099241806,
+        11.80822178738836
+      ],
+      "correlacion_LR": 0.503294203903559
+    },
+    {
+      "archivo": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+      "bytes": 91295290,
+      "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.17845516648757767,
+        0.17487276962967307
+      ],
+      "peak_por_canal": [
+        1.2203627824783325,
+        1.129526138305664
+      ],
+      "rms_dbfs_por_canal": [
+        -14.969417483775214,
+        -15.145556231269243
+      ],
+      "peak_dbfs_por_canal": [
+        1.7297790890311897,
+        1.0579257071740353
+      ],
+      "crest_factor_db_por_canal": [
+        16.699196572806404,
+        16.203481938443282
+      ],
+      "correlacion_LR": 0.5942794390262368
+    },
+    {
+      "archivo": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+      "bytes": 91295290,
+      "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
+      "formato": "WAV",
+      "subtipo": "FLOAT",
+      "sample_rate": 44100,
+      "canales": 2,
+      "frames": 11411904,
+      "duracion_seg": 258.773333,
+      "rms_por_canal": [
+        0.17845516648584378,
+        0.17487276963103673
+      ],
+      "peak_por_canal": [
+        1.2203627824783325,
+        1.129526138305664
+      ],
+      "rms_dbfs_por_canal": [
+        -14.969417483859607,
+        -15.14555623120151
+      ],
+      "peak_dbfs_por_canal": [
+        1.7297790890311897,
+        1.0579257071740353
+      ],
+      "crest_factor_db_por_canal": [
+        16.699196572890795,
+        16.203481938375546
+      ],
+      "correlacion_LR": 0.5942794389925616
+    }
+  ]
+}

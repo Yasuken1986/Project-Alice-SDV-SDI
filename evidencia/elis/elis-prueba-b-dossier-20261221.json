@@ -2,7 +2,7 @@
   "schema": "alice-prueba-b-dossier-v1",
   "song_id": "Elis - Die Stadt",
   "mix": {
-    "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+    "path": "Elis - Die Stadt.flac",
     "stage": "PRE",
     "status": "OK",
     "reason": null,
@@ -45,7 +45,7 @@
     ],
     "observations": [
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "energy",
         "version": "1",
@@ -65,7 +65,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "rms",
         "version": "1",
@@ -85,7 +85,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "sample_peak",
         "version": "1",
@@ -105,7 +105,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "dc",
         "version": "1",
@@ -125,7 +125,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "energy",
         "version": "1",
@@ -145,7 +145,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "rms",
         "version": "1",
@@ -165,7 +165,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "sample_peak",
         "version": "1",
@@ -185,7 +185,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "dc",
         "version": "1",
@@ -205,7 +205,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "energy",
         "version": "1",
@@ -225,7 +225,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "rms",
         "version": "1",
@@ -245,7 +245,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "energy",
         "version": "1",
@@ -265,7 +265,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "rms",
         "version": "1",
@@ -285,7 +285,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "balance",
         "version": "1",
@@ -305,7 +305,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "side_fraction",
         "version": "1",
@@ -325,7 +325,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "uncentered_correlation",
         "version": "1",
@@ -345,7 +345,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "mean_periodogram",
         "version": "1",
@@ -2431,7 +2431,7 @@
         "band": null
       },
       {
-        "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Elis - Die Stadt.flac",
+        "source": "Elis - Die Stadt.flac",
         "sha256": "044bed3db3f893a97509c4f4c51f093cf5f57e1b148be32cd87f4239d23301ec",
         "method": "mean_periodogram",
         "version": "1",
@@ -4532,7 +4532,7 @@
           "role": "composite",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_restored_[A].wav"
+            "path": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_restored_[A].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4557,7 +4557,7 @@
           "role": "instrumental",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_instrum_[B].wav"
+            "path": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_instrum_[B].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4582,7 +4582,7 @@
           "role": "vocal",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_dry_[D].wav"
+            "path": "Guías_Mascaras_Reverb_Removal/Reverb_Removal_MVSep_Team_mt_9_dry_[D].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4658,7 +4658,7 @@
           "role": "vocal",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-full_[E].wav"
+            "path": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-full_[E].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4683,7 +4683,7 @@
           "role": "vocal",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-back_[C].wav"
+            "path": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-back_[C].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4708,7 +4708,7 @@
           "role": "vocal",
           "mix_ref": "mix",
           "input": {
-            "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-lead_[D].wav"
+            "path": "Guías_Mascaras_MVSep_Karaoke/MVSep_Karaoke_BS-Roformer_124_bands_mt_8_vocals-lead_[D].wav"
           },
           "provenance": {
             "provider": "MVSEP",
@@ -4798,7 +4798,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+          "path": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -4841,7 +4841,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "energy",
               "version": "1",
@@ -4861,7 +4861,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "rms",
               "version": "1",
@@ -4881,7 +4881,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "sample_peak",
               "version": "1",
@@ -4901,7 +4901,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "dc",
               "version": "1",
@@ -4921,7 +4921,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "energy",
               "version": "1",
@@ -4941,7 +4941,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "rms",
               "version": "1",
@@ -4961,7 +4961,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "sample_peak",
               "version": "1",
@@ -4981,7 +4981,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "dc",
               "version": "1",
@@ -5001,7 +5001,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "energy",
               "version": "1",
@@ -5021,7 +5021,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "rms",
               "version": "1",
@@ -5041,7 +5041,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "energy",
               "version": "1",
@@ -5061,7 +5061,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "rms",
               "version": "1",
@@ -5081,7 +5081,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "balance",
               "version": "1",
@@ -5101,7 +5101,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "side_fraction",
               "version": "1",
@@ -5121,7 +5121,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "uncentered_correlation",
               "version": "1",
@@ -5141,7 +5141,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "mean_periodogram",
               "version": "1",
@@ -7227,7 +7227,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_instrum.wav",
               "sha256": "c61b058f17af6f777acdb61ca23c4e95433fbffa2c27b8a8cfd605654d4626da",
               "method": "mean_periodogram",
               "version": "1",
@@ -9384,7 +9384,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+          "path": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -9427,7 +9427,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "energy",
               "version": "1",
@@ -9447,7 +9447,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "rms",
               "version": "1",
@@ -9467,7 +9467,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "sample_peak",
               "version": "1",
@@ -9487,7 +9487,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "dc",
               "version": "1",
@@ -9507,7 +9507,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "energy",
               "version": "1",
@@ -9527,7 +9527,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "rms",
               "version": "1",
@@ -9547,7 +9547,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "sample_peak",
               "version": "1",
@@ -9567,7 +9567,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "dc",
               "version": "1",
@@ -9587,7 +9587,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "energy",
               "version": "1",
@@ -9607,7 +9607,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "rms",
               "version": "1",
@@ -9627,7 +9627,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "energy",
               "version": "1",
@@ -9647,7 +9647,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "rms",
               "version": "1",
@@ -9667,7 +9667,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "balance",
               "version": "1",
@@ -9687,7 +9687,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "side_fraction",
               "version": "1",
@@ -9707,7 +9707,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "uncentered_correlation",
               "version": "1",
@@ -9727,7 +9727,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "mean_periodogram",
               "version": "1",
@@ -11813,7 +11813,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Bs-Roformer_124_bands_mt_171_vocals.wav",
               "sha256": "cb3e398de0f63c9ec4561934dbe91c3c44e176557b593e1cacb6a8b1b78927cd",
               "method": "mean_periodogram",
               "version": "1",
@@ -14000,7 +14000,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+          "path": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -14043,7 +14043,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "energy",
               "version": "1",
@@ -14063,7 +14063,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "rms",
               "version": "1",
@@ -14083,7 +14083,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "sample_peak",
               "version": "1",
@@ -14103,7 +14103,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "dc",
               "version": "1",
@@ -14123,7 +14123,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "energy",
               "version": "1",
@@ -14143,7 +14143,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "rms",
               "version": "1",
@@ -14163,7 +14163,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "sample_peak",
               "version": "1",
@@ -14183,7 +14183,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "dc",
               "version": "1",
@@ -14203,7 +14203,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "energy",
               "version": "1",
@@ -14223,7 +14223,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "rms",
               "version": "1",
@@ -14243,7 +14243,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "energy",
               "version": "1",
@@ -14263,7 +14263,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "rms",
               "version": "1",
@@ -14283,7 +14283,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "balance",
               "version": "1",
@@ -14303,7 +14303,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "side_fraction",
               "version": "1",
@@ -14323,7 +14323,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "uncentered_correlation",
               "version": "1",
@@ -14343,7 +14343,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "mean_periodogram",
               "version": "1",
@@ -16429,7 +16429,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_instrum.wav",
               "sha256": "8d07b5214f3679ec77a118d10fc32e1d2c009b55dcc61b10379b800660f64bdc",
               "method": "mean_periodogram",
               "version": "1",
@@ -18586,7 +18586,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+          "path": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -18629,7 +18629,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "energy",
               "version": "1",
@@ -18649,7 +18649,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "rms",
               "version": "1",
@@ -18669,7 +18669,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "sample_peak",
               "version": "1",
@@ -18689,7 +18689,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "dc",
               "version": "1",
@@ -18709,7 +18709,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "energy",
               "version": "1",
@@ -18729,7 +18729,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "rms",
               "version": "1",
@@ -18749,7 +18749,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "sample_peak",
               "version": "1",
@@ -18769,7 +18769,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "dc",
               "version": "1",
@@ -18789,7 +18789,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "energy",
               "version": "1",
@@ -18809,7 +18809,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "rms",
               "version": "1",
@@ -18829,7 +18829,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "energy",
               "version": "1",
@@ -18849,7 +18849,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "rms",
               "version": "1",
@@ -18869,7 +18869,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "balance",
               "version": "1",
@@ -18889,7 +18889,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "side_fraction",
               "version": "1",
@@ -18909,7 +18909,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "uncentered_correlation",
               "version": "1",
@@ -18929,7 +18929,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "mean_periodogram",
               "version": "1",
@@ -21015,7 +21015,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
+              "source": "Guías_Mascaras_Simples/Mel-Band_ver_2024.10_mt_4_vocals.wav",
               "sha256": "7037afd54ebe7175ac34ec9669024e0158dae2c4c38b8f9a7f3e345dc628d792",
               "method": "mean_periodogram",
               "version": "1",
@@ -23202,7 +23202,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+          "path": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -23245,7 +23245,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "energy",
               "version": "1",
@@ -23265,7 +23265,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "rms",
               "version": "1",
@@ -23285,7 +23285,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "sample_peak",
               "version": "1",
@@ -23305,7 +23305,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "dc",
               "version": "1",
@@ -23325,7 +23325,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "energy",
               "version": "1",
@@ -23345,7 +23345,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "rms",
               "version": "1",
@@ -23365,7 +23365,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "sample_peak",
               "version": "1",
@@ -23385,7 +23385,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "dc",
               "version": "1",
@@ -23405,7 +23405,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "energy",
               "version": "1",
@@ -23425,7 +23425,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "rms",
               "version": "1",
@@ -23445,7 +23445,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "energy",
               "version": "1",
@@ -23465,7 +23465,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "rms",
               "version": "1",
@@ -23485,7 +23485,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "balance",
               "version": "1",
@@ -23505,7 +23505,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "side_fraction",
               "version": "1",
@@ -23525,7 +23525,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "uncentered_correlation",
               "version": "1",
@@ -23545,7 +23545,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "mean_periodogram",
               "version": "1",
@@ -25631,7 +25631,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_instrum.wav",
               "sha256": "39e0fe1723a6cfcd41608ba8dc44fe9a8b5f7cbaa5090091b6b9af4b465ed916",
               "method": "mean_periodogram",
               "version": "1",
@@ -27788,7 +27788,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+          "path": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -27831,7 +27831,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "energy",
               "version": "1",
@@ -27851,7 +27851,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "rms",
               "version": "1",
@@ -27871,7 +27871,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "sample_peak",
               "version": "1",
@@ -27891,7 +27891,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "dc",
               "version": "1",
@@ -27911,7 +27911,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "energy",
               "version": "1",
@@ -27931,7 +27931,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "rms",
               "version": "1",
@@ -27951,7 +27951,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "sample_peak",
               "version": "1",
@@ -27971,7 +27971,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "dc",
               "version": "1",
@@ -27991,7 +27991,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "energy",
               "version": "1",
@@ -28011,7 +28011,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "rms",
               "version": "1",
@@ -28031,7 +28031,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "energy",
               "version": "1",
@@ -28051,7 +28051,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "rms",
               "version": "1",
@@ -28071,7 +28071,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "balance",
               "version": "1",
@@ -28091,7 +28091,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "side_fraction",
               "version": "1",
@@ -28111,7 +28111,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "uncentered_correlation",
               "version": "1",
@@ -28131,7 +28131,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "mean_periodogram",
               "version": "1",
@@ -30217,7 +30217,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
+              "source": "Guías_Mascaras_Simples/BS-PolarFormer_mt_163_vocals.wav",
               "sha256": "873dd0da8c59206d2d0f09c46ad1a37c0eb28914d79b5af651700cfcfb758aa2",
               "method": "mean_periodogram",
               "version": "1",
@@ -32404,7 +32404,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+          "path": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -32447,7 +32447,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "energy",
               "version": "1",
@@ -32467,7 +32467,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "rms",
               "version": "1",
@@ -32487,7 +32487,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "sample_peak",
               "version": "1",
@@ -32507,7 +32507,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "dc",
               "version": "1",
@@ -32527,7 +32527,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "energy",
               "version": "1",
@@ -32547,7 +32547,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "rms",
               "version": "1",
@@ -32567,7 +32567,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "sample_peak",
               "version": "1",
@@ -32587,7 +32587,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "dc",
               "version": "1",
@@ -32607,7 +32607,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "energy",
               "version": "1",
@@ -32627,7 +32627,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "rms",
               "version": "1",
@@ -32647,7 +32647,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "energy",
               "version": "1",
@@ -32667,7 +32667,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "rms",
               "version": "1",
@@ -32687,7 +32687,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "balance",
               "version": "1",
@@ -32707,7 +32707,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "side_fraction",
               "version": "1",
@@ -32727,7 +32727,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "uncentered_correlation",
               "version": "1",
@@ -32747,7 +32747,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "mean_periodogram",
               "version": "1",
@@ -34833,7 +34833,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_instrum.wav",
               "sha256": "c4bf31cd931c614d50fb24dd8244c5b96a52fcd08c02091a4a8e9c27e678bbf2",
               "method": "mean_periodogram",
               "version": "1",
@@ -36990,7 +36990,7 @@
           "semantics_ref": null
         },
         "evidence": {
-          "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+          "path": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
           "stage": "POST_COMPLEMENT",
           "status": "OK",
           "reason": null,
@@ -37033,7 +37033,7 @@
           ],
           "observations": [
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "energy",
               "version": "1",
@@ -37053,7 +37053,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "rms",
               "version": "1",
@@ -37073,7 +37073,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "sample_peak",
               "version": "1",
@@ -37093,7 +37093,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "dc",
               "version": "1",
@@ -37113,7 +37113,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "energy",
               "version": "1",
@@ -37133,7 +37133,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "rms",
               "version": "1",
@@ -37153,7 +37153,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "sample_peak",
               "version": "1",
@@ -37173,7 +37173,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "dc",
               "version": "1",
@@ -37193,7 +37193,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "energy",
               "version": "1",
@@ -37213,7 +37213,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "rms",
               "version": "1",
@@ -37233,7 +37233,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "energy",
               "version": "1",
@@ -37253,7 +37253,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "rms",
               "version": "1",
@@ -37273,7 +37273,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "balance",
               "version": "1",
@@ -37293,7 +37293,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "side_fraction",
               "version": "1",
@@ -37313,7 +37313,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "uncentered_correlation",
               "version": "1",
@@ -37333,7 +37333,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "mean_periodogram",
               "version": "1",
@@ -39419,7 +39419,7 @@
               "band": null
             },
             {
-              "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
+              "source": "Guías_Mascaras_Simples/SubRoformer_mt_189_vocals.wav",
               "sha256": "c94e085e1a004aac6c11cb88fd2de980fb4455894ccaab9aa77f4ace09ae1745",
               "method": "mean_periodogram",
               "version": "1",
@@ -41591,7 +41591,7 @@
   "generation_authorized": false,
   "saved_prueba_a_outputs": {
     "prueba-a:rr-b": {
-      "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+      "path": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
       "stage": "POST_A",
       "status": "OK",
       "reason": null,
@@ -41634,7 +41634,7 @@
       ],
       "observations": [
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "energy",
           "version": "1",
@@ -41654,7 +41654,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "rms",
           "version": "1",
@@ -41674,7 +41674,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "sample_peak",
           "version": "1",
@@ -41694,7 +41694,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "dc",
           "version": "1",
@@ -41714,7 +41714,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "energy",
           "version": "1",
@@ -41734,7 +41734,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "rms",
           "version": "1",
@@ -41754,7 +41754,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "sample_peak",
           "version": "1",
@@ -41774,7 +41774,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "dc",
           "version": "1",
@@ -41794,7 +41794,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "energy",
           "version": "1",
@@ -41814,7 +41814,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "rms",
           "version": "1",
@@ -41834,7 +41834,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "energy",
           "version": "1",
@@ -41854,7 +41854,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "rms",
           "version": "1",
@@ -41874,7 +41874,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "balance",
           "version": "1",
@@ -41894,7 +41894,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "side_fraction",
           "version": "1",
@@ -41914,7 +41914,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "uncentered_correlation",
           "version": "1",
@@ -41934,7 +41934,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "mean_periodogram",
           "version": "1",
@@ -44020,7 +44020,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-b.wav",
           "sha256": "fab9a7f93c8aab2de728d708879f3716b7e9266b6824cc0e00f747b9be64baa3",
           "method": "mean_periodogram",
           "version": "1",
@@ -46108,7 +46108,7 @@
       ]
     },
     "prueba-a:rr-a-minus-d": {
-      "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+      "path": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
       "stage": "POST_A",
       "status": "OK",
       "reason": null,
@@ -46151,7 +46151,7 @@
       ],
       "observations": [
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "energy",
           "version": "1",
@@ -46171,7 +46171,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "rms",
           "version": "1",
@@ -46191,7 +46191,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "sample_peak",
           "version": "1",
@@ -46211,7 +46211,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "dc",
           "version": "1",
@@ -46231,7 +46231,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "energy",
           "version": "1",
@@ -46251,7 +46251,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "rms",
           "version": "1",
@@ -46271,7 +46271,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "sample_peak",
           "version": "1",
@@ -46291,7 +46291,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "dc",
           "version": "1",
@@ -46311,7 +46311,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "energy",
           "version": "1",
@@ -46331,7 +46331,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "rms",
           "version": "1",
@@ -46351,7 +46351,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "energy",
           "version": "1",
@@ -46371,7 +46371,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "rms",
           "version": "1",
@@ -46391,7 +46391,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "balance",
           "version": "1",
@@ -46411,7 +46411,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "side_fraction",
           "version": "1",
@@ -46431,7 +46431,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "uncentered_correlation",
           "version": "1",
@@ -46451,7 +46451,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "mean_periodogram",
           "version": "1",
@@ -48537,7 +48537,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDV_rr-a-minus-d.wav",
           "sha256": "d1db52b3ecf0455f1be67f43c99e94799bef75c5dd8bba7ef6a00b19b0d70389",
           "method": "mean_periodogram",
           "version": "1",
@@ -50625,7 +50625,7 @@
       ]
     },
     "prueba-a:k-e": {
-      "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+      "path": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
       "stage": "POST_A",
       "status": "OK",
       "reason": null,
@@ -50668,7 +50668,7 @@
       ],
       "observations": [
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "energy",
           "version": "1",
@@ -50688,7 +50688,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "rms",
           "version": "1",
@@ -50708,7 +50708,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "sample_peak",
           "version": "1",
@@ -50728,7 +50728,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "dc",
           "version": "1",
@@ -50748,7 +50748,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "energy",
           "version": "1",
@@ -50768,7 +50768,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "rms",
           "version": "1",
@@ -50788,7 +50788,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "sample_peak",
           "version": "1",
@@ -50808,7 +50808,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "dc",
           "version": "1",
@@ -50828,7 +50828,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "energy",
           "version": "1",
@@ -50848,7 +50848,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "rms",
           "version": "1",
@@ -50868,7 +50868,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "energy",
           "version": "1",
@@ -50888,7 +50888,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "rms",
           "version": "1",
@@ -50908,7 +50908,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "balance",
           "version": "1",
@@ -50928,7 +50928,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "side_fraction",
           "version": "1",
@@ -50948,7 +50948,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "uncentered_correlation",
           "version": "1",
@@ -50968,7 +50968,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "mean_periodogram",
           "version": "1",
@@ -53054,7 +53054,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-e.wav",
           "sha256": "bb9de4cfc6046b0b55dc27b2eeee240cef76c639160cda7f6cc3a79fe510170d",
           "method": "mean_periodogram",
           "version": "1",
@@ -55142,7 +55142,7 @@
       ]
     },
     "prueba-a:k-c-plus-d": {
-      "path": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+      "path": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
       "stage": "POST_A",
       "status": "OK",
       "reason": null,
@@ -55185,7 +55185,7 @@
       ],
       "observations": [
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "energy",
           "version": "1",
@@ -55205,7 +55205,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "rms",
           "version": "1",
@@ -55225,7 +55225,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "sample_peak",
           "version": "1",
@@ -55245,7 +55245,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "dc",
           "version": "1",
@@ -55265,7 +55265,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "energy",
           "version": "1",
@@ -55285,7 +55285,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "rms",
           "version": "1",
@@ -55305,7 +55305,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "sample_peak",
           "version": "1",
@@ -55325,7 +55325,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "dc",
           "version": "1",
@@ -55345,7 +55345,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "energy",
           "version": "1",
@@ -55365,7 +55365,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "rms",
           "version": "1",
@@ -55385,7 +55385,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "energy",
           "version": "1",
@@ -55405,7 +55405,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "rms",
           "version": "1",
@@ -55425,7 +55425,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "balance",
           "version": "1",
@@ -55445,7 +55445,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "side_fraction",
           "version": "1",
@@ -55465,7 +55465,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "uncentered_correlation",
           "version": "1",
@@ -55485,7 +55485,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "mean_periodogram",
           "version": "1",
@@ -57571,7 +57571,7 @@
           "band": null
         },
         {
-          "source": "/storage/emulated/0/Download/SGM Music/Proyecto MVSEP/Proyecto renovado Nov/Elis - Die Stadt/CodeRabbit_Audios/Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
+          "source": "Resultados_SDV-SDI/Prueba A/SDI_k-c-plus-d.wav",
           "sha256": "32b4fdc7faf3e591b8be14d350b1f1ae73202027e9047d6c62ba69a5cbd13794",
           "method": "mean_periodogram",
           "version": "1",
