@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import sys
 from tempfile import TemporaryDirectory, gettempdir
@@ -149,12 +150,31 @@ def _song_root(paths):
 
 
 def _save_consensus(root, result, op, method, report):
+    return _deliver_consensus(root, result, op, method, report)
+
+
+def _results_dir(root):
     results = root / "Prueba_B"
     results.mkdir(exist_ok=True)
     if results.is_symlink() or not results.is_dir():
         raise ValueError("Prueba_B must be a directory inside the song root, not a symlink")
-    run = results / f"{op.engine}_{method}_{op.run_id}"
-    final = run / f"{op.engine}.wav"
+    return results
+
+
+def _write_json(stream, data):
+    json.dump(data, stream, ensure_ascii=False, indent=2)
+    stream.write("\n")
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
+def _deliver_consensus(root, result, op, method, report, *, campaign_wav=None):
+    if campaign_wav is None:
+        run = _results_dir(root) / f"{op.engine}_{method}_{op.run_id}"
+        final, record = run / f"{op.engine}.wav", run / "manifest.json"
+    else:
+        final = campaign_wav
+        run, record = final.parent, final.with_suffix(".json")
     manifest = {
         "status": "COMPLETE",
         "domain": report["domain"],
@@ -176,7 +196,8 @@ def _save_consensus(root, result, op, method, report):
             "denominator": op.steps[0].operands[0].denominator,
             "numerators": {term.source.id: term.numerator for term in op.steps[0].operands},
         }
-    run.mkdir(mode=0o700)  # Reserve a new directory without reusing a prior run.
+    if campaign_wav is None:
+        run.mkdir(mode=0o700)  # Campaign directories are reserved by the caller.
     created = []
     try:
         # Copy only the closed, verified result across mounts. No audio is decoded here.
@@ -184,25 +205,22 @@ def _save_consensus(root, result, op, method, report):
         with result.path.open("rb") as source, final.open("xb") as dest:
             created.append(final)
             while chunk := source.read(1024 * 1024):
-                dest.write(chunk)
+                if dest.write(chunk) != len(chunk):
+                    raise OSError("short WAV delivery write")
                 digest.update(chunk)
             dest.flush()
             os.fsync(dest.fileno())
         if digest.hexdigest() != result.sha256:
             raise ValueError("result hash changed while saving to the song directory")
         # The manifest is written last; a run without a complete manifest is incomplete.
-        record = run / "manifest.json"
         with record.open("x", encoding="utf-8") as stream:
             created.append(record)
-            json.dump(manifest, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
+            _write_json(stream, manifest)
     except BaseException as exc:
         try:
             for path in reversed(created):
                 path.unlink(missing_ok=True)
-            if not any(run.iterdir()):
+            if campaign_wav is None and not any(run.iterdir()):
                 run.rmdir()
         except OSError as cleanup:
             exc.add_note(f"could not clean incomplete run {run}: {cleanup}")
@@ -226,15 +244,20 @@ def _inspect_consensus_input(files, sid):
         return info, digest
 
 
-def _prepare(job, route=None, method="weighted_mean", *, song_dir=None):
+def _read_job(job):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
     if len(raw) > 65_536:
         raise ValueError("job JSON exceeds 65536 bytes")
     data = json.loads(raw, object_pairs_hook=_unique)
-    branch = _CONSENSUS_BRANCHES.get(route)
     if type(data) is not dict or data.keys() - (_INPUTS | {"consensus"}):
         raise ValueError("job must map known input roles and optional consensus settings")
+    return data
+
+
+def _prepare(job, route=None, method="weighted_mean", *, song_dir=None, job_data=None):
+    data = _read_job(job) if job_data is None else job_data.copy()
+    branch = _CONSENSUS_BRANCHES.get(route)
     if branch is None:
         selected = _ROUTE_INPUTS if route is None else {route: _ROUTE_INPUTS[route]}
         required = {"mix", *(sid for slots in selected.values() for sid in slots.values())}
@@ -315,9 +338,134 @@ def _prepare(job, route=None, method="weighted_mean", *, song_dir=None):
     return routes, paths, artifacts, infos
 
 
+def _report(routes, paths, artifacts, infos, method, experimental):
+    report = {
+        "status": "LOCAL_INPUTS_PREPARED" if experimental else "LOCAL_CHECKS_PASSED",
+        "provenance": "USER_DECLARED",
+        "acoustic_alignment": "NOT_VERIFIED",
+        "phase_fidelity": "NOT_VERIFIED",
+        "physical_channel_identity": "NOT_VERIFIED",
+        "sample_index_policy": "same-length contiguous L/R frames paired by index; no shifts",
+        "inputs": {sid: {"path": str(paths[sid]), "sha256": a.sha256, **asdict(infos[sid])}
+                   for sid, a in artifacts.items()},
+        "routes": {name: asdict(route.operation) for name, route in routes.items()},
+    }
+    if experimental:
+        report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED",
+                      consensus_method=method)
+    return report
+
+
+def _scratch_directory(output, root):
+    scratch = output.resolve(strict=True) if output is not None else Path(gettempdir()).resolve()
+    if output is not None:
+        info = scratch.stat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+            raise ValueError("output must be a private directory owned by the Termux user")
+    if root is not None and scratch.is_relative_to(root / "Prueba_B"):
+        raise ValueError("consensus scratch directory must be outside Prueba_B")
+    return scratch
+
+
+def _run_route(name, route, inputs, infos, files, scratch, estimator, *, root=None,
+               report=None, method=None, target=None, campaign_wav=None):
+    attempt = _FileCommit()
+    op = route.operation
+    try:
+        with ExitStack() as stack:
+            private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=scratch))
+            source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
+
+            def calculate(staging):
+                return _calculate_blocks(
+                    op, inputs, source, staging, domain="LOCAL",
+                    local_coefficient=_WeightedOperand.coefficient
+                    if root is not None and estimator is None else None,
+                    local_estimator=(op.steps[0].id, estimator) if estimator is not None else None)
+
+            if root is None:
+                result = _render_file(private, target, route, calculate, attempt, "LOCAL")
+                final = result.path
+            else:
+                result = _stage_local_consensus(private, route, calculate)
+                final = (_save_consensus(root, result, op, method, report) if campaign_wav is None
+                         else _deliver_consensus(root, result, op, method, report, campaign_wav=campaign_wav))
+    except BaseException as exc:
+        if root is None:
+            attempt.reconcile(exc)
+        raise
+    published = {"route": name, "wav": str(final), "sha256": result.sha256, "frames": result.frames}
+    if root is not None:
+        published["domain"] = "EXPERIMENTAL_LOCAL"
+    return published
+
+
+def _campaign(job, root, scratch):
+    from .local_consensus import block_estimator
+
+    data = _read_job(job)
+    if not isinstance(data.get("mix"), str) or not data["mix"].strip():
+        raise ValueError("mix: expected a file path")
+    title = re.sub(r"[^\w.-]+", "_", Path(data["mix"]).stem).strip("._")
+    title = title.encode("utf-8")[:160].decode("utf-8", "ignore") or "Cancion"
+    results = _results_dir(root)
+    campaign = results / title
+    try:
+        campaign.mkdir(mode=0o700)
+    except FileExistsError:
+        if campaign.is_symlink() or not campaign.is_dir():
+            raise
+        campaign = results / f"{title}__{uuid4().hex}"
+        campaign.mkdir(mode=0o700)
+    outcomes = []
+    input_hashes = {}
+    interrupted = False
+    for method in _METHODS:
+        directory = campaign / method
+        directory.mkdir(mode=0o700)
+        branches = []
+        for name, branch in _CONSENSUS_BRANCHES.items():
+            row = {"method": method, "branch": branch}
+            if interrupted:
+                row.update(status="NOT_RUN")
+            else:
+                try:
+                    estimator = None if method == "weighted_mean" else block_estimator(method)
+                    routes, paths, artifacts, infos = _prepare(
+                        job, name, method, song_dir=root, job_data=data)
+                    hashes = {paths[sid]: artifact.sha256 for sid, artifact in artifacts.items()}
+                    if any(input_hashes.get(path, digest) != digest for path, digest in hashes.items()):
+                        raise ValueError("input changed between campaign runs")
+                    input_hashes.update(hashes)
+                    wav = directory / f"{title}_[{branch}].wav"
+                    row.update(_run_route(
+                        name, routes[name], artifacts, infos, _LocalFiles(paths), scratch, estimator,
+                        root=root, method=method, report=_report(routes, paths, artifacts, infos, method, True),
+                        campaign_wav=wav))
+                    row.update(status="COMPLETE", manifest=str(wav.with_suffix(".json")))
+                except (OSError, ValueError, ReadFailure, RecursionError) as exc:
+                    row.update(status="FAILED", error=f"{type(exc).__name__}: {exc}",
+                               notes=list(getattr(exc, "__notes__", ())))
+                except KeyboardInterrupt:
+                    interrupted = True
+                    row.update(status="INTERRUPTED")
+            branches.append(row)
+        with (directory / "execution_report.json").open("x", encoding="utf-8") as stream:
+            _write_json(stream, {"method": method, "results": branches})
+        outcomes.extend(branches)
+    complete = sum(row["status"] == "COMPLETE" for row in outcomes)
+    status = "COMPLETE" if complete == 6 else ("INTERRUPTED" if interrupted else "INCOMPLETE")
+    summary = {"status": status, "campaign": str(campaign), "completed": complete,
+               "expected": 6, "results": outcomes}
+    with (campaign / "campaign_summary.json").open("x", encoding="utf-8") as stream:
+        _write_json(stream, summary)
+    print(json.dumps(summary, ensure_ascii=False), flush=True)
+    return 130 if interrupted else int(complete != 6)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "check", "run"))
+    parser.add_argument("mode", choices=("prepare", "check", "run", "campaign"))
     parser.add_argument("--job", type=Path, help="JSON mapping of input roles to paths")
     parser.add_argument("--song-dir", type=Path,
                         help="CodeRabbit_Audios directory for consensus (default job: trabajo.json)")
@@ -330,7 +478,10 @@ def main(argv=None):
     if args.route is not None and len(args.route) != 1:
         parser.error("select one recipe per invocation")
     selected_route = args.route[0] if args.route else None
-    if args.song_dir is not None and selected_route not in _CONSENSUS_BRANCHES:
+    campaign = args.mode == "campaign"
+    if campaign and (args.song_dir is None or args.route or args.method):
+        parser.error("campaign requires --song-dir and selects both branches and all methods")
+    if not campaign and args.song_dir is not None and selected_route not in _CONSENSUS_BRANCHES:
         parser.error("--song-dir requires sdv-consensus or sdi-consensus")
     if args.job is None and args.song_dir is None:
         parser.error("--job is required unless --song-dir is supplied")
@@ -346,6 +497,8 @@ def main(argv=None):
             if song_dir.name != _SONG_FOLDER or not song_dir.is_dir():
                 raise ValueError("--song-dir must identify the song's CodeRabbit_Audios directory")
         job = args.job if args.job is not None else song_dir / "trabajo.json"
+        if campaign:
+            return _campaign(job, song_dir, _scratch_directory(args.output, song_dir))
         estimator = None
         if args.mode == "run" and method != "weighted_mean":
             from .local_consensus import block_estimator
@@ -353,70 +506,25 @@ def main(argv=None):
             estimator = block_estimator(method)
         routes, paths, artifacts, infos = _prepare(job, selected_route, method, song_dir=song_dir)
         experimental = bool(routes.keys() & _CONSENSUS_BRANCHES.keys())
-        report = {
-            "status": "LOCAL_INPUTS_PREPARED" if experimental else "LOCAL_CHECKS_PASSED",
-            "provenance": "USER_DECLARED",
-            "acoustic_alignment": "NOT_VERIFIED",
-            "phase_fidelity": "NOT_VERIFIED",
-            "physical_channel_identity": "NOT_VERIFIED",
-            "sample_index_policy": "same-length contiguous L/R frames paired by index; no shifts",
-            "inputs": {sid: {"path": str(paths[sid]), "sha256": a.sha256, **asdict(infos[sid])}
-                       for sid, a in artifacts.items()},
-            "routes": {name: asdict(route.operation) for name, route in routes.items()},
-        }
-        if experimental:
-            report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED",
-                          consensus_method=method)
+        report = _report(routes, paths, artifacts, infos, method, experimental)
         print(json.dumps(report, ensure_ascii=False), flush=True)
         if args.mode != "run":
             return 0
 
-        output = args.output.resolve(strict=True) if args.output is not None else None
         root = _song_root(paths) if experimental else None
-        scratch = output if output is not None else Path(gettempdir()).resolve()
-        if output is not None:
-            info = output.stat()
-            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-                raise ValueError("output must be a private directory owned by the Termux user")
-        if root is not None and scratch.is_relative_to(root / "Prueba_B"):
-            raise ValueError("consensus scratch directory must be outside Prueba_B")
+        scratch = _scratch_directory(args.output, root)
         targets = {} if experimental else {
-            name: output / f"{route.operation.engine}_{name}.wav" for name, route in routes.items()}
+            name: scratch / f"{route.operation.engine}_{name}.wav" for name, route in routes.items()}
         for target in targets.values():
             if os.path.lexists(target):
                 raise FileExistsError(f"output already exists: {target}")
 
         files = _LocalFiles(paths)
         for name, route in routes.items():
-            attempt = _FileCommit()
-            op = route.operation
             inputs = artifacts if experimental else {
                 sid: artifacts[sid] for sid in ("mix", *_ROUTE_INPUTS[name].values())}
-            try:
-                with ExitStack() as stack:
-                    private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=scratch))
-                    source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
-                    def calculate(staging):
-                        return _calculate_blocks(
-                            op, inputs, source, staging, domain="LOCAL",
-                            local_coefficient=_WeightedOperand.coefficient
-                            if experimental and estimator is None else None,
-                            local_estimator=(op.steps[0].id, estimator) if estimator is not None else None)
-
-                    if experimental:
-                        result = _stage_local_consensus(private, route, calculate)
-                        final = _save_consensus(root, result, op, method, report)
-                    else:
-                        result = _render_file(private, targets[name], route, calculate, attempt, "LOCAL")
-                        final = result.path
-            except BaseException as exc:
-                if not experimental:
-                    attempt.reconcile(exc)
-                raise
-            published = {"route": name, "wav": str(final),
-                         "sha256": result.sha256, "frames": result.frames}
-            if experimental:
-                published["domain"] = "EXPERIMENTAL_LOCAL"
+            published = _run_route(name, route, inputs, infos, files, scratch, estimator,
+                                   root=root, report=report, method=method, target=targets.get(name))
             print(json.dumps(published), flush=True)
         return 0
     except (OSError, ValueError, ReadFailure, RecursionError) as exc:

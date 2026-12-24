@@ -27,7 +27,26 @@ El método predeterminado es `weighted_mean`. También se puede elegir `median` 
 | Máscaras, STFT compleja, Wiener o híbridos | Fuera de alcance. | Para Wiener/MMSE, véase el dictamen al final. |
 
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:27bb3383ec065fd1249a8a79d258495c4041e53c29ff327f1016a37b8c4e270c -->
+
+## Campaña completa por canción
+
+Copia el [JSON de ejemplo](prueba-b-local.example.json) a `CodeRabbit_Audios/trabajo.json` y ajusta las rutas. Para la campaña conserva **las dos ramas y sus pesos** de la media ponderada. Mediana y Huber usan las mismas guías e ignoran esos pesos. La campaña requiere NumPy; si el Mix es FLAC, también requiere SoundFile.
+
+```sh
+song="/ruta/de/la/canción/CodeRabbit_Audios"
+python -B -m alice_sdv_sdi.termux_cli campaign --song-dir "$song"
+```
+
+El comando calcula SDV y SDI en secuencia para `weighted_mean`, `median` y `huber`. Guarda los archivos bajo `CodeRabbit_Audios/Prueba_B/Titulo_Cancion/<método>/`. El título se toma del nombre del Mix sin extensión, con espacios sustituidos por guiones bajos. Si esa carpeta de campaña ya existe, la nueva recibe un sufijo único y los resultados previos quedan intactos.
+
+Cada método produce `Titulo_Cancion_[SDV].wav` y `Titulo_Cancion_[SDI].wav`, un manifiesto JSON con el mismo nombre de cada WAV y su propio `execution_report.json`. El `campaign_summary.json` en la raíz registra los seis estados. Si falla una combinación, se conservan los resultados válidos y se continúa con las restantes. Una interrupción controlada marca las combinaciones restantes como no ejecutadas. El código de salida es 0 solo si se completan los seis resultados, 1 si hay fallos y 130 si se interrumpe. El comando imprime el resumen al terminar.
+
 ## Preparar y ejecutar una rama
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 
