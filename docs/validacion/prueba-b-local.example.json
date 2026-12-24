@@ -1,0 +1,27 @@
+{
+  "mix": "Mix.flac",
+  "rr_b": "RR-B.wav",
+  "k_e": "Karaoke-E.wav",
+  "consensus": {
+    "SDV": {
+      "base_numerator": 4,
+      "denominator": 8,
+      "guides": {
+        "mt_171": {"path": "mt_171-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_4": {"path": "mt_4-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_163": {"path": "mt_163-I.wav", "role": "instrumental-full", "numerator": 1},
+        "mt_189": {"path": "mt_189-I.wav", "role": "instrumental-full", "numerator": 1}
+      }
+    },
+    "SDI": {
+      "base_numerator": 4,
+      "denominator": 8,
+      "guides": {
+        "mt_171": {"path": "mt_171-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_4": {"path": "mt_4-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_163": {"path": "mt_163-V.wav", "role": "vocals-full", "numerator": 1},
+        "mt_189": {"path": "mt_189-V.wav", "role": "vocals-full", "numerator": 1}
+      }
+    }
+  }
+}

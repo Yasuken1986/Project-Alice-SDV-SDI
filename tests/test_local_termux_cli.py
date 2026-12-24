@@ -1,4 +1,6 @@
+from contextlib import redirect_stderr, redirect_stdout
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 import struct
@@ -10,7 +12,7 @@ from unittest.mock import patch
 
 from alice_sdv_sdi import termux_cli
 from alice_sdv_sdi.wav_adapter import _header
-from mata.streaming import read_audio
+from mata.streaming import _inspect_wav, read_audio
 
 
 class LocalCLI(unittest.TestCase):
@@ -141,6 +143,97 @@ class LocalCLI(unittest.TestCase):
                 guides[model] = {"numerator": numerator, "path": self.paths[sid].name, "role": role}
             job["consensus"][branch] = {"base_numerator": base_numerator, "denominator": 8, "guides": guides}
         return job
+
+    def test_song_directory_consensus_delivers_without_private_atomic_publish(self):
+        job = self._consensus_job()
+        (self.song / "trabajo.json").write_text(json.dumps(job))
+        # Exercise mixed input depths with a PCM16 guide and keep the other inputs FLOAT32.
+        guide = self.paths["SDV-mt_171"]
+        payload = struct.pack("<hh", 16384, -8192) * self.frames
+        fmt = struct.pack("<HHIIHH", 1, 2, 44100, 176400, 4, 16)
+        chunks = b"fmt " + struct.pack("<I", len(fmt)) + fmt + b"data" + struct.pack("<I", len(payload))
+        guide.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(chunks) + len(payload))
+                          + b"WAVE" + chunks + payload)
+        # Symmetric SDI estimates give a known center for both robust methods.
+        for model, right in zip(self.core4, (-6., -2., 0., -4.), strict=True):
+            self.write(f"SDI-{model}", 3., right)
+        originals = {path: path.read_bytes() for path in self.paths.values()}
+        prior = self.song / "Prueba_B" / "resultado-anterior"
+        prior.mkdir(parents=True)
+        (prior / "keep.txt").write_text("keep")
+        cases = (
+            ("SDV", "weighted_mean", (5.1875, -7.34375)),
+            ("SDI", "median", (5., -6.)),
+            ("SDI", "huber", (5., -6.)),
+        )
+        for branch, method, expected in cases:
+            with self.subTest(branch=branch, method=method):
+                out, err = StringIO(), StringIO()
+                with redirect_stdout(out), redirect_stderr(err), \
+                        patch("alice_sdv_sdi.publication._atomic_publish.commit",
+                              side_effect=AssertionError("consensus must not publish private staging")), \
+                        patch.object(termux_cli, "read_audio",
+                                     side_effect=AssertionError("consensus must not run M1")):
+                    code = termux_cli.main([
+                        "run", "--song-dir", str(self.song), "--route", f"{branch.lower()}-consensus",
+                        "--method", method, "--output", str(self.output)])
+                self.assertEqual(code, 0, err.getvalue())
+                prepared, delivered = map(json.loads, out.getvalue().splitlines())
+                self.assertEqual(prepared["status"], "LOCAL_INPUTS_PREPARED")
+                wav = Path(delivered["wav"])
+                self.assertEqual(wav.parent.parent, prior.parent)
+                manifest = json.loads(wav.with_name("manifest.json").read_text())
+                self.assertEqual(manifest["status"], "COMPLETE")
+                self.assertEqual(manifest["consensus_method"], method)
+                self.assertEqual(manifest["result"]["sha256"], hashlib.sha256(wav.read_bytes()).hexdigest())
+                self.assertEqual(len(manifest["inputs"]), 6)
+                with wav.open("rb") as stream:
+                    offset, info = _inspect_wav(stream, wav.stat().st_size)
+                    self.assertEqual((info.subtype, info.channels, info.sample_rate, info.frames),
+                                     ("FLOAT", 2, 44100, self.frames))
+                    stream.seek(offset)
+                    samples = list(struct.iter_unpack("<ff", stream.read()))
+                    self.assertEqual(samples, [expected] * self.frames)
+                self.assertEqual(list(self.output.iterdir()), [])
+        self.assertEqual((prior / "keep.txt").read_text(), "keep")
+        self.assertEqual({path: path.read_bytes() for path in originals}, originals)
+
+    def test_invalid_consensus_sample_does_not_deliver(self):
+        (self.song / "trabajo.json").write_text(json.dumps(self._consensus_job()))
+        self.write("SDV-mt_171", float("nan"), 2)
+        original = self.paths["SDV-mt_171"].read_bytes()
+        with redirect_stdout(StringIO()), redirect_stderr(StringIO()) as err:
+            code = termux_cli.main(["run", "--song-dir", str(self.song), "--route", "sdv-consensus",
+                                    "--output", str(self.output)])
+        self.assertEqual(code, 1)
+        self.assertIn("non-finite", err.getvalue())
+        self.assertFalse((self.song / "Prueba_B").exists())
+        self.assertEqual(list(self.output.iterdir()), [])
+        self.assertEqual(self.paths["SDV-mt_171"].read_bytes(), original)
+
+    def test_song_directory_flac_mix_and_external_job(self):
+        import soundfile
+
+        mix = self.song / "Mix original.flac"
+        soundfile.write(mix, [(0.25, -0.5)] * self.frames, 44100, subtype="PCM_24")
+        job = self._consensus_job()
+        job["mix"] = mix.name
+        external_job = self.root / "pesos.json"
+        external_job.write_text(json.dumps(job))
+        result = subprocess.run(
+            [sys.executable, "-B", "-m", "alice_sdv_sdi.termux_cli", "run", "--route", "sdv-consensus",
+             "--song-dir", str(self.song), "--job", str(external_job), "--output", str(self.output)],
+            capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        prepared, delivered = map(json.loads, result.stdout.splitlines())
+        self.assertEqual(prepared["inputs"]["mix"]["container"], "FLAC")
+        with Path(delivered["wav"]).open("rb") as stream:
+            offset, info = _inspect_wav(stream, Path(delivered["wav"]).stat().st_size)
+            self.assertEqual(info.frames, self.frames)
+            stream.seek(offset)
+            self.assertEqual(list(struct.iter_unpack("<ff", stream.read())),
+                             [(-3.25, 2.)] * self.frames)
+        self.assertEqual(list(self.output.iterdir()), [])
 
     def test_experimental_consensus_uses_only_selected_branch_and_preserves_lr(self):
         job = self._consensus_job()
@@ -328,8 +421,8 @@ class LocalCLI(unittest.TestCase):
     def test_changed_source_is_rejected_and_temporaries_removed(self):
         original = termux_cli._prepare
 
-        def changed(job, route):
-            plan = original(job, route)
+        def changed(*args, **kwargs):
+            plan = original(*args, **kwargs)
             self.write("rr_b", 1, -1)
             return plan
 

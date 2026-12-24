@@ -11,14 +11,14 @@ import sys
 from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
 
-from mata.streaming import ReadFailure, Status, read_audio
+from mata.streaming import ReadFailure, Status, _reader, read_audio
 from . import compatibility_gate as graph
 from .audio_integrity import MAX_INPUT_BYTES
 from .consensus_weights import BASES, GUIDE_ROLES, Weights, active_weights
 from .engines import RECIPES
 from .numeric_executor import _calculate_blocks
 from .publication import _FileCommit
-from .route_integration import _AudioSource, _render_file
+from .route_integration import _AudioSource, _render_file, _stage_local_consensus
 
 _ROUTE_INPUTS = {
     "rr-b": {"B": "rr_b"},
@@ -210,7 +210,23 @@ def _save_consensus(root, result, op, method, report):
     return final
 
 
-def _prepare(job, route=None, method="weighted_mean"):
+def _inspect_consensus_input(files, sid):
+    """Read format metadata and hash the encoded file; decode samples during calculation."""
+    with files.open_artifact(sid) as (_, stream):
+        st = os.fstat(stream.fileno())
+        if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= MAX_INPUT_BYTES:
+            raise ValueError(f"{sid}: expected a nonempty regular file within {MAX_INPUT_BYTES} bytes")
+        try:
+            with _reader(stream, st.st_size, wav_only=sid != "mix") as (info, _, _):
+                pass
+            stream.seek(0)
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        except (OSError, ValueError, RuntimeError) as exc:
+            raise ValueError(f"{sid}: {exc}") from exc
+        return info, digest
+
+
+def _prepare(job, route=None, method="weighted_mean", *, song_dir=None):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
     if len(raw) > 65_536:
@@ -236,9 +252,12 @@ def _prepare(job, route=None, method="weighted_mean"):
             continue
         if type(value) is not str or not value.strip():
             raise ValueError(f"{sid}: expected a file path")
-        paths[sid] = (job.parent / value).resolve(strict=True)
+        paths[sid] = ((song_dir or job.parent) / value).resolve(strict=True)
     if branch is not None:
-        _song_root(paths)
+        root = _song_root(paths)
+        if song_dir is not None and root != song_dir:
+            raise ValueError("Mix must belong to the selected CodeRabbit_Audios directory")
+    files = _LocalFiles(paths)
     for sid, path in paths.items():
         st = path.stat()
         if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= MAX_INPUT_BYTES:
@@ -247,13 +266,16 @@ def _prepare(job, route=None, method="weighted_mean"):
         if identity in identities:
             raise ValueError(f"{sid}: same file assigned to more than one input")
         identities.add(identity)
-        result = read_audio(path, lambda _: None)
-        info = result.info
-        if result.status is not Status.COMPLETE or info is None or not result.sha256:
-            raise ValueError(f"{sid}: incomplete M1 read")
+        if branch is not None:
+            info, digest = _inspect_consensus_input(files, sid)
+        else:
+            result = read_audio(path, lambda _: None)
+            info, digest = result.info, result.sha256
+            if result.status is not Status.COMPLETE or info is None or not digest:
+                raise ValueError(f"{sid}: incomplete M1 read")
         if info.subtype not in ("PCM_16", "PCM_24", "PCM_32", "FLOAT", "DOUBLE"):
             raise ValueError(f"{sid}: unsupported subtype {info.subtype}")
-        artifacts[sid] = graph.Artifact(sid, result.sha256, str(path))
+        artifacts[sid] = graph.Artifact(sid, digest, str(path))
         infos[sid] = info
 
     mix_info = infos["mix"]
@@ -296,7 +318,9 @@ def _prepare(job, route=None, method="weighted_mean"):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "check", "run"))
-    parser.add_argument("--job", type=Path, required=True, help="JSON mapping of input roles to paths")
+    parser.add_argument("--job", type=Path, help="JSON mapping of input roles to paths")
+    parser.add_argument("--song-dir", type=Path,
+                        help="CodeRabbit_Audios directory for consensus (default job: trabajo.json)")
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
                         help="select one recipe or experimental consensus (default: four base routes)")
     parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
@@ -306,21 +330,31 @@ def main(argv=None):
     if args.route is not None and len(args.route) != 1:
         parser.error("select one recipe per invocation")
     selected_route = args.route[0] if args.route else None
+    if args.song_dir is not None and selected_route not in _CONSENSUS_BRANCHES:
+        parser.error("--song-dir requires sdv-consensus or sdi-consensus")
+    if args.job is None and args.song_dir is None:
+        parser.error("--job is required unless --song-dir is supplied")
     if args.mode == "run" and args.output is None and selected_route not in _CONSENSUS_BRANCHES:
         parser.error("--output is required for base recipes")
     if args.method is not None and selected_route not in _CONSENSUS_BRANCHES:
         parser.error("--method requires sdv-consensus or sdi-consensus")
     method = args.method or "weighted_mean"
     try:
+        song_dir = None
+        if args.song_dir is not None:
+            song_dir = args.song_dir.resolve(strict=True)
+            if song_dir.name != _SONG_FOLDER or not song_dir.is_dir():
+                raise ValueError("--song-dir must identify the song's CodeRabbit_Audios directory")
+        job = args.job if args.job is not None else song_dir / "trabajo.json"
         estimator = None
         if args.mode == "run" and method != "weighted_mean":
             from .local_consensus import block_estimator
 
             estimator = block_estimator(method)
-        routes, paths, artifacts, infos = _prepare(args.job, selected_route, method)
+        routes, paths, artifacts, infos = _prepare(job, selected_route, method, song_dir=song_dir)
         experimental = bool(routes.keys() & _CONSENSUS_BRANCHES.keys())
         report = {
-            "status": "LOCAL_CHECKS_PASSED",
+            "status": "LOCAL_INPUTS_PREPARED" if experimental else "LOCAL_CHECKS_PASSED",
             "provenance": "USER_DECLARED",
             "acoustic_alignment": "NOT_VERIFIED",
             "phase_fidelity": "NOT_VERIFIED",
@@ -362,18 +396,19 @@ def main(argv=None):
                 with ExitStack() as stack:
                     private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=scratch))
                     source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
-                    destination = Path(private) / "verified.wav" if experimental else targets[name]
-                    result = _render_file(
-                        private, destination, route,
-                        lambda staging: _calculate_blocks(
+                    def calculate(staging):
+                        return _calculate_blocks(
                             op, inputs, source, staging, domain="LOCAL",
                             local_coefficient=_WeightedOperand.coefficient
                             if experimental and estimator is None else None,
-                            local_estimator=(op.steps[0].id, estimator) if estimator is not None else None),
-                        attempt, "LOCAL",
-                    )
-                    final = (_save_consensus(root, result, op, method, report)
-                             if experimental else result.path)
+                            local_estimator=(op.steps[0].id, estimator) if estimator is not None else None)
+
+                    if experimental:
+                        result = _stage_local_consensus(private, route, calculate)
+                        final = _save_consensus(root, result, op, method, report)
+                    else:
+                        result = _render_file(private, targets[name], route, calculate, attempt, "LOCAL")
+                        final = result.path
             except BaseException as exc:
                 if not experimental:
                     attempt.reconcile(exc)

@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from alice_sdv_sdi import termux_cli as cli
-from mata.streaming import AudioInfo, Status
+from mata.streaming import AudioInfo
 
 
 class ConsensusLayout(unittest.TestCase):
@@ -19,9 +19,9 @@ class ConsensusLayout(unittest.TestCase):
         self.scratch = self.root / "scratch"
         self.scratch.mkdir(mode=0o700)
         (self.scratch / "unrelated.txt").write_text("keep")
-        self.read = self.enterContext(patch.object(cli, "read_audio", side_effect=self.read_stub))
+        self.read = self.enterContext(patch.object(cli, "_inspect_consensus_input", side_effect=self.read_stub))
         self.enterContext(patch.object(cli, "_AudioSource"))
-        self.render = self.enterContext(patch.object(cli, "_render_file", side_effect=self.render_stub))
+        self.render = self.enterContext(patch.object(cli, "_stage_local_consensus", side_effect=self.render_stub))
         self.enterContext(patch("alice_sdv_sdi.local_consensus.block_estimator"))
 
     def make_job(self, name, branch="SDV"):
@@ -41,15 +41,15 @@ class ConsensusLayout(unittest.TestCase):
         return song, job
 
     @staticmethod
-    def read_stub(path, callback):
-        raw = path.read_bytes()
-        return SimpleNamespace(status=Status.COMPLETE, sha256=hashlib.sha256(raw).hexdigest(),
-                               info=AudioInfo("WAV", "FLOAT", 32, 44100, 2, 10, len(raw), 32))
+    def read_stub(files, sid):
+        raw = files.paths[sid].read_bytes()
+        return AudioInfo("WAV", "FLOAT", 32, 44100, 2, 10, len(raw), 32), hashlib.sha256(raw).hexdigest()
 
     @staticmethod
-    def render_stub(private, dest, route, calculate, attempt, domain):
+    def render_stub(private, route, calculate):
         (Path(private) / "intermediate.txt").write_text("scratch")
         raw = b"Not audio; opaque test bytes."
+        dest = Path(private) / "result.wav"
         dest.write_bytes(raw)
         return SimpleNamespace(path=dest, sha256=hashlib.sha256(raw).hexdigest(),
                                frames=route.operation.frame_count)

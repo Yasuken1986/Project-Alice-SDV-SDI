@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 from contextlib import ExitStack
+from dataclasses import dataclass
 import math
 import os
 import struct
@@ -14,7 +15,7 @@ from mata.streaming import Block as MataBlock, _inspect_wav, _reader
 from . import compatibility_gate as gate, wav_adapter as wav
 from .numeric_executor import Block, _execute_blocks, _graph
 from .publication import (BranchTarget, _FileCommit, _add_note_best_effort,
-                          _file_destination, _publish_file, PublishedFile)
+                          _file_destination, _publish_file, _verify_pending_wav, PublishedFile)
 from .route_adapter import PreparedRoute
 from .audio_integrity import _verify_file
 
@@ -46,7 +47,7 @@ class _AudioSource:
             if info.frames != self._frames or (info.channels, info.sample_rate) != (2, wav.RATE):
                 raise RouteIntegrationError('audio geometry differs from plan')
             if self._expected_info is not None and info != self._expected_info[artifact.id]:
-                raise RouteIntegrationError('decoded input metadata differs from M1')
+                raise RouteIntegrationError('decoded input metadata differs from prepared metadata')
             if info.subtype not in ('PCM_16', 'PCM_24', 'PCM_32', 'FLOAT', 'DOUBLE'):
                 raise RouteIntegrationError('unsupported input sample format')
             for start in range(0, info.frames, BLOCK_FRAMES):
@@ -167,7 +168,7 @@ def _stage(route, host, destination, artifacts, outcome, stack, attempt, domain)
     return _render_file(private, destination, route, calculate, attempt, domain)
 
 
-def _render_file(private, destination, route, calculate, attempt, domain):
+def _write_pending_wav(private, route, calculate, domain):
     pending = Path(private) / 'result.wav'
     with pending.open('x+b') as stream:
         staging = _WavStaging(stream, route.operation.frame_count)
@@ -180,4 +181,23 @@ def _render_file(private, destination, route, calculate, attempt, domain):
         except OSError as exc:
             _add_note_best_effort(exc, lambda: 'not published: WAV synchronization failed')
             raise
-    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt, domain)
+    return pending, receipt, staging.wav_digest.hexdigest()
+
+
+def _render_file(private, destination, route, calculate, attempt, domain):
+    pending, receipt, digest = _write_pending_wav(private, route, calculate, domain)
+    return _publish_file(pending, destination, route, receipt, digest, attempt, domain)
+
+
+@dataclass(frozen=True)
+class _StagedWav:
+    path: Path
+    sha256: str
+    frames: int
+
+
+def _stage_local_consensus(private, route, calculate):
+    """Return a verified private WAV for delivery, without an intermediate publish."""
+    pending, receipt, digest = _write_pending_wav(private, route, calculate, "LOCAL")
+    _verify_pending_wav(pending, route, receipt, digest, "LOCAL")
+    return _StagedWav(pending, digest, receipt.frames)

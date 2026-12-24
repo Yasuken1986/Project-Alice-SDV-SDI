@@ -337,8 +337,8 @@ def _add_note_best_effort(exc, build_note):
         pass
 
 
-def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None, domain='SYNTHETIC'):
-    """Validate closed staging by chunks and commit without replacing a name."""
+def _verify_pending_wav(pending, route, receipt, expected_digest, domain):
+    """Validate the closed WAV and its execution receipt without publishing it."""
     op = route.operation
     if (domain not in ('SYNTHETIC', 'OPERATIONAL', 'LOCAL') or type(receipt) is not ExecutionReceipt
             or receipt.domain != domain or receipt.status != f'{domain}_COMPLETE'
@@ -354,6 +354,13 @@ def _publish_file(pending, destination, route, receipt, expected_digest, attempt
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     if digest != expected_digest:
         raise ValueError('staged WAV hash mismatch')
+    return verified, digest
+
+
+def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None, domain='SYNTHETIC'):
+    """Validate closed staging by chunks and commit without replacing a name."""
+    op = route.operation
+    verified, digest = _verify_pending_wav(pending, route, receipt, expected_digest, domain)
     result_type = PublishedSyntheticFile if domain == 'SYNTHETIC' else PublishedFile
     result = result_type(destination, op.engine, op.song_id, op.run_id, op.candidate_id,
                          op.attempt_id, op.recipe_revision, op.frame_count, digest, domain)
