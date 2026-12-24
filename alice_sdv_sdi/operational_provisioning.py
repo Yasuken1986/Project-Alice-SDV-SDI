@@ -58,18 +58,20 @@ class ProvisionedHost:
     registry: h5.TrustRegistry = field(repr=False)
     snapshot_sha256: str
     admitted_evidence: frozenset[str]
+    _manifests: tuple[h5.FileManifest, ...] = field(default=(), repr=False)
 
-    def check(self, plan, graph, manifest, *, evidence=None, approval=None):
+    def check(self, plan, graph, *, evidence=None, approval=None):
         # An independent host admission is necessary even for correctly MACed bytes.
         if evidence is not None and (
                 type(evidence) is not control.SignedReceipt or type(evidence.body) is not bytes
                 or hashlib.sha256(evidence.body).hexdigest() not in self.admitted_evidence):
             raise PermissionError("evidence not enrolled by the host")
-        return h5.Preflight(self.registry, (manifest,)).check(
+        return h5.Preflight(self.registry, self._manifests).check(
             plan, graph, evidence=evidence, approval=approval)
 
 
-def provision(public_json: bytes, *, pinned_sha256: str, secret_dir: Path) -> ProvisionedHost:
+def provision(public_json: bytes, *, pinned_sha256: str, secret_dir: Path,
+              manifests: tuple[h5.FileManifest, ...] = ()) -> ProvisionedHost:
     """Install one current host snapshot. All arguments come from the trusted host."""
     if (type(public_json) is not bytes or not inventory._digest(pinned_sha256)
             or not hmac.compare_digest(hashlib.sha256(public_json).hexdigest(), pinned_sha256)):
@@ -104,7 +106,8 @@ def provision(public_json: bytes, *, pinned_sha256: str, secret_dir: Path) -> Pr
                                 _strings(doc["revoked_receipts"]), doc["valid_until"])
     for profile in profiles:
         registry.resolve(profile.branch, int(time.time()))
-    return ProvisionedHost(registry, pinned_sha256, admitted)
+    h5.Preflight(registry, manifests)  # Reject ambiguous inventories at installation.
+    return ProvisionedHost(registry, pinned_sha256, admitted, manifests)
 
 
 def verify_content(plan, graph, manifest: h5.FileManifest, descriptors: dict[str, int]) -> control.Binding:

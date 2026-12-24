@@ -1,4 +1,4 @@
-"""Only ephemeral test keys, empty envelopes and non-audio byte fixtures."""
+"""Only ephemeral test keys, test-only attestations and non-audio byte fixtures."""
 from contextlib import ExitStack
 from dataclasses import replace
 import hashlib
@@ -7,8 +7,10 @@ import os
 from pathlib import Path
 import secrets
 import unittest
+from unittest.mock import patch
 
 import test_operational_preflight as fixtures
+from alice_sdv_sdi import compatibility_gate as gate
 from alice_sdv_sdi import operational_provisioning as h6
 
 
@@ -44,12 +46,73 @@ class ProvisionTest(unittest.TestCase):
     def enroll(self, receipts):
         self.doc["operational_evidence_sha256"] = [digest(receipts["evidence"].body)]
 
-    def provision(self, pin=None):
+    def provision(self, pin=None, *, manifests=None):
         raw = json.dumps(self.doc).encode()
-        return h6.provision(raw, pinned_sha256=pin or digest(raw), secret_dir=self.root)
+        return h6.provision(raw, pinned_sha256=pin or digest(raw), secret_dir=self.root,
+                            manifests=(self.host.manifest,) if manifests is None else manifests)
 
     def check(self, receipts):
-        return self.provision().check(self.host.plan, self.host.graph, self.host.manifest, **receipts)
+        return self.provision().check(self.host.plan, self.host.graph, **receipts)
+
+    def complete_receipts(self, graph, plan, *, domain="operational"):
+        # Wire-format conformance fixtures in an isolated test trust store.
+        # These are assertions for the reducer, not observations from real files.
+        binding = self.ctl.controller.check(plan, graph).binding
+        records = [
+            dict(id=f"{step.id}:{prop.value}", step_id=step.id, property=prop.value,
+                 finding="accredited", method_revision="test-only-v1",
+                 record_ref=f"fixture:{step.id}:{prop.value}", reason="test-only assertion",
+                 interval=[0, graph.frame_count], channels=list(graph.channels),
+                 limitations=[], review=None,
+                 path_evidence_id=(f"{step.id}:{gate.Property.PATH.value}"
+                                   if prop is gate.Property.PASSAGE else None))
+            for step in graph.steps for prop in gate.Property
+        ]
+        scope = dict(plan_sha256=binding.plan_sha256, graph_sha256=binding.graph_sha256)
+        body = self.ctl.evidence_body(binding, records=records, domain=domain)
+        evidence = self.ctl.sign(body, self.keys[0])
+        return dict(evidence=evidence, approval=self.ctl.approval(evidence, **scope))
+
+    def test_full_handoff_uses_real_s06_and_separate_content_check(self):
+        graph, plan = self.host.graph, self.host.plan
+        for item in self.host.manifest.files:
+            Path(item.path).write_bytes(item.artifact.id.encode())
+        manifest = self.host.manifest_for(graph)
+        receipts = self.complete_receipts(graph, plan)
+        self.enroll(receipts)
+        installed = json.dumps(self.doc).encode()
+        pin = digest(installed)
+        # The pin is fixed by the test host before receipt of the snapshot bytes.
+        with self.assertRaisesRegex(ValueError, "untrusted snapshot"):
+            h6.provision(installed + b" ", pinned_sha256=pin, secret_dir=self.root)
+        host = h6.provision(installed, pinned_sha256=pin, secret_dir=self.root, manifests=(manifest,))
+        with patch("os.pread", side_effect=AssertionError("preflight must not read contents")):
+            report = host.check(plan, graph, **receipts)
+        self.assertEqual(report.status, "READY_FOR_HANDOFF", report.reasons)
+        self.assertEqual(report.s06_status, "ADMISSIBLE")
+        self.assertEqual(report.evidence_status, "VALID")
+        self.assertEqual(report.approval_status, "APPROVED_FOR_EXACT_SCOPE")
+        self.assertEqual(report.file_status, "METADATA_MATCH")
+        self.assertFalse(report.content_verified_now or report.execution_authorized
+                         or report.generation_authorized)
+        with ExitStack() as stack:
+            fds = {item.artifact.id: stack.enter_context(open(item.path, "rb")).fileno()
+                   for item in manifest.files}
+            self.assertEqual(h6.verify_content(plan, graph, manifest, fds), report.binding)
+        self.assertFalse(report.execution_authorized or report.generation_authorized)
+
+    def test_request_cannot_supply_or_replace_inventory(self):
+        plan, graph = self.host.plan, self.host.graph
+        missing = self.provision(manifests=())
+        report = missing.check(plan, graph, **self.receipts)
+        self.assertEqual((report.status, report.file_status), ("BLOCKED", "UNKNOWN"))
+        registered = self.provision()
+        substitute = replace(self.host.manifest, id="request-supplied")
+        for host in (missing, registered):
+            with self.assertRaises(TypeError):
+                host.check(plan, graph, manifest=substitute, **self.receipts)
+        self.assertEqual(registered.check(plan, graph, **self.receipts).file_manifest_id,
+                         self.host.manifest.id)
 
     def test_separation_and_empty_authenticated_bundle_cannot_approve(self):
         provisioned = self.provision()
@@ -111,14 +174,22 @@ class ProvisionTest(unittest.TestCase):
         self.enroll(self.receipts)
         self.assertEqual(self.check(self.receipts).evidence_status, "INVALID")
 
-    def test_synthetic_relabel_cannot_reuse_mac_even_with_enrollment(self):
-        synthetic = self.host.receipts(domain="synthetic")["evidence"]
-        altered = replace(synthetic, body=synthetic.body.replace(b'"synthetic"', b'"operational"'))
-        receipts = dict(evidence=altered, approval=self.ctl.approval(altered))
-        self.enroll(receipts)
-        report = self.check(receipts)
-        self.assertEqual(report.evidence_status, "INVALID")
-        self.assertIn("authentication failed", " ".join(report.reasons))
+    def test_test_or_historical_domain_cannot_be_elevated_by_enrollment_or_relabeling(self):
+        for domain in ("synthetic", "historical"):
+            with self.subTest(domain=domain):
+                receipts = self.complete_receipts(self.host.graph, self.host.plan, domain=domain)
+                self.enroll(receipts)
+                report = self.check(receipts)
+                self.assertEqual(report.evidence_status, "INVALID")
+                self.assertIn("evidence is not operational", " ".join(report.reasons))
+                original = receipts["evidence"]
+                altered = replace(original, body=original.body.replace(
+                    json.dumps(domain).encode(), b'"operational"', 1))
+                receipts = dict(evidence=altered, approval=self.ctl.approval(altered))
+                self.enroll(receipts)
+                report = self.check(receipts)
+                self.assertEqual(report.evidence_status, "INVALID")
+                self.assertIn("authentication failed", " ".join(report.reasons))
 
     def test_approval_expiry_revocation_and_reuse(self):
         ev = self.receipts["evidence"]
@@ -131,18 +202,18 @@ class ProvisionTest(unittest.TestCase):
 
     def test_same_branch_new_operation_rejects_first_approval(self):
         graph, plan = self.ctl.operation("SDV", base_numerator=2)
-        evidence = self.ctl.sign(self.ctl.evidence_body(h6.control.bind(plan, graph)),
-                                 self.ctl.trust.evidence_key)
-        self.enroll(dict(evidence=evidence))
-        report = self.provision().check(plan, graph, self.host.manifest_for(graph),
-                                        evidence=evidence, approval=self.receipts["approval"])
-        self.assertEqual(report.evidence_status, "INCOMPLETE")
+        old_approval = self.complete_receipts(self.host.graph, self.host.plan)["approval"]
+        receipts = self.complete_receipts(graph, plan)
+        self.enroll(receipts)
+        report = self.provision(manifests=(self.host.manifest_for(graph),)).check(plan, graph,
+                                        evidence=receipts["evidence"], approval=old_approval)
+        self.assertEqual(report.evidence_status, "VALID")
         self.assertEqual(report.approval_status, "REJECTED")
         self.assertIn("different plan or graph", " ".join(report.reasons))
 
     def test_sdv_profile_does_not_grant_sdi(self):
         graph, plan = self.ctl.operation("SDI")
-        report = self.provision().check(plan, graph, self.host.manifest_for(graph), **self.receipts)
+        report = self.provision(manifests=(self.host.manifest_for(graph),)).check(plan, graph, **self.receipts)
         self.assertEqual(report.status, "BLOCKED")
         self.assertIn("no explicit trust profile", " ".join(report.reasons))
 
@@ -171,7 +242,7 @@ class ProvisionTest(unittest.TestCase):
         path.write_bytes(b"MIX")
         os.utime(path, ns=(original.st_atime_ns, original.st_mtime_ns))
         manifest = self.host.manifest_for(self.host.graph)
-        report = self.provision().check(self.host.plan, self.host.graph, manifest, **self.receipts)
+        report = self.provision(manifests=(manifest,)).check(self.host.plan, self.host.graph, **self.receipts)
         self.assertEqual(report.file_status, "METADATA_MATCH")
         with ExitStack() as stack:
             fds = {item.artifact.id: stack.enter_context(open(item.path, "rb")).fileno()
