@@ -4,10 +4,18 @@
 
 El [núcleo en memoria](../../alice_sdv_sdi/synthetic_consensus_dsp.py) implementa la aritmética directa para SDV y SDI como dos evaluaciones independientes:
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:60d853dd9c605a984a51da0f11cb3f4190cdd107e5df0b588768c5a4ef6d2a61 -->
+
 | Rama | Base | Auxiliar permitido | Resultado |
 |---|---|---|---|
-| SDV | Reverb Removal `mt_9 / rr_b` | Estimación instrumental | Mix − estimación instrumental |
-| SDI | Karaoke `mt_8 / k_e` | Estimación vocal | Mix − estimación vocal |
+| SDV | Reverb Removal `mt_9 / rr_b` | `instrumental-full`: estimación instrumental completa | Mix − estimación instrumental |
+| SDI | Karaoke `mt_8 / k_e` | `vocals-full`: estimación de voz completa, del mismo alcance que `k_e` | Mix − estimación vocal |
+
+Los auxiliares deben declarar esos roles exactos en `SyntheticStem.role`. Se rechazan las etiquetas genéricas `instrumental` y `vocals`, el alcance no declarado y los componentes parciales (por ejemplo, solo percusión, voz principal, coros o voz seca). No se deduce el alcance del nombre del modelo. El rol `instrumental` se conserva para la base fija `rr_b`; esta excepción no se aplica a los auxiliares. Validar la etiqueta en un fixture no acredita el contenido real del stem.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 El [consenso integrado V1.1](../integracion_consensos_adaptativos/INFORME_INTEGRACION_CONSENSOS_ADAPTATIVOS_CODE_RABBIT_V1.1.md) y la [propuesta de Gemini](../investigacion_consensos_gemini/PROPUESTA_ARQUITECTURA_ADAPTATIVA_GEMINI_V1.md) separan ramas, selección y fusión. La [arquitectura aprobada, § estrategia inicial](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/7571e29ba5d827aefa52898ce0cdbc23ae520297/docs/diseno_motores_adaptativos/ARQUITECTURA_MOTOR_SELECTIVO_ASISTIDO_SDV_SDI_V1.md) especifica un consenso lineal experimental anclado a la base. Se conserva su fórmula: estimación = base ponderada + suma de auxiliares ponderados; después se resta al Mix. No se aplica una ponderación al resultado ni se impone que SDV + SDI reconstruya el Mix. No se implementan máscaras, STFT, Wiener ni selección acústica.
 
@@ -30,4 +38,10 @@ Toda salida lleva dominio `SYNTHETIC`, `execution_authorized: false` y `generati
 python -B -m unittest discover -s tests -p 'test_synthetic_consensus_dsp.py' -v
 ```
 
-Seis pruebas aprobadas con arrays inventados: cálculo L/R y base sola, contraste ponderado por rama, rechazo de cruces, ausencia de configuración o de auxiliar, pesos y orden exactos, preservación FLOAT64 y rechazo de desbordamientos. No se usaron datos de Elis ni se ejecutaron M2, M4, S06 o MVSEP.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:323aabeed8c833441e14a4bcc9781e7b17b5acf7ba229d48cb6bb5f0e5cd2282 -->
+
+Ocho pruebas aprobadas con arrays inventados: cálculo L/R y base sola, contraste ponderado por rama, rechazo de cruces y de alcances vocales o instrumentales parciales o no declarados, ausencia de configuración o de auxiliar, pesos y orden exactos, preservación FLOAT64 y rechazo de desbordamientos. No se usaron datos de Elis ni se ejecutaron M2, M4, S06 o MVSEP.
+
+<!-- /coderabbit-ai-generated:v1 -->

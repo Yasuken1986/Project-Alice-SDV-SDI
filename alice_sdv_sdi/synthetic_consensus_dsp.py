@@ -5,7 +5,7 @@ import numpy as np
 
 
 _BASES = {"SDV": ("rr_b", "mt_9", "instrumental"), "SDI": ("k_e", "mt_8", "vocals-full")}
-_AUX_ROLES = {"SDV": "instrumental", "SDI": "vocals"}
+_AUX_ROLES = {"SDV": "instrumental-full", "SDI": "vocals-full"}
 _MODELS = ("mt_171", "mt_4", "mt_163", "mt_189", "mt_81")
 
 
@@ -89,10 +89,12 @@ def evaluate_synthetic(mix, *, mix_fixture_id, branch, base, auxiliaries=(), con
     available = {}
 
     def bind(stem, role):
-        if (type(stem) is not SyntheticStem or stem.branch != branch or stem.role != role
+        if (type(stem) is not SyntheticStem or stem.branch != branch
                 or stem.mix_fixture_id != mix_fixture_id or type(stem.artifact_id) is not str
                 or not stem.artifact_id.strip() or stem.artifact_id in artifacts):
             raise ValueError("stem has invalid, duplicate or cross-branch identity")
+        if type(stem.role) is not str or stem.role != role:
+            raise ValueError(f"{branch}: stem must explicitly declare role {role}")
         values = _stereo(stem.samples)
         if values.shape != mix.shape:
             raise ValueError("stem and Mix frame counts differ")

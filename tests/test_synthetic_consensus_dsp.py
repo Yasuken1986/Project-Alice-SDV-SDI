@@ -21,8 +21,8 @@ class SyntheticConsensusTest(TestCase):
         self.mix = samples(12.0, -20.0, 4.0, 8.0)
         self.rr = stem("rr_b", "SDV", "mt_9", "instrumental", samples(2, 4, 1, 3))
         self.k = stem("k_e", "SDI", "mt_8", "vocals-full", samples(3, -2, 2, -5))
-        self.i = stem("i-171", "SDV", "mt_171", "instrumental", samples(6, 0, 5, -1))
-        self.v = stem("v-171", "SDI", "mt_171", "vocals", samples(7, 2, -2, -1))
+        self.i = stem("i-171", "SDV", "mt_171", "instrumental-full", samples(6, 0, 5, -1))
+        self.v = stem("v-171", "SDI", "mt_171", "vocals-full", samples(7, 2, -2, -1))
         self.weights = Weights(3, 4, (("mt_171", 1),))
 
     def run_trial(self, base, config=None, aux=()):
@@ -76,8 +76,18 @@ class SyntheticConsensusTest(TestCase):
             self.assertEqual(result.domain, "SYNTHETIC")
             self.assertFalse(result.execution_authorized or result.generation_authorized)
 
+    def test_sdi_rejects_partial_or_undeclared_vocal_scope(self):
+        for role in ("vocals-lead", "vocals-back", "vocals-dry", "vocals", "", None):
+            with self.subTest(role=role), self.assertRaisesRegex(ValueError, "declare role vocals-full"):
+                self.run_trial(self.k, self.weights, (replace(self.v, role=role),))
+
+    def test_sdv_rejects_partial_or_undeclared_instrumental_scope(self):
+        for role in ("instrumental-partial", "drums", "instrumental", "vocals-full", "", None):
+            with self.subTest(role=role), self.assertRaisesRegex(ValueError, "declare role instrumental-full"):
+                self.run_trial(self.rr, self.weights, (replace(self.i, role=role),))
+
     def test_exact_weights_canonical_order_and_zero_terms(self):
-        second = stem("a-163", "SDV", "mt_163", "instrumental", samples(4, 2, 1, 7))
+        second = stem("a-163", "SDV", "mt_163", "instrumental-full", samples(4, 2, 1, 7))
         a = self.run_trial(self.rr, Weights(2, 4, (("mt_171", 1), ("mt_163", 1), ("mt_81", 0))),
                            (self.i, second))
         b = self.run_trial(self.rr, Weights(2, 4, (("mt_163", 1), ("mt_171", 1))), (second, self.i))
