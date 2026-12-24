@@ -28,6 +28,7 @@ _ROUTE_INPUTS = {
 _INPUTS = {"mix", *(sid for slots in _ROUTE_INPUTS.values() for sid in slots.values())}
 _CONSENSUS_BRANCHES = {"sdv-consensus": "SDV", "sdi-consensus": "SDI"}
 _CORE_4 = frozenset({"mt_171", "mt_4", "mt_163", "mt_189"})
+_METHODS = ("weighted_mean", "median", "huber")
 
 
 @dataclass(frozen=True)
@@ -86,10 +87,13 @@ def _unique(pairs):
     return data
 
 
-def _consensus_spec(data, branch):
+def _consensus_spec(data, branch, method):
     configs = data.get("consensus")
     spec = configs.get(branch) if type(configs) is dict else None
-    if type(spec) is not dict or spec.keys() != {"base_numerator", "denominator", "guides"}:
+    weighted = type(spec) is dict and spec.keys() == {"base_numerator", "denominator", "guides"}
+    if not weighted and (method == "weighted_mean" or type(spec) is not dict or spec.keys() != {"guides"}):
+        if method != "weighted_mean":
+            raise ValueError(f"{branch}: specify guides or a complete weighted consensus configuration")
         raise ValueError(f"{branch}: specify consensus base_numerator, denominator and guides")
     guides = spec["guides"]
     if type(guides) is not dict:
@@ -100,17 +104,21 @@ def _consensus_spec(data, branch):
         raise ValueError(f"{branch}: expected exactly Core-4; missing={missing}, unexpected={extra}")
     paths = {}
     terms = []
+    fields = {"path", "role", "numerator"} if weighted else {"path", "role"}
     for model in sorted(_CORE_4):
         guide = guides[model]
-        if type(guide) is not dict or guide.keys() != {"numerator", "path", "role"}:
-            raise ValueError(f"{branch}/{model}: guide requires numerator, path and role")
+        if type(guide) is not dict or guide.keys() != fields:
+            raise ValueError(f"{branch}/{model}: guide requires " + ", ".join(sorted(fields)))
         if guide["role"] != GUIDE_ROLES[branch]:
             raise ValueError(f"{branch}/{model}: expected role {GUIDE_ROLES[branch]}")
-        numerator = guide["numerator"]
-        if type(numerator) is not int or numerator <= 0:
-            raise ValueError(f"{branch}/{model}: numerator must be a positive integer")
-        terms.append((model, numerator))
+        if weighted:
+            numerator = guide["numerator"]
+            if type(numerator) is not int or numerator <= 0:
+                raise ValueError(f"{branch}/{model}: numerator must be a positive integer")
+            terms.append((model, numerator))
         paths[f"guide:{model}"] = guide["path"]
+    if not weighted:
+        return None, None, paths
     weights = Weights(spec["base_numerator"], spec["denominator"], tuple(terms))
     active = active_weights(weights)
     return weights, active, paths
@@ -128,7 +136,7 @@ def _weighted_steps(branch, artifacts, weights, active):
                 _WeightedOperand("estimate-anchored-linear-v1", -1, 1))))
 
 
-def _prepare(job, route=None):
+def _prepare(job, route=None, method="weighted_mean"):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
     if len(raw) > 65_536:
@@ -141,7 +149,7 @@ def _prepare(job, route=None):
         selected = _ROUTE_INPUTS if route is None else {route: _ROUTE_INPUTS[route]}
         required = {"mix", *(sid for slots in selected.values() for sid in slots.values())}
     else:
-        weights, active, guides = _consensus_spec(data, branch)
+        weights, active, guides = _consensus_spec(data, branch, method)
         required = {"mix", BASES[branch][0], *guides}
         data.update(guides)
     if missing := required - data.keys():
@@ -182,10 +190,18 @@ def _prepare(job, route=None):
     mix = artifacts["mix"]
     routes = {}
     if branch is not None:
+        if method == "weighted_mean":
+            revision = "local:anchored-linear-experiment:v1"
+            steps = _weighted_steps(branch, artifacts, weights, active)
+        else:
+            revision = f"local:{method}-experiment:v1"
+            estimate = f"estimate-{method}-v1"
+            terms = tuple(graph.Operand(artifacts[sid], 1)
+                          for sid in (BASES[branch][0], *guides))
+            steps = (graph.Step(estimate, terms),
+                     graph.Step("mix-minus-estimate-v1", (graph.Operand(mix, 1), graph.Operand(estimate, -1))))
         routes[route] = _LocalRoute(_LocalOperation(
-            paths["mix"].stem, run, f"{run}:{route}", route,
-            "local:anchored-linear-experiment:v1", branch, mix_info.frames,
-            _weighted_steps(branch, artifacts, weights, active)))
+            paths["mix"].stem, run, f"{run}:{route}", route, revision, branch, mix_info.frames, steps))
         return routes, paths, artifacts, infos
     for name, slots in selected.items():
         recipe = next(r for r in RECIPES if r.id == name)
@@ -207,14 +223,24 @@ def main(argv=None):
     parser.add_argument("--job", type=Path, required=True, help="JSON mapping of input roles to paths")
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
                         help="select one recipe or experimental consensus (default: four base routes)")
+    parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
     parser.add_argument("--output", type=Path, help="existing private output directory for run")
     args = parser.parse_args(argv)
     if args.route is not None and len(args.route) != 1:
         parser.error("select one recipe per invocation")
     if args.mode == "run" and args.output is None:
         parser.error("--output is required for run")
+    selected_route = args.route[0] if args.route else None
+    if args.method is not None and selected_route not in _CONSENSUS_BRANCHES:
+        parser.error("--method requires sdv-consensus or sdi-consensus")
+    method = args.method or "weighted_mean"
     try:
-        routes, paths, artifacts, infos = _prepare(args.job, args.route[0] if args.route else None)
+        estimator = None
+        if args.mode == "run" and method != "weighted_mean":
+            from .local_consensus import block_estimator
+
+            estimator = block_estimator(method)
+        routes, paths, artifacts, infos = _prepare(args.job, selected_route, method)
         experimental = bool(routes.keys() & _CONSENSUS_BRANCHES.keys())
         report = {
             "status": "LOCAL_CHECKS_PASSED",
@@ -229,7 +255,7 @@ def main(argv=None):
         }
         if experimental:
             report.update(domain="EXPERIMENTAL_LOCAL", acoustic_compatibility="NOT_VERIFIED",
-                          consensus_method="weighted_mean")
+                          consensus_method=method)
         print(json.dumps(report, ensure_ascii=False), flush=True)
         if args.mode != "run":
             return 0
@@ -238,7 +264,8 @@ def main(argv=None):
         info = output.stat()
         if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise ValueError("output must be a private directory owned by the Termux user")
-        targets = {name: output / f"{route.operation.engine}_{name}.wav" for name, route in routes.items()}
+        suffix = f"_{method}" if estimator is not None else ""
+        targets = {name: output / f"{route.operation.engine}_{name}{suffix}.wav" for name, route in routes.items()}
         for target in targets.values():
             if os.path.lexists(target):
                 raise FileExistsError(f"output already exists: {target}")
@@ -257,7 +284,9 @@ def main(argv=None):
                         private, targets[name], route,
                         lambda staging: _calculate_blocks(
                             op, inputs, source, staging, domain="LOCAL",
-                            local_coefficient=_WeightedOperand.coefficient if experimental else None),
+                            local_coefficient=_WeightedOperand.coefficient
+                            if experimental and estimator is None else None,
+                            local_estimator=(op.steps[0].id, estimator) if estimator is not None else None),
                         attempt, "LOCAL",
                     )
             except BaseException as exc:

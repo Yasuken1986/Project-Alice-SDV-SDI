@@ -179,16 +179,28 @@ def _execute_blocks(coordinator, authorization, route, policy, source, sink, *,
 
 
 def _calculate_blocks(op, artifacts, source, sink, *, domain,
-                      cancelled=lambda: False, float64_staging=True, local_coefficient=None):
+                      cancelled=lambda: False, float64_staging=True, local_coefficient=None,
+                      local_estimator=None):
     """Calculate matching sample indices for a graph validated by the caller."""
     session = None
     try:
         if local_coefficient is not None and domain != "LOCAL":
             raise _Invalid("explicit coefficients are exclusive to the local executor")
+        if local_estimator is not None and (domain != "LOCAL" or local_coefficient is not None):
+            raise _Invalid("nonlinear estimators are exclusive to unweighted local steps")
         steps = tuple((step.id, tuple(
             (term.source, term.sign if local_coefficient is None else local_coefficient(term))
             for term in step.operands)) for step in op.steps)
         cursors = {key: _Cursor(source, artifact, op) for key, artifact in artifacts.items()}
+        estimator_id = None
+        if local_estimator is not None:
+            estimator_id, estimate = local_estimator
+            terms = steps[0][1]
+            if (estimator_id != steps[0][0] or len(terms) != 5
+                    or any(type(leaf) is not gate.Artifact or coefficient != 1 for leaf, coefficient in terms)
+                    or len({leaf.id for leaf, _ in terms}) != 5):
+                raise _Invalid("nonlinear consensus requires five distinct direct operands")
+            estimator_cursors = tuple(cursors[leaf.id] for leaf, _ in terms)
         session = sink.begin()
         offset = 0
         while offset < op.frame_count:
@@ -197,10 +209,21 @@ def _calculate_blocks(op, artifacts, source, sink, *, domain,
             for cursor in cursors.values():
                 cursor.load()
             count = min(len(c.block.frames) - c.index for c in cursors.values())
+            if local_estimator is not None:
+                try:
+                    estimates = estimate(tuple(c.block.frames[c.index:c.index + count] for c in estimator_cursors))
+                except ValueError as exc:
+                    raise _Invalid(str(exc)) from exc
+                if len(estimates) != count or any(
+                        len(pair) != 2 or not all(math.isfinite(value) for value in pair) for pair in estimates):
+                    raise _Invalid("nonlinear consensus returned invalid stereo samples")
             packed = bytearray()
             for n in range(count):
                 calculated = {}
                 for step_id, terms in steps:
+                    if estimator_id is not None and step_id == estimator_id:
+                        calculated[step_id] = estimates[n]
+                        continue
                     values = [0.0, 0.0]
                     for leaf, coefficient in terms:
                         if type(leaf) is gate.Artifact:

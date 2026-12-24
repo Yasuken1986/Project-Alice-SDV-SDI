@@ -33,9 +33,9 @@ class LocalCLI(unittest.TestCase):
         body = struct.pack("<ff", left, right) * frames
         self.paths[sid].write_bytes(_header(len(body)) + body)
 
-    def invoke(self, mode, *options):
+    def invoke(self, mode, *options, site_packages=False):
         return subprocess.run(
-            [sys.executable, "-S", "-m", "alice_sdv_sdi.termux_cli", mode,
+            [sys.executable, *([] if site_packages else ["-S"]), "-m", "alice_sdv_sdi.termux_cli", mode,
              "--job", str(self.job), "--output", str(self.output), *options],
             capture_output=True, text=True, timeout=20,
         )
@@ -155,7 +155,8 @@ class LocalCLI(unittest.TestCase):
             with self.subTest(branch=branch):
                 selected = {"mix": job["mix"], base: job[base], "consensus": {branch: full[branch]}}
                 self.job.write_text(json.dumps(selected))
-                result = self.invoke("run", "--route", recipe)
+                explicit = ("--method", "weighted_mean") if branch == "SDI" else ()
+                result = self.invoke("run", "--route", recipe, *explicit)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 report, published = map(json.loads, result.stdout.splitlines())
                 self.assertEqual(report["domain"], "EXPERIMENTAL_LOCAL")
@@ -176,6 +177,55 @@ class LocalCLI(unittest.TestCase):
                 self.assertEqual(observed.sha256, published["sha256"])
                 self.assertEqual(self.invoke("run", "--route", recipe).returncode, 1)
         self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, paths)
+
+    def test_robust_consensus_runs_each_branch_and_matches_known_stereo_subtraction(self):
+        for branch, route, base, center, direction, expected in (
+            ("SDV", "sdv-consensus", "rr_b", (3, -2), (2, -4), {"median": (5, -8), "huber": (4.5, -7)}),
+            ("SDI", "sdi-consensus", "k_e", (1, -3), (-2, 4), {"median": (7, -7), "huber": (7.5, -8)}),
+        ):
+            job = self._consensus_job()
+            for sid, position in zip((base, *(f"{branch}-{model}" for model in self.core4)),
+                                     (-2, -0.25, 0, 1, 10), strict=True):
+                self.write(sid, *(c + position * d for c, d in zip(center, direction, strict=True)))
+            spec = job["consensus"][branch]
+            job = {"mix": job["mix"], base: job[base], "consensus": {branch: spec}}
+            before = {p: p.read_bytes() for p in self.paths.values()}
+            for method, pair in expected.items():
+                with self.subTest(branch=branch, method=method):
+                    if method == "huber":
+                        # Median uses the same job as weighted_mean; Huber uses paths and roles alone.
+                        job["consensus"][branch] = {"guides": {
+                            model: {key: guide[key] for key in ("path", "role")}
+                            for model, guide in spec["guides"].items()}}
+                    self.job.write_text(json.dumps(job))
+                    result = self.invoke("run", "--route", route, "--method", method, site_packages=True)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    report, publication = map(json.loads, result.stdout.splitlines())
+                    self.assertEqual(report["consensus_method"], method)
+                    self.assertEqual(report["domain"], "EXPERIMENTAL_LOCAL")
+                    self.assertEqual(set(report["inputs"]), {"mix", base, *(f"guide:{m}" for m in self.core4)})
+                    dest = self.output / f"{branch}_{route}_{method}.wav"
+                    self.assertEqual(Path(publication["wav"]), dest)
+                    samples = []
+                    observed = read_audio(dest, lambda block: samples.extend(block.frames()))
+                    self.assertEqual((observed.info.subtype, observed.info.sample_rate,
+                                      observed.info.channels, observed.info.frames), ("FLOAT", 44100, 2, self.frames))
+                    self.assertEqual(samples, [pair] * self.frames)
+            self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, before)
+
+    def test_robust_methods_inherit_core4_and_reject_invalid_dispatch(self):
+        job = self._consensus_job()
+        del job["consensus"]["SDV"]["guides"]["mt_189"]
+        self.job.write_text(json.dumps(job))
+        for method in ("median", "huber"):
+            with self.subTest(method=method):
+                result = self.invoke("run", "--route", "sdv-consensus", "--method", method, site_packages=True)
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("missing=['mt_189']", result.stderr)
+        result = self.invoke("run", "--route", "rr-b", "--method", "median")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--method requires", result.stderr)
+        self.assertFalse(list(self.output.iterdir()))
 
     def test_experimental_consensus_rejects_missing_guide_but_base_is_available(self):
         job = self._consensus_job()
