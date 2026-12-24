@@ -2,12 +2,13 @@
 import argparse
 from contextlib import ExitStack, contextmanager
 from dataclasses import asdict, dataclass
+import hashlib
 import json
 import os
 from pathlib import Path
 import stat
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 from uuid import uuid4
 
 from mata.streaming import ReadFailure, Status, read_audio
@@ -29,6 +30,7 @@ _INPUTS = {"mix", *(sid for slots in _ROUTE_INPUTS.values() for sid in slots.val
 _CONSENSUS_BRANCHES = {"sdv-consensus": "SDV", "sdi-consensus": "SDI"}
 _CORE_4 = frozenset({"mt_171", "mt_4", "mt_163", "mt_189"})
 _METHODS = ("weighted_mean", "median", "huber")
+_SONG_FOLDER = "CodeRabbit_Audios"
 
 
 @dataclass(frozen=True)
@@ -136,6 +138,78 @@ def _weighted_steps(branch, artifacts, weights, active):
                 _WeightedOperand("estimate-anchored-linear-v1", -1, 1))))
 
 
+def _song_root(paths):
+    root = next((parent for parent in paths["mix"].parents if parent.name == _SONG_FOLDER), None)
+    if root is None:
+        raise ValueError(f"mix: expected an input under the song's {_SONG_FOLDER} directory")
+    for sid, path in paths.items():
+        if not path.is_relative_to(root):
+            raise ValueError(f"{sid}: expected an input inside the same song directory as the Mix")
+    return root
+
+
+def _save_consensus(root, result, op, method, report):
+    results = root / "Prueba_B"
+    results.mkdir(exist_ok=True)
+    if results.is_symlink() or not results.is_dir():
+        raise ValueError("Prueba_B must be a directory inside the song root, not a symlink")
+    run = results / f"{op.engine}_{method}_{op.run_id}"
+    final = run / f"{op.engine}.wav"
+    manifest = {
+        "status": "COMPLETE",
+        "domain": report["domain"],
+        "song_id": op.song_id,
+        "run_id": op.run_id,
+        "branch": op.engine,
+        "recipe": op.candidate_id,
+        "recipe_revision": op.recipe_revision,
+        "consensus_method": method,
+        "inputs": {sid: {"path": str(Path(info["path"]).relative_to(root)), "sha256": info["sha256"]}
+                   for sid, info in report["inputs"].items()},
+        "result": {"file": final.name, "sha256": result.sha256, "frames": result.frames,
+                   "sample_rate": op.sample_rate, "channels": list(op.channels)},
+        "warnings": {key: report[key] for key in ("provenance", "acoustic_compatibility",
+                     "acoustic_alignment", "phase_fidelity", "physical_channel_identity")},
+    }
+    if method == "weighted_mean":
+        manifest["weights"] = {
+            "denominator": op.steps[0].operands[0].denominator,
+            "numerators": {term.source.id: term.numerator for term in op.steps[0].operands},
+        }
+    run.mkdir(mode=0o700)  # Reserve a new directory without reusing a prior run.
+    created = []
+    try:
+        # Copy only the closed, verified result across mounts. No audio is decoded here.
+        digest = hashlib.sha256()
+        with result.path.open("rb") as source, final.open("xb") as dest:
+            created.append(final)
+            while chunk := source.read(1024 * 1024):
+                dest.write(chunk)
+                digest.update(chunk)
+            dest.flush()
+            os.fsync(dest.fileno())
+        if digest.hexdigest() != result.sha256:
+            raise ValueError("result hash changed while saving to the song directory")
+        # The manifest is written last; a run without a complete manifest is incomplete.
+        record = run / "manifest.json"
+        with record.open("x", encoding="utf-8") as stream:
+            created.append(record)
+            json.dump(manifest, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+    except BaseException as exc:
+        try:
+            for path in reversed(created):
+                path.unlink(missing_ok=True)
+            if not any(run.iterdir()):
+                run.rmdir()
+        except OSError as cleanup:
+            exc.add_note(f"could not clean incomplete run {run}: {cleanup}")
+        raise
+    return final
+
+
 def _prepare(job, route=None, method="weighted_mean"):
     with job.open("rb") as stream:
         raw = stream.read(65_537)
@@ -162,7 +236,10 @@ def _prepare(job, route=None, method="weighted_mean"):
             continue
         if type(value) is not str or not value.strip():
             raise ValueError(f"{sid}: expected a file path")
-        path = (job.parent / value).resolve(strict=True)
+        paths[sid] = (job.parent / value).resolve(strict=True)
+    if branch is not None:
+        _song_root(paths)
+    for sid, path in paths.items():
         st = path.stat()
         if not stat.S_ISREG(st.st_mode) or not 0 < st.st_size <= MAX_INPUT_BYTES:
             raise ValueError(f"{sid}: expected a nonempty regular file within {MAX_INPUT_BYTES} bytes")
@@ -176,7 +253,6 @@ def _prepare(job, route=None, method="weighted_mean"):
             raise ValueError(f"{sid}: incomplete M1 read")
         if info.subtype not in ("PCM_16", "PCM_24", "PCM_32", "FLOAT", "DOUBLE"):
             raise ValueError(f"{sid}: unsupported subtype {info.subtype}")
-        paths[sid] = path
         artifacts[sid] = graph.Artifact(sid, result.sha256, str(path))
         infos[sid] = info
 
@@ -224,13 +300,14 @@ def main(argv=None):
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
                         help="select one recipe or experimental consensus (default: four base routes)")
     parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
-    parser.add_argument("--output", type=Path, help="existing private output directory for run")
+    parser.add_argument("--output", type=Path,
+                        help="private output for base recipes; optional scratch directory for consensus")
     args = parser.parse_args(argv)
     if args.route is not None and len(args.route) != 1:
         parser.error("select one recipe per invocation")
-    if args.mode == "run" and args.output is None:
-        parser.error("--output is required for run")
     selected_route = args.route[0] if args.route else None
+    if args.mode == "run" and args.output is None and selected_route not in _CONSENSUS_BRANCHES:
+        parser.error("--output is required for base recipes")
     if args.method is not None and selected_route not in _CONSENSUS_BRANCHES:
         parser.error("--method requires sdv-consensus or sdi-consensus")
     method = args.method or "weighted_mean"
@@ -260,12 +337,17 @@ def main(argv=None):
         if args.mode != "run":
             return 0
 
-        output = args.output.resolve(strict=True)
-        info = output.stat()
-        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-            raise ValueError("output must be a private directory owned by the Termux user")
-        suffix = f"_{method}" if estimator is not None else ""
-        targets = {name: output / f"{route.operation.engine}_{name}{suffix}.wav" for name, route in routes.items()}
+        output = args.output.resolve(strict=True) if args.output is not None else None
+        root = _song_root(paths) if experimental else None
+        scratch = output if output is not None else Path(gettempdir()).resolve()
+        if output is not None:
+            info = output.stat()
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise ValueError("output must be a private directory owned by the Termux user")
+        if root is not None and scratch.is_relative_to(root / "Prueba_B"):
+            raise ValueError("consensus scratch directory must be outside Prueba_B")
+        targets = {} if experimental else {
+            name: output / f"{route.operation.engine}_{name}.wav" for name, route in routes.items()}
         for target in targets.values():
             if os.path.lexists(target):
                 raise FileExistsError(f"output already exists: {target}")
@@ -278,10 +360,11 @@ def main(argv=None):
                 sid: artifacts[sid] for sid in ("mix", *_ROUTE_INPUTS[name].values())}
             try:
                 with ExitStack() as stack:
-                    private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=output))
+                    private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=scratch))
                     source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
+                    destination = Path(private) / "verified.wav" if experimental else targets[name]
                     result = _render_file(
-                        private, targets[name], route,
+                        private, destination, route,
                         lambda staging: _calculate_blocks(
                             op, inputs, source, staging, domain="LOCAL",
                             local_coefficient=_WeightedOperand.coefficient
@@ -289,10 +372,13 @@ def main(argv=None):
                             local_estimator=(op.steps[0].id, estimator) if estimator is not None else None),
                         attempt, "LOCAL",
                     )
+                    final = (_save_consensus(root, result, op, method, report)
+                             if experimental else result.path)
             except BaseException as exc:
-                attempt.reconcile(exc)
+                if not experimental:
+                    attempt.reconcile(exc)
                 raise
-            published = {"route": name, "wav": str(result.path),
+            published = {"route": name, "wav": str(final),
                          "sha256": result.sha256, "frames": result.frames}
             if experimental:
                 published["domain"] = "EXPERIMENTAL_LOCAL"

@@ -66,19 +66,43 @@ Ejemplo de `trabajo.json` con la distribución inicial de referencia: 50 % para 
 - Cada invocación lee el Mix, la base y las cuatro guías de la rama seleccionada. La otra rama puede omitirse del JSON. Sin `--route`, sigue disponible el lote de cuatro recetas individuales.
 - Usa el mismo Mix preparado para todos los operandos de esa rama. Acepta Mix WAV o FLAC según el lector disponible; entrega las guías como WAV con el alcance semántico indicado. La CLI conserva los controles de integridad de lectura y de viabilidad numérica: 44.100 Hz, dos canales, el mismo número de frames, valores finitos, límite vigente de 100.000.000 bytes por entrada y publicación sin reemplazo. Igualdad de frames no demuestra alineación o fase.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:896a56c34524db1db2ec2d58206ea77df999755cebb9af10982dee5f4ec92fc1 -->
+
+La CLI deduce la raíz de la canción a partir de la ruta real del Mix en el JSON: debe estar dentro de su carpeta `CodeRabbit_Audios`. Comprueba que los demás archivos seleccionados pertenezcan a esa misma raíz, incluidos los destinos de enlaces simbólicos. Coloca el JSON junto a las entradas si usas las rutas relativas del ejemplo. El nombre de la canción y la ubicación de su carpeta pueden variar.
+
 ```sh
-job="$HOME/alice-termux/trabajo.json"
-out=$(mktemp -d "$HOME/alice-prueba-b.XXXXXX") || exit 1
-python -m alice_sdv_sdi.termux_cli run --route sdv-consensus --job "$job" --output "$out"
-python -m alice_sdv_sdi.termux_cli run --route sdi-consensus --method weighted_mean --job "$job" --output "$out"
-python -m alice_sdv_sdi.termux_cli run --route sdv-consensus --method median --job "$job" --output "$out"
-python -m alice_sdv_sdi.termux_cli run --route sdi-consensus --method huber --job "$job" --output "$out"
+job="/ruta/de/la/canción/CodeRabbit_Audios/trabajo.json"
+python -m alice_sdv_sdi.termux_cli run --route sdv-consensus --job "$job"
+python -m alice_sdv_sdi.termux_cli run --route sdi-consensus --method weighted_mean --job "$job"
+python -m alice_sdv_sdi.termux_cli run --route sdv-consensus --method median --job "$job"
+python -m alice_sdv_sdi.termux_cli run --route sdi-consensus --method huber --job "$job"
 ```
 
-Usa `prepare` o `check` con las mismas opciones para inspeccionar archivos, hashes y método sin publicar WAV. La media conserva los nombres `SDV_sdv-consensus.wav` y `SDI_sdi-consensus.wav`; los otros métodos añaden `_median` o `_huber` antes de `.wav`. Cualquiera de los tres métodos admite ambas ramas. Las recetas base `rr-b` y `k-e` se ejecutan por separado sin `--method`.
+Cada comando de consenso publica un único WAV y un `manifest.json` en una carpeta nueva bajo `CodeRabbit_Audios/Prueba_B`. Por ejemplo:
 
-El cálculo recorre muestras L/R por bloques en FLOAT64, con la base primero y las guías en orden de ID. Los resultados se convierten a WAV IEEE Float32 al escribir; no se normalizan, remuestrean, ecualizan ni limitan. Las copias de trabajo de las entradas se guardan en disco privado durante la operación; su espacio crece con el tamaño de los archivos, la memoria no necesita una copia completa de las señales.
+```text
+CodeRabbit_Audios/
+├── archivos originales y trabajo.json
+└── Prueba_B/
+    ├── SDV_weighted_mean_<id>/
+    │   ├── SDV.wav
+    │   └── manifest.json
+    └── SDI_huber_<id>/
+        ├── SDI.wav
+        └── manifest.json
+```
 
+El manifiesto identifica los archivos y sus hashes, la receta, el método, los pesos aplicados (si corresponde), la geometría de salida y las limitaciones de la comparación. Cada intento reserva su carpeta con creación exclusiva; repetir el mismo método conserva las ejecuciones anteriores. La CLI imprime la ruta del WAV tras completar el manifiesto. Un intento sin manifiesto válido con estado `COMPLETE` no cuenta como resultado terminado.
+
+El cálculo y el escritor WAV mantienen el procesamiento L/R por bloques en FLOAT64 y la conversión final a IEEE Float32. El WAV cerrado y verificado se copia sin decodificarlo ni transformar sus muestras. Las copias de trabajo se aíslan en un directorio temporal privado por ejecución, fuera de `Prueba_B`, y se eliminan al salir con éxito, error controlado o Ctrl+C. Para el consenso, `--output` es opcional y únicamente elige el directorio privado de temporales; sin ese argumento se usa el temporal del sistema. Si falla la entrega, la CLI limpia los archivos que creó en ese intento. Una terminación forzada o un apagado puede dejar un intento incompleto; no se limpian automáticamente carpetas de otros intentos.
+
+Usa `prepare` o `check` para inspeccionar archivos, hashes y método sin escribir resultados. Las recetas base `rr-b` y `k-e` y el lote original conservan sus comandos y su directorio privado obligatorio `--output`.
+
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 ## Qué calcula cada método
 
 - **Media ponderada.** Conserva la fórmula anterior: base primero, luego guías ordenadas por ID, con los mismos coeficientes de cada rama.

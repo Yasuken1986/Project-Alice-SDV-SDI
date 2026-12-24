@@ -18,11 +18,13 @@ class LocalCLI(unittest.TestCase):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.output = self.root / "output"
         self.output.mkdir(mode=0o700)
-        self.job = self.root / "job.json"
+        self.song = self.root / "CodeRabbit_Audios"
+        self.song.mkdir()
+        self.job = self.song / "job.json"
         self.frames = 4099
         self.pairs = {"mix": (8, -10), "rr_b": (2, -3), "rr_a": (4, -6),
                       "rr_d": (1, -2), "k_e": (3, -8), "k_c": (2, -1), "k_d": (4, -6)}
-        self.paths = {sid: self.root / f"{sid} original.wav" for sid in self.pairs}
+        self.paths = {sid: self.song / f"{sid} original.wav" for sid in self.pairs}
         for sid, (left, right) in self.pairs.items():
             self.write(sid, left, right)
         self.job.write_text(json.dumps({sid: p.name for sid, p in self.paths.items()}))
@@ -134,7 +136,7 @@ class LocalCLI(unittest.TestCase):
             guides = {}
             for model, numerator, pair in zip(self.core4, numerators, pairs, strict=True):
                 sid = f"{branch}-{model}"
-                self.paths[sid] = self.root / f"{sid}.wav"
+                self.paths[sid] = self.song / f"{sid}.wav"
                 self.write(sid, *pair)
                 guides[model] = {"numerator": numerator, "path": self.paths[sid].name, "role": role}
             job["consensus"][branch] = {"base_numerator": base_numerator, "denominator": 8, "guides": guides}
@@ -167,7 +169,8 @@ class LocalCLI(unittest.TestCase):
                 self.assertEqual([term["source"]["id"] for term in report["routes"][recipe]["steps"][0]["operands"]],
                                  [base, *ids])
                 self.assertEqual(published["domain"], "EXPERIMENTAL_LOCAL")
-                dest = self.output / f"{branch}_{recipe}.wav"
+                dest = Path(published["wav"])
+                self.assertEqual((dest.parent.parent, dest.name), (self.song / "Prueba_B", f"{branch}.wav"))
                 samples = []
                 observed = read_audio(dest, lambda block: samples.extend(block.frames()))
                 self.assertEqual((observed.info.subtype, observed.info.sample_rate,
@@ -175,7 +178,10 @@ class LocalCLI(unittest.TestCase):
                 self.assertEqual(samples, [(expected[0] - 16, expected[1] + 20)]
                                  + [expected] * (self.frames - 1))
                 self.assertEqual(observed.sha256, published["sha256"])
-                self.assertEqual(self.invoke("run", "--route", recipe).returncode, 1)
+                rerun = self.invoke("run", "--route", recipe)
+                self.assertEqual(rerun.returncode, 0, rerun.stderr)
+                self.assertNotEqual(Path(json.loads(rerun.stdout.splitlines()[-1])["wav"]), dest)
+                self.assertTrue(dest.is_file())
         self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, paths)
 
     def test_robust_consensus_runs_each_branch_and_matches_known_stereo_subtraction(self):
@@ -204,8 +210,9 @@ class LocalCLI(unittest.TestCase):
                     self.assertEqual(report["consensus_method"], method)
                     self.assertEqual(report["domain"], "EXPERIMENTAL_LOCAL")
                     self.assertEqual(set(report["inputs"]), {"mix", base, *(f"guide:{m}" for m in self.core4)})
-                    dest = self.output / f"{branch}_{route}_{method}.wav"
-                    self.assertEqual(Path(publication["wav"]), dest)
+                    dest = Path(publication["wav"])
+                    self.assertEqual((dest.parent.parent, dest.name), (self.song / "Prueba_B", f"{branch}.wav"))
+                    self.assertIn(method, dest.parent.name)
                     samples = []
                     observed = read_audio(dest, lambda block: samples.extend(block.frames()))
                     self.assertEqual((observed.info.subtype, observed.info.sample_rate,
