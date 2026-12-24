@@ -277,6 +277,31 @@ class LocalCLI(unittest.TestCase):
                 self.assertTrue(dest.is_file())
         self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, paths)
 
+    def test_huber_recovers_published_vector_in_each_local_branch(self):
+        self.frames = 3
+        self.write("mix", 8, -10)
+        job = self._consensus_job()
+        pairs = [(0.5, 2.375), (0.25, -2.875), (-0.25, 2.5),
+                 (0.25, -2.875), (-128, -0.3125)]
+        expected = struct.unpack("<ff", struct.pack("<ff", 8.00394247, -9.99853773))
+        for branch, base in (("SDV", "rr_b"), ("SDI", "k_e")):
+            with self.subTest(branch=branch):
+                for sid, (left, right) in zip(
+                    (base, *(f"{branch}-{model}" for model in sorted(self.core4))), pairs, strict=True
+                ):
+                    self.write(sid, left / 128, right / 128)
+                self.job.write_text(json.dumps(job))
+                before = {p: p.read_bytes() for p in self.paths.values()}
+                result = self.invoke("run", "--route", f"{branch.lower()}-consensus",
+                                     "--method", "huber", site_packages=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                published = json.loads(result.stdout.splitlines()[-1])
+                samples = []
+                read = read_audio(Path(published["wav"]), lambda block: samples.extend(block.frames()))
+                self.assertEqual((read.status, read.sha256), ("complete", published["sha256"]))
+                self.assertEqual(samples, [expected] * self.frames)
+                self.assertEqual({p: p.read_bytes() for p in self.paths.values()}, before)
+
     def test_robust_consensus_runs_each_branch_and_matches_known_stereo_subtraction(self):
         for branch, route, base, center, direction, expected in (
             ("SDV", "sdv-consensus", "rr_b", (3, -2), (2, -4), {"median": (5, -8), "huber": (4.5, -7)}),

@@ -56,4 +56,18 @@ def _huber(np, x):
             return result
         pending = ~done
         active, center, points, delta = active[pending], updated[pending], points[:, pending], delta[pending]
-    raise ValueError("Huber consensus did not converge")
+    from ._huber_recovery import recover
+
+    for j, index in enumerate(active):
+        try:
+            solution = recover(np, points[:, j], delta[j], center[j], 64 * eps)
+            with np.errstate(over="raise", invalid="raise"):
+                sample = (origin[index] + solution * spread[index]) * amplitude[index]
+            if not np.isfinite(sample).all():
+                raise ValueError("nonfinite restored sample")
+        except (ValueError, FloatingPointError) as exc:
+            raise ValueError(
+                f"Huber consensus did not converge at frame {index} within block: {exc}"
+            ) from exc
+        result[index] = sample
+    return result
