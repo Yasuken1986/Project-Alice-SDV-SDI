@@ -424,14 +424,15 @@ def _progress_line(message):
         pass
 
 
-def _campaign_progress(completed, state, *, method=None, branch=None, detail=None):
+def _campaign_progress(completed, state, *, method=None, branch=None, detail=None, expected=6):
     context = f" | {method} / {branch}" if method is not None else ""
     extra = f" | {detail}" if detail else ""
-    _progress_line(f"Campaña: {completed}/6 resultados completados ({completed * 100 // 6}%)"
+    label = "Campaña" if expected == 6 else "Pareja"
+    _progress_line(f"{label}: {completed}/{expected} resultados completados ({completed * 100 // expected}%)"
                    f"{context} | Estado: {state}{extra}")
 
 
-def _wav_progress(completed, method, branch):
+def _wav_progress(completed, method, branch, progress=_campaign_progress):
     started = monotonic()
     last_update = None
 
@@ -444,19 +445,97 @@ def _wav_progress(completed, method, branch):
         filled = 10 * frames // total
         bar = "█" * filled + "░" * (10 - filled)
         minutes, seconds = divmod(int(now - started), 60)
-        _campaign_progress(completed, "PROCESANDO", method=method, branch=branch,
-                           detail=f"WAV {bar} {100 * frames // total}% | Frames: {frames:,} / {total:,}"
-                                  f" | Tiempo: {minutes:02d}:{seconds:02d}")
+        progress(completed, "PROCESANDO", method=method, branch=branch,
+                 detail=f"WAV {bar} {100 * frames // total}% | Frames: {frames:,} / {total:,}"
+                        f" | Tiempo: {minutes:02d}:{seconds:02d}")
 
     return report
 
 
-def _campaign(job, root, scratch):
+def _batch_status(completed, expected, interrupted):
+    if interrupted:
+        return "INTERRUPTED"
+    return "COMPLETE" if completed == expected else "INCOMPLETE"
+
+
+def _execute_pair(job, data, root, scratch, method, directory, input_hashes, *,
+                  progress, complete=0, interrupted=False):
     from .local_consensus import block_estimator
 
+    file_title = directory.parent.name
+    start_count = complete
+    branches = []
+    for name, branch in _CONSENSUS_BRANCHES.items():
+        row = {"method": method, "branch": branch}
+        if interrupted:
+            row.update(status="NOT_RUN")
+        else:
+            try:
+                progress(complete, "PREPARANDO ENTRADAS", method=method, branch=branch)
+                estimator = None if method == "weighted_mean" else block_estimator(method)
+                routes, paths, artifacts, infos = _prepare(
+                    job, name, method, song_dir=root, job_data=data)
+                hashes = {paths[sid]: artifact.sha256 for sid, artifact in artifacts.items()}
+                if any(input_hashes.get(path, digest) != digest for path, digest in hashes.items()):
+                    raise ValueError("input changed between runs")
+                input_hashes.update(hashes)
+                wav = directory / f"{file_title}_[{branch}].wav"
+                progress(complete, "INICIANDO WAV", method=method, branch=branch)
+                row.update(_run_route(
+                    name, routes[name], artifacts, infos, _LocalFiles(paths), scratch, estimator,
+                    root=root, method=method, report=_report(routes, paths, artifacts, infos, method, True),
+                    campaign_wav=wav, progress=_wav_progress(complete, method, branch, progress)))
+            except (OSError, ValueError, ReadFailure, RecursionError) as exc:
+                row.update(status="FAILED", error=f"{type(exc).__name__}: {exc}",
+                           notes=list(getattr(exc, "__notes__", ())))
+                progress(complete, "FALLÓ", method=method, branch=branch,
+                         detail=row["error"])
+            except KeyboardInterrupt:
+                interrupted = True
+                row.update(status="INTERRUPTED")
+                progress(complete, "INTERRUMPIDO", method=method, branch=branch)
+            else:
+                row.update(status="COMPLETE", manifest=str(wav.with_suffix(".json")))
+                complete += 1
+                progress(complete, "COMPLETADO", method=method, branch=branch)
+        branches.append(row)
+    completed = complete - start_count
+    report = {"status": _batch_status(completed, len(_CONSENSUS_BRANCHES), interrupted),
+              "method": method, "completed": completed, "expected": len(_CONSENSUS_BRANCHES),
+              "results": branches}
+    with (directory / "execution_report.json").open("x", encoding="utf-8") as stream:
+        _write_json(stream, report)
+    return report
+
+
+def _batch_job(job):
     data = _read_job(job)
     if not isinstance(data.get("mix"), str) or not data["mix"].strip():
         raise ValueError("mix: expected a file path")
+    return data
+
+
+def _pair(job, root, scratch, method):
+    data = _batch_job(job)
+    directory = _song_dir(root) / method
+    # Reserve the entire method before either branch can start or publish.
+    directory.mkdir(mode=0o700, exist_ok=False)
+
+    def progress(completed, state, **details):
+        _campaign_progress(completed, state, expected=len(_CONSENSUS_BRANCHES), **details)
+
+    _progress_line(f"PRUEBA B — {directory.parent.name} | {method}")
+    progress(0, "INICIADA")
+    report = _execute_pair(job, data, root, scratch, method, directory, {}, progress=progress)
+    print(json.dumps(report, ensure_ascii=False), flush=True)
+    status = report["status"]
+    progress(report["completed"], "PAREJA " + {
+        "COMPLETE": "COMPLETADA", "INCOMPLETE": "INCOMPLETA", "INTERRUPTED": "INTERRUMPIDA"}[status])
+    return 130 if status == "INTERRUPTED" else int(status != "COMPLETE")
+
+
+def _campaign(job, root, scratch):
+    data = _batch_job(job)
     file_title = _song_title(root)
     campaign = _results_dir(root) / file_title
     # A campaign reserves the exact title and never replaces an earlier delivery.
@@ -470,45 +549,12 @@ def _campaign(job, root, scratch):
     for method in _METHODS:
         directory = campaign / method
         directory.mkdir(mode=0o700)
-        branches = []
-        for name, branch in _CONSENSUS_BRANCHES.items():
-            row = {"method": method, "branch": branch}
-            if interrupted:
-                row.update(status="NOT_RUN")
-            else:
-                try:
-                    _campaign_progress(complete, "PREPARANDO ENTRADAS", method=method, branch=branch)
-                    estimator = None if method == "weighted_mean" else block_estimator(method)
-                    routes, paths, artifacts, infos = _prepare(
-                        job, name, method, song_dir=root, job_data=data)
-                    hashes = {paths[sid]: artifact.sha256 for sid, artifact in artifacts.items()}
-                    if any(input_hashes.get(path, digest) != digest for path, digest in hashes.items()):
-                        raise ValueError("input changed between campaign runs")
-                    input_hashes.update(hashes)
-                    wav = directory / f"{file_title}_[{branch}].wav"
-                    _campaign_progress(complete, "INICIANDO WAV", method=method, branch=branch)
-                    row.update(_run_route(
-                        name, routes[name], artifacts, infos, _LocalFiles(paths), scratch, estimator,
-                        root=root, method=method, report=_report(routes, paths, artifacts, infos, method, True),
-                        campaign_wav=wav, progress=_wav_progress(complete, method, branch)))
-                except (OSError, ValueError, ReadFailure, RecursionError) as exc:
-                    row.update(status="FAILED", error=f"{type(exc).__name__}: {exc}",
-                               notes=list(getattr(exc, "__notes__", ())))
-                    _campaign_progress(complete, "FALLÓ", method=method, branch=branch,
-                                       detail=row["error"])
-                except KeyboardInterrupt:
-                    interrupted = True
-                    row.update(status="INTERRUPTED")
-                    _campaign_progress(complete, "INTERRUMPIDO", method=method, branch=branch)
-                else:
-                    row.update(status="COMPLETE", manifest=str(wav.with_suffix(".json")))
-                    complete += 1
-                    _campaign_progress(complete, "COMPLETADO", method=method, branch=branch)
-            branches.append(row)
-        with (directory / "execution_report.json").open("x", encoding="utf-8") as stream:
-            _write_json(stream, {"method": method, "results": branches})
-        outcomes.extend(branches)
-    status = "COMPLETE" if complete == 6 else ("INTERRUPTED" if interrupted else "INCOMPLETE")
+        report = _execute_pair(job, data, root, scratch, method, directory, input_hashes,
+                               progress=_campaign_progress, complete=complete, interrupted=interrupted)
+        complete += report["completed"]
+        interrupted = report["status"] == "INTERRUPTED"
+        outcomes.extend(report["results"])
+    status = _batch_status(complete, 6, interrupted)
     summary = {"status": status, "campaign": str(campaign), "completed": complete,
                "expected": 6, "results": outcomes}
     with (campaign / "campaign_summary.json").open("x", encoding="utf-8") as stream:
@@ -519,6 +565,17 @@ def _campaign(job, root, scratch):
     return 130 if interrupted else int(complete != 6)
 
 
+def _inspect_pair(job, root, method):
+    data = _batch_job(job)
+    branches = {}
+    for name, branch in _CONSENSUS_BRANCHES.items():
+        routes, paths, artifacts, infos = _prepare(job, name, method, song_dir=root, job_data=data)
+        branches[branch] = _report(routes, paths, artifacts, infos, method, True)
+    print(json.dumps({"status": "LOCAL_INPUTS_PREPARED", "method": method, "branches": branches},
+                     ensure_ascii=False), flush=True)
+    return 0
+
+
 def _campaign_job(song_dir):
     named = song_dir / f"{song_dir.parent.name}.json"
     legacy = song_dir / "trabajo.json"
@@ -526,20 +583,20 @@ def _campaign_job(song_dir):
         if candidate.is_file():
             return candidate
     raise FileNotFoundError(
-        f'No se encontró la configuración de campaña. Se esperaba "{named}" o "{legacy}". '
+        f'No se encontró la configuración de Prueba B. Se esperaba "{named}" o "{legacy}". '
         "También puedes indicar la ruta con --job."
     )
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("prepare", "check", "run", "campaign"))
+    parser.add_argument("mode", choices=("prepare", "check", "run", "pair", "campaign"))
     parser.add_argument("--job", type=Path, help="JSON mapping of input roles to paths")
     parser.add_argument("--song-dir", type=Path,
                         help="CodeRabbit_Audios directory for consensus "
                              "(<song directory name>.json, then trabajo.json)")
     parser.add_argument("--route", choices=(*_ROUTE_INPUTS, *_CONSENSUS_BRANCHES), action="append",
-                        help="select one recipe or experimental consensus (default: four base routes)")
+                        help="select a legacy route (Prueba B: use pair or campaign to deliver SDV + SDI)")
     parser.add_argument("--method", choices=_METHODS, help="consensus method (default: weighted_mean)")
     parser.add_argument("--output", type=Path,
                         help="private output for base recipes; optional scratch directory for consensus")
@@ -548,16 +605,21 @@ def main(argv=None):
         parser.error("select one recipe per invocation")
     selected_route = args.route[0] if args.route else None
     campaign = args.mode == "campaign"
+    pair = args.mode == "pair"
+    inspect_pair = args.mode in {"prepare", "check"} and args.song_dir is not None and not args.route
+    if pair and (args.song_dir is None or args.route or args.method is None):
+        parser.error("pair requires --song-dir and --method and selects both branches")
     if campaign and (args.song_dir is None or args.route or args.method):
         parser.error("campaign requires --song-dir and selects both branches and all methods")
-    if not campaign and args.song_dir is not None and selected_route not in _CONSENSUS_BRANCHES:
+    if (not (campaign or pair or inspect_pair) and args.song_dir is not None
+            and selected_route not in _CONSENSUS_BRANCHES):
         parser.error("--song-dir requires sdv-consensus or sdi-consensus")
     if args.job is None and args.song_dir is None:
         parser.error("--job is required unless --song-dir is supplied")
     if args.mode == "run" and args.output is None and selected_route not in _CONSENSUS_BRANCHES:
         parser.error("--output is required for base recipes")
-    if args.method is not None and selected_route not in _CONSENSUS_BRANCHES:
-        parser.error("--method requires sdv-consensus or sdi-consensus")
+    if args.method is not None and not (pair or inspect_pair) and selected_route not in _CONSENSUS_BRANCHES:
+        parser.error("--method requires pair, paired prepare/check, or a consensus route")
     method = args.method or "weighted_mean"
     try:
         song_dir = None
@@ -566,10 +628,13 @@ def main(argv=None):
             if song_dir.name != _SONG_FOLDER or not song_dir.is_dir():
                 raise ValueError("--song-dir must identify the song's CodeRabbit_Audios directory")
         job = args.job
-        if campaign:
+        if campaign or pair or inspect_pair:
             if job is None:
                 job = _campaign_job(song_dir)
-            return _campaign(job, song_dir, _scratch_directory(args.output, song_dir))
+            if inspect_pair:
+                return _inspect_pair(job, song_dir, method)
+            scratch = _scratch_directory(args.output, song_dir)
+            return _campaign(job, song_dir, scratch) if campaign else _pair(job, song_dir, scratch, method)
         if job is None:
             job = _campaign_job(song_dir) if args.mode == "run" else song_dir / "trabajo.json"
         estimator = None
@@ -601,15 +666,15 @@ def main(argv=None):
             print(json.dumps(published), flush=True)
         return 0
     except (OSError, ValueError, ReadFailure, RecursionError) as exc:
-        if campaign:
-            _progress_line("Estado: CAMPAÑA FALLIDA")
+        if campaign or pair:
+            _progress_line("Estado: " + ("CAMPAÑA FALLIDA" if campaign else "PAREJA FALLIDA"))
         print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
         for note in getattr(exc, "__notes__", ()):
             print(note, file=sys.stderr)
         return 1
     except KeyboardInterrupt as exc:
-        if campaign:
-            _progress_line("Estado: CAMPAÑA INTERRUMPIDA")
+        if campaign or pair:
+            _progress_line("Estado: " + ("CAMPAÑA INTERRUMPIDA" if campaign else "PAREJA INTERRUMPIDA"))
         for note in getattr(exc, "__notes__", ()):
             print(note, file=sys.stderr)
         return 130

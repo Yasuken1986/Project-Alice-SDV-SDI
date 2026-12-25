@@ -1,8 +1,10 @@
 <!-- coderabbit-ai-generated:v1 -->
 
+<!-- coderabbit-ai-generated-section:v1:3889f98b0d14ef2336b55df2c4bf7a6387192cfefbd8fe824da88a59a89d868a -->
+
 # Manual operativo de Prueba B — MOTOR_MVSEP-SGM
 
-**Nombre previsto:** MOTOR_MVSEP-SGM. Es una denominación documental; la CLI, los módulos y directorios conservan sus nombres actuales. **Código inspeccionado:** rama `coderabbit/motor-practical-v1`, commit `663cae5602b878201a1340352292ff40ec566017`. Este manual describe la ruta local de consenso; no acredita compatibilidad acústica ni sustituye la escucha. Revisar el código si se usa una versión posterior.
+**Nombre previsto:** MOTOR_MVSEP-SGM. Es una denominación documental; la CLI, los módulos y directorios conservan sus nombres actuales. **Rama:** `coderabbit/motor-practical-v1`. Para usar este flujo se necesita una versión que incluya el comando `pair`. Este manual describe la ruta local de consenso; no acredita compatibilidad acústica ni sustituye la escucha. Revisar el código si se usa una versión posterior.
 
 ## Índice
 
@@ -77,9 +79,9 @@ El propietario obtiene los stems de MVSEP, conserva Mix y fuentes originales y a
 1. Un **Mix original** WAV o FLAC estéreo a 44.100 Hz.
 2. Para SDV: un WAV instrumental `rr_b` de Reverb Removal y cuatro WAV de instrumento completo, uno por ID Core-4.
 3. Para SDI: un WAV de voz completa `k_e` de Karaoke y cuatro WAV de voz completa, uno por ID Core-4.
-4. Para campaña, las once entradas: Mix, dos bases y ocho guías. Para `run` individual basta la rama seleccionada y el Mix.
+4. Para una pareja o una campaña, las once entradas: el Mix, las dos bases y las ocho guías.
 
-Todos los archivos necesarios de una rama deben estar dentro del mismo `CodeRabbit_Audios` que contiene al Mix, en carpetas o subcarpetas elegidas por el usuario. Deben ser archivos distintos, no vacíos, 44.100 Hz, dos canales e igual número de frames que el Mix; la CLI admite WAV PCM 16/24/32 o IEEE float32/float64 y Mix FLAC PCM 16/24 con el decodificador correspondiente. WAVE extensible exige máscara de canales `0x3`. Estos son formatos admitidos por la CLI de consenso, no todos los que puede leer MATA. La validación de muestras finitas y del final de lectura se completa durante `run`/`campaign`. No se remuestrea ni corrige automáticamente nada.
+Todos los archivos necesarios de una rama deben estar dentro del mismo `CodeRabbit_Audios` que contiene al Mix, en carpetas o subcarpetas elegidas por el usuario. Deben ser archivos distintos, no vacíos, 44.100 Hz, dos canales e igual número de frames que el Mix; la CLI admite WAV PCM 16/24/32 o IEEE float32/float64 y Mix FLAC PCM 16/24 con el decodificador correspondiente. WAVE extensible exige máscara de canales `0x3`. Estos son formatos admitidos por la CLI de consenso, no todos los que puede leer MATA. La validación de muestras finitas y del final de lectura se completa durante `pair` o `campaign`. No se remuestrea ni corrige automáticamente nada.
 
 **Responsabilidad del operador:** obtener y reconocer los stems, usar el mismo Mix y referencias temporales, verificar correspondencia temporal, fase, canal físico y semántica. Igual longitud o hashes no prueban alineación ni identidad acústica. La CLI exige canales numéricos L/R, pero no puede asegurar por sí sola cómo se creó el estéreo. No se recomienda duplicar mono para simularlo.
 
@@ -143,71 +145,59 @@ El [ejemplo del repositorio](prueba-b-local.example.json) usa la misma estructur
 
 <!-- /coderabbit-ai-generated:v1 -->
 
-- `mix`, `rr_b`, `k_e`: rutas de Mix y bases. Las ramas no seleccionadas pueden omitirse en un `run` individual.
+- `mix`, `rr_b`, `k_e`: rutas de Mix y bases. Las dos bases deben declararse para cualquier pareja.
 - `consensus.SDV` y `consensus.SDI`: configuraciones independientes; `base_numerator`, `denominator` y `guides` para la campaña completa. Cada `guides` contiene exactamente los cuatro ID, con `path`, `role` y `numerator`. SDV exige `instrumental-full`; SDI exige `vocals-full`. Las rutas de audio son relativas a `--song-dir` cuando se indica; si solo se usa `--job`, se interpretan respecto al directorio del JSON.
-- Para `weighted_mean`, todos los numeradores y el denominador deben ser enteros positivos, y la suma debe igualar exactamente el denominador. En un `run` exclusivo de `median` o `huber` se admite también una configuración con solo `guides`, cuyos elementos contienen solo `path` y `role`; la campaña requiere la versión con pesos por ejecutar primero la media. Si la estructura incluye pesos, estos se validan aunque el método robusto no los utilice.
+- Para `weighted_mean`, todos los numeradores y el denominador deben ser enteros positivos, y la suma debe igualar exactamente el denominador. Para una pareja exclusiva de `median` o `huber` se admite también una configuración con solo `guides`, cuyos elementos contienen solo `path` y `role`; la campaña requiere la versión con pesos por ejecutar primero la media. Si la estructura incluye pesos, estos se validan aunque el método robusto no los utilice.
 
 No confundir este JSON de entrada con `<Título>_[SDV].json` o `<Título>_[SDI].json`, que son manifiestos de salida. Guardar una copia de la configuración y la identificación de cada stem; los manifiestos registran rutas relativas y hashes, no prueban los roles declarados.
 
 ## 4. Uso paso a paso
 
-Los ejemplos siguientes son **alternativas**: ejecutar la campaña después de `run`, o repetir una campaña en la misma carpeta de título, provoca una colisión. Elegir campaña completa o ejecuciones individuales según la necesidad. En cada ejemplo, `--song-dir` identifica el directorio `CodeRabbit_Audios` de esa canción; usar comillas por espacios o Unicode.
+**Flujo operativo:** preparar las entradas de SDV y SDI, y ejecutar ambas ramas juntas por método. Usar `campaign` para los tres métodos o `pair` para uno solo. El punto de entrada histórico `run --route` no constituye una entrega emparejada de Prueba B.
 
-### 4.1 Inspección previa sin renderizar
+En todos los comandos, `--song-dir` señala el directorio `CodeRabbit_Audios` de la canción. Usar comillas si hay espacios. Los modos emparejados buscan primero `<título>.json` y luego `trabajo.json`; `--job /ruta/archivo.json` tiene prioridad. Las rutas de audio del JSON se interpretan respecto a `--song-dir`.
 
-Para `prepare` y `check` con `--song-dir`, indicar **explícitamente** `--job` si se usa el JSON con nombre de canción: sin él estos modos buscan `trabajo.json`, a diferencia de `run` y `campaign`. Revisar SDV:
+### 4.1 Preparar y comprobar ambas ramas sin renderizar
 
-```sh
-python -B -m alice_sdv_sdi.termux_cli prepare --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --job "/ruta/Título de la canción/CodeRabbit_Audios/Título de la canción.json" --route sdv-consensus --method weighted_mean
-```
-
-Y SDI:
+Crear un único JSON con las once entradas (Mix, dos bases y ocho guías). Para inspeccionar la pareja de un método se puede usar cualquiera de estos modos. Sustituir el método según la ejecución prevista; usar `weighted_mean` para comprobar también los pesos requeridos por la campaña.
 
 ```sh
-python -B -m alice_sdv_sdi.termux_cli check --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --job "/ruta/Título de la canción/CodeRabbit_Audios/Título de la canción.json" --route sdi-consensus --method weighted_mean
+python -B -m alice_sdv_sdi.termux_cli prepare --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --method weighted_mean
 ```
 
-Ambos preparan y describen la rama local, leen metadatos y calculan hashes; no hacen la lectura completa de muestras ni comprueban alineación. `LOCAL_INPUTS_PREPARED` es preparación, no un WAV ni una aprobación auditiva.
+```sh
+python -B -m alice_sdv_sdi.termux_cli check --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --method weighted_mean
+```
 
-### 4.2 Seis resultados secuenciales
+Ambos devuelven `LOCAL_INPUTS_PREPARED` con las entradas y la receta de SDV y SDI. Leen metadatos y calculan hashes sin escribir resultados; no hacen la lectura completa de muestras ni comprueban alineación.
+
+### 4.2 Ejecutar la pareja de un solo método
+
+Elegir un comando. Cada uno ejecuta SDV y SDI en secuencia y entrega ambos WAV y sus manifiestos en el mismo directorio de método:
+
+```sh
+python -B -m alice_sdv_sdi.termux_cli pair --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --method weighted_mean
+```
+
+```sh
+python -B -m alice_sdv_sdi.termux_cli pair --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --method median
+```
+
+```sh
+python -B -m alice_sdv_sdi.termux_cli pair --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --method huber
+```
+
+`pair` no acepta `--route`. Su JSON final coincide con el `execution_report.json` del método: `COMPLETE` y código 0 exigen 2/2 entregas (un WAV con su manifiesto por rama). Un fallo controlado conserva las entregas válidas, registra cada rama y devuelve `INCOMPLETE` con código 1. Una interrupción controlada devuelve 130.
+
+### 4.3 Ejecutar la campaña completa
 
 ```sh
 python -B -m alice_sdv_sdi.termux_cli campaign --song-dir "/ruta/Título de la canción/CodeRabbit_Audios"
 ```
 
-Sin `--job`, `campaign` busca primero `<título>.json` y luego `trabajo.json` dentro de esa carpeta. `--job /ruta/archivo.json` tiene prioridad explícita; con `--song-dir` las rutas de audio continúan relativas a la canción. `campaign` selecciona automáticamente las dos ramas de `weighted_mean`, después `median`, después `huber`; no admite seleccionar `--route` ni `--method` en esa modalidad. Cada combinación prepara sus entradas. Los fallos controlados se registran y la campaña prosigue con las restantes; guarda los éxitos. Una interrupción controlada produce `INTERRUPTED` y marca posteriores `NOT_RUN` cuando logra escribir el resumen.
+`campaign` ejecuta tres parejas en secuencia: `weighted_mean`, `median` y `huber`. No admite `--route` ni `--method`. Si una rama falla de forma controlada, conserva las entregas válidas y continúa; el resumen distingue ramas completadas, fallidas o no ejecutadas. `COMPLETE`, 6/6 y código 0 indican tres parejas completas. `INCOMPLETE` devuelve 1; una interrupción controlada devuelve 130 y marca las ramas posteriores `NOT_RUN` si se pueden escribir los informes.
 
-El progreso va por `stderr`: resultados terminados de seis, método, rama, frames escritos al temporal, porcentaje y tiempo. El 100 % de frames aún requiere verificación y entrega. El resumen JSON va por `stdout`. Estado `COMPLETE`, 6/6 y código de salida 0 significan seis entregas técnicas; `INCOMPLETE` devuelve 1, interrupción controlada 130. Un error de E/S que impida escribir informes puede terminar antes de producir el resumen.
-
-### 4.3 Una sola rama y método
-
-Ejecutar un comando por combinación deseada. El método predeterminado de `run` es `weighted_mean`. Estos ejemplos son independientes, no una orden de repetir resultados existentes:
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdv-consensus --method weighted_mean
-```
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdi-consensus --method weighted_mean
-```
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdv-consensus --method median
-```
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdi-consensus --method median
-```
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdv-consensus --method huber
-```
-
-```sh
-python -B -m alice_sdv_sdi.termux_cli run --song-dir "/ruta/Título de la canción/CodeRabbit_Audios" --route sdi-consensus --method huber
-```
-
-`run` usa el mismo orden de búsqueda de JSON que `campaign` si no se indica `--job`. Imprime primero un JSON de preparación y después otro con ruta, hash y frames de la salida; no es un único documento JSON. Una entrega completa incluye WAV y manifiesto. El proceso devuelve 0 si termina, 1 en error controlado o 130 en interrupción. Una ejecución individual no actualiza retroactivamente los informes de una campaña anterior.
+En ambos modos, el progreso va por `stderr`; el resumen JSON va por `stdout`. El 100 % de frames de un WAV aún requiere verificarlo y entregarlo con su manifiesto. Un fallo de E/S al escribir el informe puede impedir la salida del resumen.
 
 ### 4.4 Consultar resultados
 
@@ -216,10 +206,10 @@ find "/ruta/Título de la canción/CodeRabbit_Audios/Prueba_B/Título de la canc
 ```
 
 ```sh
-cat "/ruta/Título de la canción/CodeRabbit_Audios/Prueba_B/Título de la canción/campaign_summary.json"
+cat "/ruta/Título de la canción/CodeRabbit_Audios/Prueba_B/Título de la canción/weighted_mean/execution_report.json"
 ```
 
-El resumen solo existe si fue escrito por una campaña; las ejecuciones individuales no lo crean. Consultar cada manifiesto y el `execution_report.json` de su método cuando existan. `find` y `cat` son lecturas; no producen ni reparan archivos.
+El informe por método indica si la pareja está completa; la campaña añade `campaign_summary.json` para los tres métodos. `find` y `cat` solo consultan archivos.
 
 ## 5. Salidas, informes y reanudación
 
@@ -231,16 +221,16 @@ CodeRabbit_Audios/Prueba_B/<Título exacto>/
 │   ├── <Título exacto>_[SDV].json
 │   ├── <Título exacto>_[SDI].wav
 │   ├── <Título exacto>_[SDI].json
-│   └── execution_report.json             # solo campaña, si se escribió
+│   └── execution_report.json             # estado de la pareja
 ├── median/                               # mismos nombres por rama
 └── huber/                                # mismos nombres por rama
 ```
 
-Cada `run` crea solo el par de su rama. El título conserva espacios y Unicode; se rechazan separadores, caracteres de control y nombres demasiado largos. La campaña reserva el directorio exacto con creación exclusiva: **si ya existe, falla**, no añade un sufijo ni continúa automáticamente. `run` usa el mismo directorio de método y rechaza si cualquiera de los dos destinos de su rama ya existe. No sobrescribe WAV ni manifiestos. Evitar procesos simultáneos que escriban en la misma carpeta: no hay garantía documentada frente a sustituciones simultáneas de directorios.
+El título conserva espacios y Unicode; se rechazan separadores, caracteres de control y nombres demasiado largos. La campaña reserva el directorio completo del título y se detiene si ya existe. `pair` reserva solo el directorio del método: permite ejecutar otro método que aún no tenga carpeta, pero rechaza cualquier carpeta existente para el método solicitado. Ninguno sobrescribe resultados anteriores. Evitar procesos simultáneos que escriban en la misma carpeta: no hay garantía frente a sustituciones simultáneas de directorios.
 
 El manifiesto de cada WAV contiene `status`, `domain`, `song_id`, `run_id`, `branch`, `recipe`, `recipe_revision`, `consensus_method`, `inputs` con rutas y SHA-256, `result` con nombre, SHA-256, frames, frecuencia y canales, y `warnings`. `weights` solo se incluye para `weighted_mean`. `result.file` refiere al WAV contiguo. `song_id` procede del nombre del Mix, que puede diferir del título de carpeta. `warnings` conserva procedencia declarada y restricciones no verificadas.
 
-Si una campaña queda incompleta, conservar el resumen y todos los pares válidos. No hay comando de reanudación de campaña: tras diagnosticar y obtener autorización, puede ejecutarse **solo la rama/método que falta** con `run`, siempre que sus dos destinos no existan. El resumen antiguo seguirá incompleto: es un registro histórico, no se actualiza con ese `run`. Un cierre forzado puede dejar archivos incompletos u ocupando un destino; no borrarlos ni repararlos automáticamente. Inspeccionarlos y consultar al propietario antes de intervenir.
+Si una pareja o campaña queda incompleta, conservar sus informes, WAV y manifiestos válidos. Una rama con `COMPLETE` en su manifiesto confirma esa entrega, pero la pareja solo está completa si `execution_report.json` marca `COMPLETE` con 2/2. No hay reanudación automática ni un procedimiento normal por rama. Si se necesita reintentar, revisar y preservar con el propietario lo ya entregado antes de liberar el destino y volver a ejecutar la pareja. Un cierre forzado puede dejar archivos incompletos; no borrarlos ni repararlos automáticamente.
 
 Los temporales privados por intento se eliminan al terminar o ante errores controlados, mediante `TemporaryDirectory`; un cierre forzado puede dejarlos. La entrega copia el WAV verificado y escribe el manifiesto al final; si falla una escritura controlada, intenta retirar solo lo creado por ese intento. Esto no garantiza recuperación ante pérdida de energía.
 
@@ -288,14 +278,14 @@ Sustituir la ruta por la del resultado real. Un hash igual confirma coincidencia
 
 | Síntoma | Causa confirmada o posible | Evidencia para diagnosticar | Acción segura | Evitar |
 |---|---|---|---|---|
-| JSON no encontrado | Nombre, ruta o modo incorrecto; `prepare`/`check` sin `--job` buscan `trabajo.json` | Comando exacto y rutas esperadas del error | Verificar título y usar `--job` explícito | Crear JSON vacío o sustituir manifiestos |
+| JSON no encontrado | Nombre o ruta incorrectos | Comando exacto y rutas esperadas del error | Verificar el título o usar `--job` explícito | Crear JSON vacío o sustituir manifiestos |
 | JSON inválido, guía ausente o pesos rechazados | Clave duplicada, Core-4 incompleto, rol o suma incorrectos | Error y copia del JSON sin datos privados innecesarios | Corregir la copia de trabajo con autorización y revisar ambas ramas | Inventar stems, reutilizar archivo para otro ID o redistribuir pesos |
 | `Permission denied` | Permisos Android/Termux o ruta privada inaccesible | Mensaje, permisos y ruta; sin compartir datos sensibles | Verificar permisos y espacio, consultar instrucciones vigentes | Borrar resultados o cambiar permisos masivamente |
 | Geometría, tamaño, subtipo o lectura | Entrada no estéreo, frecuencia/frames distintos, >100.000.000 bytes, codificación no admitida o truncado | Error y metadatos de `prepare`/`check` si se obtienen | Confirmar fuente correcta con el propietario | Convertir o alinear archivos sin autorización |
 | Falta NumPy o SoundFile | Dependencia requerida para ese método/formato | Traceback o error de importación, versión Python | Verificar entorno; acordar instalación compatible | Instalar paquetes o versiones al azar |
 | Memoria, espacio o cierre inesperado | Recursos insuficientes o error del sistema; no atribuir sin datos | Mensaje, espacio disponible en temporal y destino, estado de archivos | Detener; preservar resultados y consultar | Borrar carpetas generales o seguir con datos parciales |
 | Huber no converge / certifica | Frame pendiente no verificado o presupuesto agotado; no implica rechazo musical | Versión de código, rama, error completo, índice relativo y manifiestos disponibles | Preservar otras salidas; investigar con datos sintéticos o autorización explícita | Relajar tolerancias, cambiar estimador o repetir campaña completa |
-| `FileExistsError` en campaña o `run` | Destino ya existe o intento previo incompleto | Rutas y listado; informes y hashes existentes | Preservar y decidir con propietario; usar `run` solo para destino ausente | Sobrescribir, renombrar o borrar para forzar ejecución |
+| `FileExistsError` en campaña o pareja | Directorio reservado por una ejecución anterior | Rutas, informes y hashes existentes | Preservar y revisar con el propietario antes de reintentar | Sobrescribir o forzar la ejecución de una rama |
 | Migrador rechaza colisión, hash o `renameat2` | Destino distinto, manifiesto no coincide o montaje no soporta publicación segura | Error exacto, IDs y hashes calculados por migrador si llegó a imprimirlos | Conservar ambos lados y solicitar revisión | Borrar un lado o saltar la comprobación |
 | Falta resumen tras interrupción | Escritura de informe pudo fallar o hubo cierre forzado | Listado, estados y manifiestos existentes | Considerar incompleta; revisar pares individualmente | Declarar 6/6 o fabricar un resumen `COMPLETE` |
 
@@ -307,7 +297,7 @@ Los siguientes comandos usan fixtures sintéticos temporales; algunos generan WA
 python -B -m unittest discover -s tests -p 'test_consensus_campaign.py' -v
 ```
 
-Cubre campaña, seis pares, hashes, progreso, colisiones, errores e interrupción sintéticos.
+Cubre las tres parejas de la campaña, ejecución de una pareja por método, nombres, hashes, progreso, colisiones, errores e interrupción con datos sintéticos.
 
 ```sh
 python -B -m unittest discover -s tests -p 'test_local_consensus.py' -v
@@ -337,9 +327,13 @@ Cubre migración con bytes opacos, hashes, colisiones y reanudación; no migra a
 
 ## 12. Trazabilidad
 
-| Procedimiento o afirmación | Fuente inspeccionada en `663cae5602b878201a1340352292ff40ec566017` |
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d0c6af36cb488685ede0c667efad81fa4522036c0204e141e164b0fd34524051 -->
+
+| Procedimiento o afirmación | Fuente en la rama `coderabbit/motor-practical-v1` |
 |---|---|
-| Opciones CLI, precedencia de JSON, pasos, estados y nombres | [termux_cli.py](../../alice_sdv_sdi/termux_cli.py): `main`, `_campaign_job`, `_campaign`, `_prepare`, `_deliver_consensus` |
+| Opciones CLI, búsqueda de JSON, preparación, parejas, campaña y entrega | [termux_cli.py](../../alice_sdv_sdi/termux_cli.py): `main`, `_campaign_job`, `_inspect_pair`, `_pair`, `_campaign`, `_execute_pair`, `_deliver_consensus` |
 | Identidad de bases, roles y coeficientes | [consensus_weights.py](../../alice_sdv_sdi/consensus_weights.py), [ejemplo JSON](prueba-b-local.example.json), `_consensus_spec` en la CLI |
 | Mediana y vía original Huber | [local_consensus.py](../../alice_sdv_sdi/local_consensus.py): `block_estimator`, `_huber` |
 | Newton, Continue y criterios de certificación | [_huber_recovery.py](../../alice_sdv_sdi/_huber_recovery.py): `recover`, `_attempt`, `certify`; [informe ARM64](INFORME_RECUPERACION_HUBER_ARM64.md) |
@@ -349,4 +343,9 @@ Cubre migración con bytes opacos, hashes, colisiones y reanudación; no migra a
 | Estimadores y recuperación sintéticos | [test_local_consensus.py](../../tests/test_local_consensus.py), [test_huber_recovery.py](../../tests/test_huber_recovery.py) |
 | Diseño de uso y limitaciones históricas | [CONSENSO_LOCAL_PRUEBA_B_V1.md](CONSENSO_LOCAL_PRUEBA_B_V1.md), [informe inicial de convergencia](INFORME_CONVERGENCIA_HUBER_TRISTANIA.md) |
 
+<!-- /coderabbit-ai-generated:v1 -->
+
 El informe histórico [auditoría del estado real](INFORME_AUDITORIA_ESTADO_REAL_PRUEBA_B_ALICE_SDV_SDI.md) se refiere a otro commit y rama anteriores; sus conclusiones sobre la falta de conexión de aquel flujo no describen automáticamente la CLI local posterior. Las mediciones y ejecuciones en el teléfono pertenecen al propietario y no se han vuelto a verificar al redactar este manual.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

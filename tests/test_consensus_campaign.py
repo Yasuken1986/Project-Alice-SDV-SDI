@@ -35,11 +35,11 @@ class ConsensusCampaign(unittest.TestCase):
             (self.song / filename).write_bytes(_header(len(payload)) + payload)
         self.legacy_job.write_text(json.dumps(data))
 
-    def invoke(self, *options, expect_summary=True):
+    def invoke(self, *options, expect_summary=True, mode="campaign"):
         stdout, stderr = StringIO(), StringIO()
         with redirect_stdout(stdout), redirect_stderr(stderr):
             code = termux_cli.main(
-                ["campaign", "--song-dir", str(self.song), "--output", str(self.scratch), *options])
+                [mode, "--song-dir", str(self.song), "--output", str(self.scratch), *options])
         self.progress = stderr.getvalue()
         if not expect_summary:
             self.assertEqual(stdout.getvalue(), "")
@@ -71,7 +71,8 @@ class ConsensusCampaign(unittest.TestCase):
             self.assertIn(f"{row['method']} / {row['branch']}", line)
         for method in ("weighted_mean", "median", "huber"):
             report = json.loads((campaign / method / "execution_report.json").read_text())
-            self.assertEqual(report["method"], method)
+            self.assertEqual((report["method"], report["status"], report["completed"]),
+                             (method, "COMPLETE", 2))
             self.assertEqual([row["branch"] for row in report["results"]], ["SDV", "SDI"])
             for row in report["results"]:
                 branch = row["branch"]
@@ -94,6 +95,66 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertIn("FileExistsError", self.progress)
         self.assertEqual({p: p.read_bytes() for p in before}, before)
         self.assertEqual({p: p.read_bytes() for p in originals}, originals)
+        self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_pair_delivers_both_branches_for_each_method_in_its_own_directory(self):
+        self.legacy_job.rename(self.named_job)
+        root = self.song / "Prueba_B" / self.song.parent.name
+        for method in ("weighted_mean", "median", "huber"):
+            with self.subTest(method=method):
+                code, report = self.invoke("--method", method, mode="pair")
+                self.assertEqual((code, report["status"], report["completed"], report["expected"]),
+                                 (0, "COMPLETE", 2, 2))
+                directory = root / method
+                report_path = directory / "execution_report.json"
+                self.assertEqual(json.loads(report_path.read_text()), report)
+                self.assertEqual([row["branch"] for row in report["results"]], ["SDV", "SDI"])
+                expected = {report_path}
+                for row in report["results"]:
+                    wav = directory / f"{self.song.parent.name}_[{row['branch']}].wav"
+                    manifest = wav.with_suffix(".json")
+                    self.assertEqual((row["wav"], row["manifest"]), (str(wav), str(manifest)))
+                    record = json.loads(manifest.read_text())
+                    self.assertEqual((record["branch"], record["consensus_method"]), (row["branch"], method))
+                    self.assertEqual(record["result"]["sha256"], hashlib.sha256(wav.read_bytes()).hexdigest())
+                    expected.update((wav, manifest))
+                self.assertEqual(set(directory.iterdir()), expected)
+                self.assertIn("2/2 resultados completados (100%) | Estado: PAREJA COMPLETADA", self.progress)
+        self.assertEqual({p.name for p in root.iterdir()}, {"weighted_mean", "median", "huber"})
+        self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_pair_failure_keeps_delivered_branch_and_refuses_to_overwrite_it(self):
+        (self.song / "mt_171-V.wav").unlink()
+        code, report = self.invoke("--method", "weighted_mean", mode="pair")
+        self.assertEqual((code, report["status"], report["completed"]), (1, "INCOMPLETE", 1))
+        self.assertEqual([row["status"] for row in report["results"]], ["COMPLETE", "FAILED"])
+        sdv, sdi = report["results"]
+        self.assertIn("mt_171-V.wav", sdi["error"])
+        directory = Path(sdv["wav"]).parent
+        report_path = directory / "execution_report.json"
+        self.assertEqual(json.loads(report_path.read_text()), report)
+        self.assertEqual(set(directory.iterdir()), {Path(sdv["wav"]), Path(sdv["manifest"]), report_path})
+        self.assertNotIn("PAREJA COMPLETADA", self.progress)
+        before = {p: p.read_bytes() for p in directory.iterdir()}
+        with patch.object(termux_cli, "_run_route", side_effect=AssertionError("must not start")):
+            code, _ = self.invoke("--method", "weighted_mean", mode="pair", expect_summary=False)
+        self.assertEqual(code, 1)
+        self.assertIn("FileExistsError", self.progress)
+        self.assertEqual({p: p.read_bytes() for p in directory.iterdir()}, before)
+        self.assertFalse(list(self.scratch.iterdir()))
+
+    def test_paired_prepare_and_check_read_both_branches_without_rendering(self):
+        self.legacy_job.rename(self.named_job)
+        with patch.object(termux_cli, "_run_route", side_effect=AssertionError("must not render")):
+            for mode in ("prepare", "check"):
+                with self.subTest(mode=mode):
+                    code, report = self.invoke("--method", "huber", mode=mode)
+                    self.assertEqual((code, report["status"], report["method"]),
+                                     (0, "LOCAL_INPUTS_PREPARED", "huber"))
+                    self.assertEqual(set(report["branches"]), {"SDV", "SDI"})
+                    self.assertIn("rr_b", report["branches"]["SDV"]["inputs"])
+                    self.assertIn("k_e", report["branches"]["SDI"]["inputs"])
+        self.assertFalse((self.song / "Prueba_B").exists())
         self.assertFalse(list(self.scratch.iterdir()))
 
     def test_explicit_campaign_job_takes_priority(self):
@@ -156,6 +217,7 @@ class ConsensusCampaign(unittest.TestCase):
                          {"Tristán - Río 夜_[SDV].wav", "Tristán - Río 夜_[SDV].json",
                           "execution_report.json"})
         report = json.loads((median / "execution_report.json").read_text())
+        self.assertEqual((report["status"], report["completed"]), ("INCOMPLETE", 1))
         self.assertIn("simulated manifest write failure", report["results"][1]["error"])
 
     def test_interruption_reports_only_blocks_actually_written(self):
