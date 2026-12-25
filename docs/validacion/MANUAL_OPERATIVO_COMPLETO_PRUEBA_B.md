@@ -211,7 +211,17 @@ cat "/ruta/Título de la canción/CodeRabbit_Audios/Prueba_B/Título de la canci
 
 El informe por método indica si la pareja está completa; la campaña añade `campaign_summary.json` para los tres métodos. `find` y `cat` solo consultan archivos.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dcf3ddd45e9ec14e34b540088e98efb558c2da493db1e15f36cd3bb1fca247d5 -->
+
 ## 5. Salidas, informes y reanudación
+
+Tanto `campaign` como `pair` guardan exactamente `{TITULO_CANCION}_[SDV].wav` y `{TITULO_CANCION}_[SDI].wav` en `Prueba_B/<Título exacto>/<método>/` dentro de `CodeRabbit_Audios`. El título se toma del nombre de la carpeta que contiene `CodeRabbit_Audios`, aunque el Mix o el JSON tengan otro nombre. Se conservan las mayúsculas, los espacios y los caracteres Unicode del título. El método solo aparece en la carpeta; cada manifiesto lleva el mismo nombre que su WAV con extensión `.json`.
+
+Por ejemplo, las carpetas `weighted_mean`, `median` y `huber` de `Prueba_B/Theatre Of Tragedy - Highlights/` contienen cada una `Theatre Of Tragedy - Highlights_[SDV].wav` y `Theatre Of Tragedy - Highlights_[SDI].wav` cuando se completa su pareja.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ```text
 CodeRabbit_Audios/Prueba_B/<Título exacto>/

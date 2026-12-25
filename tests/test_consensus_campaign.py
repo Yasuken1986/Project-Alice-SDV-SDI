@@ -69,6 +69,11 @@ class ConsensusCampaign(unittest.TestCase):
         for count, (line, row) in enumerate(zip(finished, summary["results"], strict=True), 1):
             self.assertIn(f"{count}/6 resultados completados ({count * 100 // 6}%)", line)
             self.assertIn(f"{row['method']} / {row['branch']}", line)
+        self.assertEqual({p.relative_to(campaign).as_posix() for p in campaign.rglob("*.wav")}, {
+            f"{method}/{name}"
+            for method in ("weighted_mean", "median", "huber")
+            for name in ("Tristán - Río 夜_[SDV].wav", "Tristán - Río 夜_[SDI].wav")
+        })
         for method in ("weighted_mean", "median", "huber"):
             report = json.loads((campaign / method / "execution_report.json").read_text())
             self.assertEqual((report["method"], report["status"], report["completed"]),
@@ -98,8 +103,15 @@ class ConsensusCampaign(unittest.TestCase):
         self.assertFalse(list(self.scratch.iterdir()))
 
     def test_pair_delivers_both_branches_for_each_method_in_its_own_directory(self):
-        self.legacy_job.rename(self.named_job)
-        root = self.song / "Prueba_B" / self.song.parent.name
+        # The Mix has a different filename; the song folder supplies the exact title.
+        title = "Theatre Of Tragedy - Highlights"
+        renamed = self.song.parent.rename(self.root / title)
+        self.song = renamed / "CodeRabbit_Audios"
+        root = self.song / "Prueba_B" / title
+        wav_names = {
+            "SDV": "Theatre Of Tragedy - Highlights_[SDV].wav",
+            "SDI": "Theatre Of Tragedy - Highlights_[SDI].wav",
+        }
         for method in ("weighted_mean", "median", "huber"):
             with self.subTest(method=method):
                 code, report = self.invoke("--method", method, mode="pair")
@@ -111,11 +123,12 @@ class ConsensusCampaign(unittest.TestCase):
                 self.assertEqual([row["branch"] for row in report["results"]], ["SDV", "SDI"])
                 expected = {report_path}
                 for row in report["results"]:
-                    wav = directory / f"{self.song.parent.name}_[{row['branch']}].wav"
+                    wav = directory / wav_names[row["branch"]]
                     manifest = wav.with_suffix(".json")
                     self.assertEqual((row["wav"], row["manifest"]), (str(wav), str(manifest)))
                     record = json.loads(manifest.read_text())
                     self.assertEqual((record["branch"], record["consensus_method"]), (row["branch"], method))
+                    self.assertEqual(record["result"]["file"], wav_names[row["branch"]])
                     self.assertEqual(record["result"]["sha256"], hashlib.sha256(wav.read_bytes()).hexdigest())
                     expected.update((wav, manifest))
                 self.assertEqual(set(directory.iterdir()), expected)
