@@ -167,7 +167,8 @@ def _stage(route, host, destination, artifacts, outcome, stack, attempt, domain)
     return _render_file(private, destination, route, calculate, attempt, domain)
 
 
-def _render_file(private, destination, route, calculate, attempt, domain):
+def _render_file(private, destination, route, calculate, attempt, domain, *,
+                 delivery=None, atomic_move=None):
     pending = Path(private) / 'result.wav'
     with pending.open('x+b') as stream:
         staging = _WavStaging(stream, route.operation.frame_count)
@@ -180,4 +181,16 @@ def _render_file(private, destination, route, calculate, attempt, domain):
         except OSError as exc:
             _add_note_best_effort(exc, lambda: 'not published: WAV synchronization failed')
             raise
-    return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt, domain)
+    if delivery is None:
+        return _publish_file(pending, destination, route, receipt, staging.wav_digest.hexdigest(), attempt, domain)
+    # Copy only the closed WAV, to a temporary name on the destination mount.
+    # The public name is never opened for writing.
+    copy = delivery / destination.name
+    with pending.open('rb') as source, copy.open('xb') as target:
+        while chunk := source.read(1024 * 1024):
+            if target.write(chunk) != len(chunk):
+                raise OSError('short WAV delivery write')
+        target.flush()
+        os.fsync(target.fileno())
+    return _publish_file(copy, destination, route, receipt, staging.wav_digest.hexdigest(),
+                         attempt, domain, atomic_move=atomic_move)

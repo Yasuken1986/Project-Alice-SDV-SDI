@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from mata.streaming import ReadFailure, Status, read_audio
-from . import compatibility_gate as graph
+from . import _atomic_publish, compatibility_gate as graph
 from .audio_integrity import MAX_INPUT_BYTES
 from .engines import RECIPES
 from .numeric_executor import _calculate_blocks
@@ -121,11 +121,28 @@ def _prepare(job):
     return routes, paths, artifacts, infos
 
 
+_EMULATED_STORAGE = Path("/storage/emulated")
+
+
+def _output_directory(path):
+    output = path.resolve(strict=True)
+    info = output.stat()
+    if not stat.S_ISDIR(info.st_mode):
+        raise ValueError("output must be an existing directory")
+    if _atomic_publish._android() and output.is_relative_to(_EMULATED_STORAGE):
+        parts = output.relative_to(_EMULATED_STORAGE).parts
+        if len(parts) >= 2 and parts[0].isascii() and parts[0].isdecimal():
+            return output, True
+    if info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise ValueError("output must be a private directory or an Android shared storage directory")
+    return output, False
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("prepare", "check", "run"))
     parser.add_argument("--job", type=Path, required=True, help="JSON mapping of input roles to paths")
-    parser.add_argument("--output", type=Path, help="existing private output directory for run")
+    parser.add_argument("--output", type=Path, help="existing private or Android shared output directory for run")
     args = parser.parse_args(argv)
     if args.mode == "run" and args.output is None:
         parser.error("--output is required for run")
@@ -146,14 +163,21 @@ def main(argv=None):
         if args.mode != "run":
             return 0
 
-        output = args.output.resolve(strict=True)
-        info = output.stat()
-        if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-            raise ValueError("output must be a private directory owned by the Termux user")
+        output, shared = _output_directory(args.output)
         targets = {name: output / f"{route.operation.engine}_{name}.wav" for name, route in routes.items()}
         for target in targets.values():
             if os.path.lexists(target):
                 raise FileExistsError(f"output already exists: {target}")
+
+        atomic_move = None
+        if shared:
+            try:
+                atomic_move = _atomic_publish._native_rename()
+                _atomic_publish._probe(atomic_move, output)
+            except OSError as exc:
+                exc.add_note(f"Cannot publish safely in {output}; check storage permissions "
+                             "or select a private Termux output directory")
+                raise
 
         files = _LocalFiles(paths)
         for name, route in routes.items():
@@ -162,12 +186,15 @@ def main(argv=None):
             inputs = {sid: artifacts[sid] for sid in ("mix", *_ROUTE_INPUTS[name].values())}
             try:
                 with ExitStack() as stack:
-                    private = stack.enter_context(TemporaryDirectory(prefix=".alice-", dir=output))
+                    private = stack.enter_context(TemporaryDirectory(
+                        prefix=".alice-", dir=Path.home() if shared else output))
+                    delivery = (Path(stack.enter_context(TemporaryDirectory(
+                        prefix=".alice-delivery-", dir=output))) if shared else None)
                     source = _AudioSource(inputs, files, op.frame_count, stack, private, infos)
                     result = _render_file(
                         private, targets[name], route,
                         lambda staging: _calculate_blocks(op, inputs, source, staging, domain="LOCAL"),
-                        attempt, "LOCAL",
+                        attempt, "LOCAL", delivery=delivery, atomic_move=atomic_move,
                     )
             except BaseException as exc:
                 attempt.reconcile(exc)

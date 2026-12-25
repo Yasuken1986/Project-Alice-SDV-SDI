@@ -48,7 +48,17 @@ python -m alice_sdv_sdi.termux_cli run --job "$job" --output "$out"
 | `SDI_k-e.wav` | M − E |
 | `SDI_k-c-plus-d.wav` | M − (C + D) |
 
-El cálculo es secuencial y los snapshots por ruta se guardan en disco. Reserva espacio para los cuatro WAV y los temporales de la ruta más grande. El destino debe ser un directorio privado de Termux; se comprueba que ninguno de los cuatro nombres exista antes de calcular y la publicación de cada archivo es atómica y sin reemplazo. Si falla una ruta, se limpia su temporal y las salidas anteriores ya publicadas se conservan. Se escribe WAV IEEE Float32 estéreo L/R a 44.100 Hz, sin normalización ni otros efectos.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3555a3309b10ab114528cb59573d67d6efa0c4b3eca929c0e5a0a1b0de42a8bd -->
+
+El cálculo sigue siendo secuencial y la salida conserva WAV IEEE Float32, estéreo L/R a 44.100 Hz, sin normalización ni efectos. `--output` acepta un directorio privado existente o, en Android, un directorio existente y escribible bajo `/storage/emulated/<usuario>/`. Puedes indicar la ruta entre comillas si contiene espacios.
+
+En almacenamiento compartido, el motor calcula en un temporal privado bajo `$HOME` y copia el WAV cerrado a un temporal en el montaje de destino. Verifica formato, geometría y SHA-256 de la copia antes de publicarla con `renameat2(RENAME_NOREPLACE)`. El montaje se comprueba antes del cálculo. Si no admite esa operación o Termux carece de permisos, se detiene; el destino privado sigue disponible. Evita que otras aplicaciones modifiquen el directorio durante la entrega.
+
+Reserva espacio para las copias de los operandos y un WAV temporal en Termux, y para los cuatro WAV en el destino. Los fallos controlados limpian los temporales propios y conservan los WAV ya publicados. Un cierre forzado puede dejar un directorio temporal oculto; no se garantiza durabilidad tras una pérdida de energía.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Qué verifican los controles
 

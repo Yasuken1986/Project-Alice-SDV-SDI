@@ -337,7 +337,8 @@ def _add_note_best_effort(exc, build_note):
         pass
 
 
-def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None, domain='SYNTHETIC'):
+def _publish_file(pending, destination, route, receipt, expected_digest, attempt=None,
+                  domain='SYNTHETIC', *, atomic_move=None):
     """Validate closed staging by chunks and commit without replacing a name."""
     op = route.operation
     if (domain not in ('SYNTHETIC', 'OPERATIONAL', 'LOCAL') or type(receipt) is not ExecutionReceipt
@@ -363,7 +364,8 @@ def _publish_file(pending, destination, route, receipt, expected_digest, attempt
     journal = attempt if attempt is not None else _FileCommit()
     journal.started = (result, verified)
     try:
-        _atomic_publish.commit(pending, destination)
+        commit = _atomic_publish.commit if atomic_move is None else atomic_move
+        commit(pending, destination)
     except BaseException as exc:
         if attempt is None:
             journal.reconcile(exc)
