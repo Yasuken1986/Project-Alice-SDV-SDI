@@ -1,40 +1,20 @@
 # INVESTIGACIÓN SGM — ETAPA 1: METODOLOGÍA DE IDENTIFICACIÓN, EVALUACIÓN Y CLASIFICACIÓN DE FUENTES MUSICALES DE ALTA FIDELIDAD
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:9f8d9c79abb54b842c65a68b5f2d30809dbd7558c07216f3c35c0028a2a1795c -->
-
 **Proyecto:** Biblioteca de fuentes SGM (Santo Grial Musical)
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:31c5d483eedf8d2cff53038518ce3f0c9aa88910c956143033db90fbd093659f -->
 
 **Versión:** 1.3 (integración metodológica; ver §19 y el [registro histórico de cambios v1.2](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/213f6843ff29f02759ed61853db9ae4c3bea8bd3/docs/investigacion_sgm/CHANGELOG_INVESTIGACION_SGM_V1.2.md)).
 
 **Base de integración:** [metodología v1.2.1, commit 213f684](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/213f6843ff29f02759ed61853db9ae4c3bea8bd3/docs/investigacion_sgm/INVESTIGACION_SGM_ETAPA_1_METODOLOGIA_V1.2.md), y propuesta v1.3 corregida entregada para este encargo.
 
-<!-- /coderabbit-ai-generated:v1 -->
 **Fecha de la versión base 1.2.1:** 25 de diciembre de 2026; fecha de integración v1.3 no especificada.
 **Autoría:** Alice AI — documento base v1.1; revisión metodológica v1.2 por CodeRabbit para el proyecto Alice SDV-SDI; integración v1.3 por Arena.ai a partir de la propuesta corregida entregada para este encargo.
 **Estado:** Documento metodológico v1.3 integrado, pendiente de auditoría y aprobación del propietario; no constituye una evaluación de álbumes ni una decisión aprobada.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:3e1fa4357bba81323d7c686ff76158cdd0b27e04bf5fd1150efe95dcc27ad0cc -->
-
-**Alcance de las fuentes:** los enlaces directos respaldan únicamente el alcance indicado. La bibliografía de §16 es orientativa salvo donde se indique respaldo directo. Las referencias heredadas no identificadas se retiraron del texto; sus afirmaciones se marcan como pendientes o se retiraron si eran prescindibles (§18).
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
+**Alcance de las fuentes:** los enlaces directos respaldan únicamente el alcance indicado. La bibliografía de §16 es orientativa salvo donde se indique respaldo directo. Las referencias heredadas no identificadas se retiraron del texto; sus afirmaciones se marcan como pendientes o se retiraron si eran prescindibles (véanse §18, punto 1, y el registro [D1–D10](#d1)).
 
 ---
 
 ## 0. Lectura en 60 segundos
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:dd1e6fa1f8691ebf87ecc41ba52967f658a7cb2f933e6ad7cd66e41a32cc7458 -->
 
 1. **SGM no es una etiqueta comercial.** Es una clasificación de trabajo interna que se asigna caso por caso, con evidencia, y que puede degradarse si aparece información nueva.
 2. **Cuatro preguntas gobiernan todo el método:** ¿qué edición es esta?, ¿hay evidencia suficiente para considerarla SGM?, ¿dónde conseguirse legítimamente?, ¿merece conservarse?
@@ -42,43 +22,19 @@
 4. La evidencia se organiza en **cinco capas** y tres evaluaciones diferenciadas: (A) calidad de la fuente y su masterización; (B) confianza en identidad, procedencia e integridad de extracción y archivo; (C) localización, disponibilidad, adquisición y autorización. A no se eleva por documentación B; una clasificación definitiva del archivo exige confianza B suficiente. C no determina la calidad.
 5. Una edición o archivo investigado recibe una de seis categorías, indicando si la clasificación es provisional: **SGM CONFIRMADO / SGM ALTAMENTE PROBABLE / CANDIDATO SGM / FUENTE DE INTERÉS / NO RECOMENDADO / INFORMACIÓN INSUFICIENTE**. La categoría depende de las evidencias de identidad, integridad y calidad — no del formato del archivo ni de que exista una tienda autorizada que lo comercialice.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ---
 
 ## 1. Qué entendemos por SGM y por qué no existe etiqueta universal
 
 El término "Santo Grial" en coleccionismo audiofílico describe de forma informal una edición concreta de una grabación que representa lo mejor disponible en fidelidad, fidelidad al master original e integridad. No existe un organismo que certifique "SGM": los sellos audiofílicos (MFSL, Analogue Productions, Speakers Corner, etc.) publican ediciones premium, pero la comunidad ha documentado repetidamente que ni la procedencia, ni el precio, ni el formato garantizan un resultado superior.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f47a288ca4fb035f7ddf3c956b42ade2adac9b655e0a90c0f790aab7f1f0821b -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:3e635168528464bc12c2d7f14e13e3ee464990bd51d223232c905be2ece9fadb -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d5e0a32ca88f5ea3e98dcf0fc8e12cd8c6cb33a47b21d49c64318325baee3bef -->
-
 **La unidad de evaluación es la masterización concreta.** Los ejemplos históricos sin respaldo directo se registran aparte en [Pendientes y limitaciones](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/213f6843ff29f02759ed61853db9ae4c3bea8bd3/docs/investigacion_sgm/PENDIENTES_INVESTIGACION_SGM_V1.2.md).
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 Conclusión operativa: la calidad de una edición se evalúa por su masterización; para clasificar definitivamente un archivo concreto se necesita además confianza suficiente en su identidad, procedencia e integridad (B). La disponibilidad (C) se registra aparte. Una edición prometedora sin extracción verificable puede quedar como candidata pendiente de validación.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
 ## 2. Las cinco capas de evidencia y sus límites
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:962914c81235839d7748dd167566987446f305bb24a3714fc31c613fbe3ad06e -->
 
 Las capas organizan la evidencia, no garantizan por sí solas una conclusión. Sus evaluaciones son distintas, pero relacionadas (§12): A estudia la calidad de la fuente y su masterización; B evalúa la confianza en la identidad, procedencia e integridad; C describe localización y adquisición. Un dato puede contextualizar más de una capa sin sustituir las otras.
 
@@ -96,19 +52,7 @@ Las capas organizan la evidencia, no garantizan por sí solas una conclusión. S
 
 **Relación A–B:** A no otorga calidad sonora por disponer de documentación B. La identidad de la edición sirve para contextualizar A, y B controla si la evidencia de A puede atribuirse al archivo. Una clasificación definitiva de un archivo requiere confianza B suficiente para vincularlo con la fuente declarada; si falta, registrar la incertidumbre y conservar una edición de calidad prometedora como candidata pendiente de validación. La ausencia de documentación no demuestra defecto. C no aumenta ni disminuye la calidad A.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ## 3. First Pressing — Primer prensado
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c9f93658cbcbffb71634e1d9ddfa8e7f785fd90911376d92b9881bd4751aeac4 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:53c88fd947b47fc2148b95435c17ea7825ae4d3b547501420ff27011a72eb00a -->
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 3.1 Qué es y qué no
 
@@ -120,29 +64,11 @@ La [documentación de MusicBrainz](https://musicbrainz.org/doc/Release) distingu
 
 El orden del tiraje no identifica la generación de la cinta ni garantiza superioridad sonora. Pueden intervenir copias de producción, de seguridad o regionales; la masterización se evalúa con evidencia de la edición concreta.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ### 3.2 Identificación práctica
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:035f2ea52906aa34a37c237584506ba5a70c22e0bdc05b00fc2fa0d064112c21 -->
-
-- *(Detalle pendiente; §18.)* **Vinilo:** grabados en el runout/dead wax (códigos de matriz, iniciales del ingeniero de corte); sin código de barras en las primeras ediciones; diseños de etiqueta de época; número de catálogo compatible con el año.
-- *(Detalle pendiente; §18.)* **CD:** número de catálogo impreso, texto "Made in", © año, **código de matriz** en el anillo interior espejado, y a partir de ~1994 los códigos IFPI (§5). Las comunidades han documentado cómo distinguir masterizaciones diferentes con idéntico diseño por el runout: p. ej., dos ediciones de *Alice in Chains* identificadas por contener "8000912" (target) vs "786370" (masterización superior según el foro ASR) en la matriz.
-- *(Detalle pendiente; §18.)* **Advertencia documentada:** los bootlegs actuales **copian códigos de matriz**; hay que contrastar la tipografía y el conjunto de evidencias, no confiar en el código aislado.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:6a76ea332a0fd64c71dc64d42885519b5e37cf62b4950a3e06af963591f9ca84 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:2e9011d169f65bb5ac9fcc68d7323acf239dcff2370a19809f6108ad4b64ba25 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D1](#d1) y [§18 D3](#d3))* **Vinilo:** grabados en el runout/dead wax (códigos de matriz, iniciales del ingeniero de corte); sin código de barras en las primeras ediciones; diseños de etiqueta de época; número de catálogo compatible con el año.
+- *(Detalle heredado pendiente de comprobación; [§18 D1](#d1) y [§18 D3](#d3))* **CD:** número de catálogo impreso, texto "Made in", © año, **código de matriz** en el anillo interior espejado, y a partir de ~1994 los códigos IFPI (§5). Las comunidades han documentado cómo distinguir masterizaciones diferentes con idéntico diseño por el runout: p. ej., dos ediciones de *Alice in Chains* identificadas por contener "8000912" (target) vs "786370" (masterización superior según el foro ASR) en la matriz.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* **Advertencia documentada:** los bootlegs actuales **copian códigos de matriz**; hay que contrastar la tipografía y el conjunto de evidencias, no confiar en el código aislado.
 
 ### 3.3 Cómo documentar un caso
 
@@ -150,40 +76,26 @@ Registrar el soporte, la edición, el ámbito geográfico y qué dato permite di
 
 ---
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ## 4. Ediciones japonesas
 
 ### 4.1 El panorama de formatos y qué cambia de verdad
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:588bef1cb03890392ad81c5ee2132d17c036f54287f41cbaf799d8d3372bf04a -->
-
 | Formato | Año | Qué cambia | Veredicto técnico |
 |---|---|---|---|
-| SHM-CD | 2007 | Plástico LCD-grade de JVC/Universal Japan | Red Book estándar; mismo audio si mismo master *(detalle pendiente; §18)* |
-| HQCD | 2008 | Policarbonato LCD-grade + capa reflectante de aleación de plata (Memory-Tech) | Cambia el soporte, no el contenido *(detalle pendiente; §18)* |
-| Platinum SHM | 2013 | Capa de platino puro | Ídem; no es un CD ordinario pero el estándar de audio no varía *(detalle pendiente; §18)* |
-| Blu-spec CD2 | — | Grabación del máster de prensado con láser azul | Cambia el proceso de fabricación del soporte *(detalle pendiente; §18)* |
-| UHQCD | — | Fidelidad de copia de pits ~90% vs ~80% (medida de Memory-Tech sobre el stamper, no sobre el sonido) | Mejor clonado del stamper *(detalle pendiente; §18)* |
-| XRCD | — | **Cambia la cadena de masterización**, no el plástico | El único de la lista cuyo diferencial real es el master *(detalle pendiente; §18)* |
-| SHM-SACD | 2010 | SACD monocapa (sin capa CD) | Formato distinto; no reproduce en lector CD *(detalle pendiente; §18)* |
-
-<!-- /coderabbit-ai-generated:v1 -->
+| SHM-CD | 2007 | Plástico LCD-grade de JVC/Universal Japan | Red Book estándar; mismo audio si mismo master *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| HQCD | 2008 | Policarbonato LCD-grade + capa reflectante de aleación de plata (Memory-Tech) | Cambia el soporte, no el contenido *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| Platinum SHM | 2013 | Capa de platino puro | Ídem; no es un CD ordinario pero el estándar de audio no varía *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| Blu-spec CD2 | — | Grabación del máster de prensado con láser azul | Cambia el proceso de fabricación del soporte *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| UHQCD | — | Fidelidad de copia de pits ~90% vs ~80% (medida de Memory-Tech sobre el stamper, no sobre el sonido) | Mejor clonado del stamper *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| XRCD | — | **Cambia la cadena de masterización**, no el plástico | El único de la lista cuyo diferencial real es el master *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
+| SHM-SACD | 2010 | SACD monocapa (sin capa CD) | Formato distinto; no reproduce en lector CD *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* |
 
 ### 4.2 La regla del proyecto para ediciones japonesas
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:9d7d02729003d166b92b1b6e2982599802fcc8efbad8e6d4703c24fe324dbc13 -->
-
-1. *(Detalle pendiente; §18.)* **El master manda.** SHM-CD/UHQCD con el mismo master que una edición estándar produce rips idénticos (verificado por checksums EAC en Head-Fi; confirmado por el ingeniero Barry Diament para archivos extraídos).
-2. *(Detalle pendiente; §18.)* Un formato premium **sí puede acompañar a un remaster superior** — eso es lo que hay que determinar, no el envase. Las guías técnicas recomiendan leer créditos del booklet y del obi: quién masterizó y cuándo.
-3. *(Detalle pendiente; §18.)* **No asumir superioridad automática** de ediciones japonesas: hay usuarios y comparaciones que las prefieren y comparaciones donde pierden (p. ej., un usuario que prefiere el A&M Remastered Series sobre el "green marker" SACD de *Breakfast in America*; la SHM-CD de Bill Evans evaluada como "smooth pero soft").
-4. *(Detalle pendiente; §18.)* Series históricas de interés documentado por la comunidad: primeros "black triangle" japoneses (algunos con masterizaciones propias y nivel de precio elevado), mini-LP SHM-CD con remasters específicos, catálogos CP32/TOCP de los años 80-90 citados repetidamente en recomendaciones de foros (p. ej., la serie Iron Maiden CP32-51xx elogiada como mejor masterización frente a remasters posteriores). Estas referencias son puntos de partida, no veredictos.
-
-<!-- /coderabbit-ai-generated:v1 -->
+1. *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* **El master manda.** SHM-CD/UHQCD con el mismo master que una edición estándar produce rips idénticos (verificado por checksums EAC en Head-Fi; confirmado por el ingeniero Barry Diament para archivos extraídos).
+2. *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* Un formato premium **sí puede acompañar a un remaster superior** — eso es lo que hay que determinar, no el envase. Las guías técnicas recomiendan leer créditos del booklet y del obi: quién masterizó y cuándo.
+3. *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* **No asumir superioridad automática** de ediciones japonesas: hay usuarios y comparaciones que las prefieren y comparaciones donde pierden (p. ej., un usuario que prefiere el A&M Remastered Series sobre el "green marker" SACD de *Breakfast in America*; la SHM-CD de Bill Evans evaluada como "smooth pero soft").
+4. *(Detalle heredado pendiente de comprobación; [§18 D2](#d2))* Series históricas de interés documentado por la comunidad: primeros "black triangle" japoneses (algunos con masterizaciones propias y nivel de precio elevado), mini-LP SHM-CD con remasters específicos, catálogos CP32/TOCP de los años 80-90 citados repetidamente en recomendaciones de foros (p. ej., la serie Iron Maiden CP32-51xx elogiada como mejor masterización frente a remasters posteriores). Estas referencias son puntos de partida, no veredictos.
 
 ---
 
@@ -191,52 +103,24 @@ Registrar el soporte, la edición, el ámbito geográfico y qué dato permite di
 
 ### 5.1 Los códigos
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:3b34022a5087225eb58fd3bc9666c2dd690d9715ea3c5bf7fab53c35597a6f1a -->
-
-- *(Detalle pendiente; §18.)* **Matriz (matrix/runout):** texto grabado en el anillo interior espejado del disco. En CD suele incluir número de prensado, catálogo, nombre o logotipo del fabricante. Identifica la **matriz de vidrio concreta** — dos discos con la misma matriz comparten contenido de datos (con la salvedad de que un mismo TOC puede copiarse a una nueva matriz en la misma planta).
-- *(Detalle pendiente; §18.)* **Mastering SID Code (IFPI Lxxx):** identifica la planta/equipo que fabricó el máster de vidrio o stamper. Introducido por IFPI en septiembre de 1994.
-- *(Detalle pendiente; §18.)* **Mould SID Code (IFPI xx, no comienza por I/O/S/Q):** identifica la planta que prensó el disco; se lee en el anillo plástico transparente con lupa.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* **Matriz (matrix/runout):** texto grabado en el anillo interior espejado del disco. En CD suele incluir número de prensado, catálogo, nombre o logotipo del fabricante. Identifica la **matriz de vidrio concreta** — dos discos con la misma matriz comparten contenido de datos (con la salvedad de que un mismo TOC puede copiarse a una nueva matriz en la misma planta).
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* **Mastering SID Code (IFPI Lxxx):** identifica la planta/equipo que fabricó el máster de vidrio o stamper. Introducido por IFPI en septiembre de 1994.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* **Mould SID Code (IFPI xx, no comienza por I/O/S/Q):** identifica la planta que prensó el disco; se lee en el anillo plástico transparente con lupa.
 
 ### 5.2 Límites documentados (crítico para no sobreestimar la capa física)
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:8a36cb36cc14e4bed1a380d94a0bae6a4f769d7c1650a733e77afe0310716860 -->
-
-- *(Detalle pendiente; §18.)* Un código SID identifica plantas y **puede transferirse de dueño a dueño** de equipos/plantas; no debe usarse como crédito de fabricante sin el nombre impreso.
-- *(Detalle pendiente; §18.)* **La matriz no identifica inequívocamente el master de audio**: una reedición posterior puede reutilizar catálogo y maquillaje con audio distinto, y una reimpresión puede compartir matriz con audio idéntico.
-- *(Detalle pendiente; §18.)* Los bootlegs falsifican matrices y SID codes; la tipografía del disco físico es a menudo el mejor detector.
-- *(Detalle pendiente; §18.)* Esquemas de planta decodificables: ejemplo Disctronics USA (121658-D2-3356-1: prensado, código interno, año de máster 1993) — útiles pero específicos por planta.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* Un código SID identifica plantas y **puede transferirse de dueño a dueño** de equipos/plantas; no debe usarse como crédito de fabricante sin el nombre impreso.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* **La matriz no identifica inequívocamente el master de audio**: una reedición posterior puede reutilizar catálogo y maquillaje con audio distinto, y una reimpresión puede compartir matriz con audio idéntico.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* Los bootlegs falsifican matrices y SID codes; la tipografía del disco físico es a menudo el mejor detector.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* Esquemas de planta decodificables: ejemplo Disctronics USA (121658-D2-3356-1: prensado, código interno, año de máster 1993) — útiles pero específicos por planta.
 
 ### 5.3 Bases de datos para el contraste
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:0eff0945e50f99b05e942837ba6358e4555bf93f2c3aa579a0cf8fcfe5279bbb -->
-
 - **Discogs:** base comunitaria útil como punto de partida para contrastar ediciones físicas, catálogo y datos de matriz cuando existan.
-
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:cba553813771d74c661cc1addc6b84fe4de28fabab9f0df58e9a059a3de94f7e -->
 
 - **MusicBrainz:** su [documentación de publicaciones](https://musicbrainz.org/doc/Release) separa fecha, país, sello y formato; estos campos permiten contrastar publicaciones, pero no certifican el lote de fabricación.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c86bf8321db395ffbf311249b1851e058fc56ff1a3b63e809fd02a20a5ece280 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-- *(Detalle pendiente; §18.)* Búsqueda cruzada práctica: catálogo + texto de matriz + fragmentos IFPI; si no coincide nada, transcribir carácter a carácter y comparar variantes documentadas.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* Búsqueda cruzada práctica: catálogo + texto de matriz + fragmentos IFPI; si no coincide nada, transcribir carácter a carácter y comparar variantes documentadas.
 
 ---
 
@@ -244,36 +128,18 @@ Registrar el soporte, la edición, el ámbito geográfico y qué dato permite di
 
 ### 6.1 Qué es
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:91a05be50a722fab46077d5e23f8f595c09e1a1b2834b96739607d12c248a3c6 -->
-
-*(Detalle histórico o técnico pendiente; ver §18.)* — Mobile Fidelity Sound Lab (MFSL/MoFi): sello audiofílico estadounidense desde 1977, serie "Original Master Recording", ediciones Ultradisc (CD dorado) y Ultradisc One-Step (vinilo), con Ingenieros como Krieg Wunderlich, Rob LoVerde, Shawn Britton, Stan Ricker o Paul Stubblebine entre sus referencias documentadas.
-
-<!-- /coderabbit-ai-generated:v1 -->
+*(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* — Mobile Fidelity Sound Lab (MFSL/MoFi): sello audiofílico estadounidense desde 1977, serie "Original Master Recording", ediciones Ultradisc (CD dorado) y Ultradisc One-Step (vinilo), con Ingenieros como Krieg Wunderlich, Rob LoVerde, Shawn Britton, Stan Ricker o Paul Stubblebine entre sus referencias documentadas.
 
 ### 6.2 El escándalo 2022 y qué significa para el método
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:9d7149a157a01a1eb2bc187763e2ee8a374e9c2c996e843a9000857b052d33c0 -->
-
-- *(Detalle pendiente; §18.)* En 2022 se demostró (revelación del propietario de una tienda en Phoenix y confirmación de los ingenieros) que MFSL **usaba pasos digitales DSD256 en su cadena de vinilo desde 2011**, aun comercializando ediciones "all analog".
-- *(Detalle pendiente; §18.)* Hubo demandas colectivas por fraude/representación engañosa (Billboard/Pitchfork/Rolling Stone documentan el litigio y la admisión).
-- *(Detalle pendiente; §18.)* El veredicto técnico de la comunidad es matizado: un transdfer DSD de alta tasa puede ser sonoramente equivalente al máster analógico para fines prácticos; el problema fue de **honestidad de etiquetado**, no necesariamente de calidad.
-- *(Detalle pendiente; §18.)* Discogs documenta la política del sello: "todas las ediciones son remasterizadas por sus Sound Labs, sin excepciones" — es decir, cada disco MFSL es un remaster propio del sello, que hay que evaluar por título.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* En 2022 se demostró (revelación del propietario de una tienda en Phoenix y confirmación de los ingenieros) que MFSL **usaba pasos digitales DSD256 en su cadena de vinilo desde 2011**, aun comercializando ediciones "all analog".
+- *(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* Hubo demandas colectivas por fraude/representación engañosa (Billboard/Pitchfork/Rolling Stone documentan el litigio y la admisión).
+- *(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* El veredicto técnico de la comunidad es matizado: un transdfer DSD de alta tasa puede ser sonoramente equivalente al máster analógico para fines prácticos; el problema fue de **honestidad de etiquetado**, no necesariamente de calidad.
+- *(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* Discogs documenta la política del sello: "todas las ediciones son remasterizadas por sus Sound Labs, sin excepciones" — es decir, cada disco MFSL es un remaster propio del sello, que hay que evaluar por título.
 
 ### 6.3 Regla para el proyecto
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:35e1eb01cfe69329ace95bdd66cd901f6c3ae62b7df3da3b5aa357e0544f63b2 -->
-
-*(Detalle histórico o técnico pendiente; ver §18.)* — MFSL es un **sello de interés sistemático** (cada edición MFSL de un álbum relevante se investiga), pero jamás un sello de confianza automática. Ejemplo calibrador: el MFSL UDCD 505 de *Crime of the Century* es bien considerado; sin embargo, hay ediciones MFSL discutidas (el DCC/Stein Hoffman de *Wings Greatest* fue calificado por comparadores como el peor de siete masterizaciones pese a su prestigio). Para CD dorados UDCD: verificar serie, título, y comparar con alternativas (first pressings, ediciones japonesas del mismo álbum) antes de clasificar.
-
-<!-- /coderabbit-ai-generated:v1 -->
+*(Detalle heredado pendiente de comprobación; [§18 D4](#d4))* — MFSL es un **sello de interés sistemático** (cada edición MFSL de un álbum relevante se investiga), pero jamás un sello de confianza automática. Ejemplo calibrador: el MFSL UDCD 505 de *Crime of the Century* es bien considerado; sin embargo, hay ediciones MFSL discutidas (el DCC/Stein Hoffman de *Wings Greatest* fue calificado por comparadores como el peor de siete masterizaciones pese a su prestigio). Para CD dorados UDCD: verificar serie, título, y comparar con alternativas (first pressings, ediciones japonesas del mismo álbum) antes de clasificar.
 
 Otras series a vigilar con el mismo criterio: Analogue Productions / Acoustic Sounds, Speakers Corner, Classic Records, ORG, DCC Compact Classics (discontinuo, muy buscado), Audio Fidelity. Cada una: evidencia por título, no por marca.
 
@@ -285,37 +151,19 @@ Otras series a vigilar con el mismo criterio: Analogue Productions / Acoustic So
 
 El proyecto usa como referencias iniciales los nombres **Valerón, Dymokust y Shurik_pronkin** — riperes/colecionistas con reputación en comunidades de extracción de CD. Punto honesto de partida: la documentación sobre estos nombres es **de procedencia comunitaria** (foros, trackers privados, descripciones de releases), no editorial. El método no depende de la reputación; depende de los artefactos:
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:40a0f7886951d0a0e3579200c0361dbc48847908ecee7fcf17ebf34350314246 -->
-
 1. **Identificación de la edición física** que se dice extraída (matriz, catálogo, país).
 2. **Calidad de la extracción:** LOG completo (programa y versión, secure mode, test & copy, errores/reintentos), verificación AccurateRip/CTDB, offset del drive.
 3. **Archivo entregado:** documentar el formato y su decodificación, los checksums disponibles y su vínculo con la extracción. Indicios de transcodificación o cambios de nivel (§9.2) son una evaluación separada y no prueban el origen por sí solos.
 4. **Calidad de la masterización original:** esto no lo determina el riper; lo determina la capa 3 del método.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 Una extracción impecable de un master mediocre sigue siendo un master mediocre. Un master excelente con extracción defectuosa pierde valor de fuente SGM (se puede re-extraer si se consigue el disco físico).
 
 ### 7.2 Qué pedir y qué aceptar
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c4a71f1fe7ac3e992afd5593e71c3c793d777ed423d98aa2431e9ffc3c1847db -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:169ca9e4a7da43717077b39294c8d3206dab5e24f5ab598645c9f3dad8489be2 -->
-
 - Un release serio de un riper reconocido debe acompañarse de: LOG EAC/XLD/cuEripper completo, CUE, checksums (md5/fingerprint), referencia a la edición física concreta.
 - Un LOG verificable y una matriz citada pueden reforzar B, según su alcance y vínculo con el archivo. No otorgan por sí solos ninguna categoría SGM: para CANDIDATO se requieren indicios favorables de masterización conforme a §12.2; de otro modo se registra FUENTE DE INTERÉS o INFORMACIÓN INSUFICIENTE según lo conocido.
-- *(Detalle pendiente; §18.)* Riesgo documentado clásico: "frankenstein bootlegs" (carátula de una edición con disco de otra) — por eso la contraprueba es siempre la matriz del disco y el checksum del archivo.
+- *(Detalle heredado pendiente de comprobación; [§18 D3](#d3))* Riesgo documentado clásico: "frankenstein bootlegs" (carátula de una edición con disco de otra) — por eso la contraprueba es siempre la matriz del disco y el checksum del archivo.
 - Sin LOG ni checksums disminuye la evidencia disponible; evaluar las demás pruebas y describir la incertidumbre de B, sin concluir automáticamente que hay un defecto ni descartar la edición. La reputación no suple esa evidencia.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 7.3 Historial de confianza documental por responsable (V1.1)
 
@@ -350,63 +198,24 @@ Una buena reputación no garantiza un buen rip; un buen rip no garantiza un buen
 
 ### 8.1 Qué debe contener un LOG bueno
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c9c742921c23d0513f05a8ff88089913f899ee715c5ae4096af2d35737665d33 -->
-
 - Programa y versión (EAC, XLD, Whipper, cuEripper/dBpoweramp), configuración Secure Mode, Test & Copy activo.
 - Conteo de errores y reintentos por pista; niveles de extracción; offsets correctos del drive.
-- *(Detalle pendiente; §18.)* Resumen AccurateRip por pista con **confidence** (ejemplo documentado: "Track 1 accurately ripped (confidence 3) [AC866C70]"), y opción de CTDB integrada.
-- *(Detalle pendiente; §18.)* **Log checksum** (línea final) — un LOG sin checksum puede haber sido editado; editarlo deliberadamente es una práctica que las comunidades penalizan.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D5](#d5))* Resumen AccurateRip por pista con **confidence** (ejemplo documentado: "Track 1 accurately ripped (confidence 3) [AC866C70]"), y opción de CTDB integrada.
+- *(Detalle heredado pendiente de comprobación; [§18 D5](#d5))* **Log checksum** (línea final) — un LOG sin checksum puede haber sido editado; editarlo deliberadamente es una práctica que las comunidades penalizan.
 
 ### 8.2 Qué prueban y qué no
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f376addf3dc6ccebfcc28ed71eca905bba2b2c5e614343f1e139b48c36f78f8b -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:0c139a28fced95d3f1b4bb026d44fdde05aa0d45927daa23ee28a300cecfb91a -->
-
 - **AccurateRip** coteja pistas extraídas con registros de su base ([documentación del proyecto](https://www.accuraterip.com/)). La coincidencia apoya la consistencia de lectura; no identifica por sí sola el ejemplar físico o el archivo entregado.
-
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:e54be0e89cc712d9cf07485dac7f8849d6248bad5fcad551b2baf0b64df31433 -->
 
 - **CTDB (CUETools DB)** tiene su propia base y un checksum de la imagen del CD con las exclusiones descritas en su [documentación técnica](https://cue.tools/wiki/CUETools_Database); es un contraste complementario.
 
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:fa179b5c368f1599dd10e2e4ce907615eb0db4f8d35fe8591ebb818b2f5199ad -->
-
 - **Lo que no prueban:** que el disco sea autoritativo, que esté libre de defectos de fabricación ni que la masterización sea buena. El alcance de esos cotejos es la consistencia de los datos extraídos.
-
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:75ae2d79185e055bb401228841ff3b14c97c9b1a11244ebf22a260475bcb360d -->
 
 - Una edición puede no tener registros comparables. Distinguir «sin referencia disponible» de «comparación realizada sin coincidencia»; ninguna, por sí sola, identifica la causa de una discrepancia.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
 ### 8.3 CUE
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:9a9139485b806e566601c27e9357e8b967178b079fd8a98eb6308d73cee402bd -->
-
 Estructura de pistas, índices, pregaps, tiempos, orden y **coherencia con el LOG y el TOC del disco**. Un CUE incoherente con el LOG requiere investigación; puede deberse a una extracción parcial, diferencias de edición u otras causas, y no demuestra manipulación por sí solo.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
@@ -416,10 +225,6 @@ Estructura de pistas, índices, pregaps, tiempos, orden y **coherencia con el LO
 
 Formato; sample rate; profundidad; canales; duración y frames; checksum; correspondencia con la edición física; indicios de transcodificación; indicios de clipping; indicios de re-normalización de ganancia.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:a88ec6fc3a3c4bb6f7f607516fdb615c5f447cdd1e6ebe7fa90015659a87de74 -->
-
 ### 9.2 Indicios de procedencia con pérdida y resolución
 
 Un análisis espectral aporta **indicios**, no un certificado del historial de codificación, la autenticidad o la identidad de una edición. Registrar herramienta, versión, ajustes, fragmentos y observaciones; contrastar con documentación de fuente y procesamiento. La ausencia de indicios tampoco prueba origen sin pérdida.
@@ -427,52 +232,24 @@ Un análisis espectral aporta **indicios**, no un certificado del historial de c
 - **Corte espectral:** algunos codificadores con pérdida generan cortes, pero filtros, grabación, captura, masterización u otros procesamientos pueden producir un aspecto similar. No identificar un códec o bitrate por una frecuencia de corte aislada.
 - **Resolución aparente:** una banda alta vacía o limitada puede ser compatible con conversión previa, pero también con el contenido y la cadena de producción; no demuestra por sí sola que la resolución declarada sea falsa.
 - **Padding de bits:** observar bits bajos nulos puede indicar una señal almacenada en una representación más ancha; por sí solo no reconstruye la cadena anterior ni acredita autenticidad.
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:bbac065a47c42e5ab6d40b84fc08cea578138bbc51d1a47bfaa289d610e21f1d -->
 
 - **Resultados de detección:** [D’Alessandro y Shi (2009)](https://doi.org/10.1145/1597817.1597828) identifican un trabajo sobre detección de calidad de bitrate MP3 mediante análisis del espectro. El registro bibliográfico respalda el tema y la autoría; los porcentajes de 97 % y 99,3 % heredados, su corpus y condiciones quedan **pendientes de verificación**. No se aplican a otros formatos ni certifican autenticidad.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 Usar formulaciones como «indicio compatible con», documentar explicaciones alternativas y conservar el estado desconocido cuando falte evidencia.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 9.3 Dinámica: DR y sus límites
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:1657f7c40c2cc1f100d5283b07c0314eca6d627f0f2d8dcc965303fa6450999c -->
-
-- *(Detalle pendiente; §18.)* La **Dynamic Range Database** (dr.loudness-war.info) es un recurso de consulta masiva, útil para contrastar masterizaciones: ejemplos célebres, *Death Magnetic* (Metallica, DR3) vs *Master of Puppets* (DR12).
-- *(Detalle pendiente; §18.)* **El DR no es un indicador único.** El medidor TT Dynamic Range no funciona correctamente sobre vinilo; un mismo master puede rendir distinto en vinilo y CD; el DR depende del género y del material (electrónica vs jazz vs clásica).
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:cfa897702d54f75fae7abb80d677b5663cb7c2a9ed1dcc539166777b70959c57 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D6](#d6))* La **Dynamic Range Database** (dr.loudness-war.info) es un recurso de consulta masiva, útil para contrastar masterizaciones: ejemplos célebres, *Death Magnetic* (Metallica, DR3) vs *Master of Puppets* (DR12).
+- *(Detalle heredado pendiente de comprobación; [§18 D6](#d6))* **El DR no es un indicador único.** El medidor TT Dynamic Range no funciona correctamente sobre vinilo; un mismo master puede rendir distinto en vinilo y CD; el DR depende del género y del material (electrónica vs jazz vs clásica).
 
 - Uso correcto en el método: DR como **uno de varios** indicadores (junto con clipping detectable, EQ, diferencia de nivel, espectro), y siempre comparado entre ediciones del mismo álbum, no contra un umbral absoluto.
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:60e4c88b73664d2b4a6a458e565d9882ac082684291f974d120365097a5de933 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-- *(Detalle pendiente; §18.)* Datos de contraste documentados: DR14 (CBS/Sony 1986) vs DR6 (Universal 2009) en *Some Girls*; DR15 vs DR9 en Black Sabbath; DR13 (A&M 1986) vs DR8 (2002) vs DR10 (1987) en Supertramp.
-
-<!-- /coderabbit-ai-generated:v1 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D6](#d6))* Datos de contraste documentados: DR14 (CBS/Sony 1986) vs DR6 (Universal 2009) en *Some Girls*; DR15 vs DR9 en Black Sabbath; DR13 (A&M 1986) vs DR8 (2002) vs DR10 (1987) en Supertramp.
 
 ### 9.4 Comparación de masterizaciones (método de la capa 3)
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:8ac1c7e8c8842e5e33a42e6e5d3b2056cabbdc13d0b1c83554f851d49d60135d -->
-
 1. Identificar las masterizaciones candidatas del álbum mediante documentación de la edición y comparaciones que puedan contrastarse. Los foros sirven para localizar candidatos.
 
-<!-- /coderabbit-ai-generated:v1 -->
 2. Contraste por datos medibles cuando existan rips verificables: DR por pista, peak/RMS, clipping, espectrograma, análisis de diferencias (null test entre dos ediciones cuando sea posible).
 3. Distinción entre opiniones y datos: las recomendaciones de foro son **opiniones sostenidas por quien las emite**; los valores DR/peak medidos son datos. Cuando dos fuentes se contradicen (p. ej., "el master #2 es el mejor" vs "el mastering #1"), se documenta la discrepancia con ambas citas.
 4. La audición final de calibración corresponde al propietario del proyecto con su material; el método no declara ganadores sin evidencia.
@@ -537,62 +314,29 @@ La biblioteca SGM **no está limitada a FLAC**. Todo formato que pueda contener 
 
 **B. PCM comprimido sin pérdidas**
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:bbda82834d50e73922a63595769f833fb37764b8e76540cce50db8b1d2dc5b0e -->
-
 - **FLAC** — el formato de referencia de la comunidad; soporte de verificación (md5 de stream, *Encoding Checksum*).
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5df790f6179347d0646f274bb1ae599d420fdfab3b63c3eb6ed3e514ef92678e -->
 
 - **APE (Monkey's Audio)** — códec de compresión sin pérdida; la [ayuda oficial](https://www.monkeysaudio.com/help.html) describe compresión, descompresión y verificación. La compatibilidad concreta y los efectos de corrupción dependen de versión y archivo; afirmaciones históricas sobre licencia y límites quedan pendientes de cotejo.
 
-<!-- /coderabbit-ai-generated:v1 -->
 - **WV (WavPack)** — ver la distinción crítica de modos en este apartado (§9.5).
 - **TTA (True Audio)** — códec lossless abierto menos frecuente en extracciones comerciales.
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:77b5d1804245ecc84bb387295173df5fcb3e581bfde3f959055341331112a235 -->
 
 - **TAK (Tom's lossless Audio Kompressor)** — compresor sin pérdida. [FFmpeg](https://ffmpeg.org/general.html#Audio-Codecs) documenta soporte de decodificación; eso no confirma las etiquetas, el checksum, la licencia ni el soporte de cada versión del formato.
 
-<!-- /coderabbit-ai-generated:v1 -->
 - **ALAC (Apple Lossless)** — lossless del ecosistema Apple, con contenedor m4a/CAF.
 - **WMA Lossless** — lossless de Microsoft dentro del contenedor ASF.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 **C. Audio DSD**
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5d97078c7cb5d6484d0dcb486c2595e7a464cc13920995d48bd6c161ee6a9758 -->
 
 - **DSF (DSD Stream File)** — la [especificación de Sony](https://dsd-guide.com/sites/default/files/white-papers/DSFFileFormatSpec_E.pdf), pp. 2–4, define almacenamiento de muestras DSD de un bit y metadatos ID3v2 opcionales.
 
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:23268c1dad4ec9c9dc1fd77d2aee7d94ff084161fdeaa608d60651c10e3b1be2 -->
-
 - **DFF/DSDIFF (DSD Interchange File Format)** — la [especificación Philips DSDIFF 1.5](https://www.sonicstudio.com/pdf/dsd/DSDIFF_1.5_Spec.pdf), §§3.2.3–3.4, distingue DSD sin compresión y DSD con compresión sin pérdida DST.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 Se contemplan, además, otros formatos técnicamente pertinentes que puedan almacenar audio sin pérdidas cuando aparezcan como candidatos.
 
 **D. Distinciones técnicas obligatorias**
 
 No todos los archivos con una misma extensión comparten la misma modalidad de codificación. Debe distinguirse siempre:
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:333640eb859d71c2e2e2004b6952ef31ae733f5548eeac2c437cb5197931c11a -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d74dc8f0fc0dd6f8b5bdb7f7b5386d6d65c7e81765f9b2d83f76ec190e4c5c8c -->
 
 | Modalidad | Ejemplos | Comprobación documentable |
 |---|---|---|
@@ -602,19 +346,9 @@ No todos los archivos con una misma extensión comparten la misma modalidad de c
 | Codificación lossless (en general) | Cualquiera de las anteriores | Decodificación idéntica al original documentado |
 | Codificación híbrida | **WavPack hybrid** (.wv + archivo de corrección .wvc) | Comprobar el modo y si se requiere y utiliza el .wvc correspondiente; la documentación oficial indica que ciertos datos pueden comprimirse sin pérdida aun con el objetivo híbrido, según resultado del codificador. |
 | Codificación con pérdida | WV híbrido cuando descartó información sin corrección, y cualquier fuente lossy reenvuelta en FLAC/WAV | Modo declarado y comprobaciones disponibles; el espectro solo proporciona indicios (§9.2). |
-| Contenedor polivalente | .wv (lossless/lossy/híbrido según parámetros), WAV/AIFF que contengan códecs, SACD ISO que contenga capas y DST | Inspección con ffprobe/MediaInfo/herramientas del códec; nunca por la extensión *(detalle pendiente; §18)* |
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d872c37b34cf6946ae60bdf93bcba70179c3bc8e6c5ab6c1c24dd3a27b153fcd -->
+| Contenedor polivalente | .wv (lossless/lossy/híbrido según parámetros), WAV/AIFF que contengan códecs, SACD ISO que contenga capas y DST | Inspección con ffprobe/MediaInfo/herramientas del códec; nunca por la extensión *(Detalle heredado pendiente de comprobación; [§18 D7](#d7))* |
 
 **El caso crítico documentado es WavPack:** el modo por defecto es lossless. En modo híbrido el .wv puede descartar información para cumplir el bitrate; el archivo de corrección .wvc correspondiente permite reconstruir sin pérdida cuando se utiliza correctamente. La [documentación oficial](https://www.wavpack.com/wavpack_doc.html) indica que si los datos caben sin pérdida en el objetivo híbrido el codificador puede informar un resultado lossless. Por ello no asumir el resultado de un .wv aislado: comprobar el modo y el informe real del codificador/decodificador. El modo híbrido documentado no se aplica a DSD; registrar las limitaciones de las herramientas utilizadas.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 **E. Documentación mínima por candidato (independiente del formato)**
 
@@ -633,89 +367,44 @@ No todos los archivos con una misma extensión comparten la misma modalidad de c
 
 **F. Reglas de evaluación de formatos (V1.1)**
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f73c731e2d2c3b3666e69a8c1983d6d455f32ae49807f2dcbd02223fd9d080ba -->
-
 - **WAV no significa automáticamente fuente original** (puede ser un FLAC decodificado).
 - **FLAC no significa automáticamente fuente auténtica** (puede envolver lossy).
 - **APE no es inferior por usar compresión**; la compatibilidad de herramientas y el comportamiento ante daños deben documentarse para la versión concreta.
 - **WavPack no debe descartarse por su extensión**; debe verificarse su modo.
 - **AIFF no se considera superior por no comprimir**.
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:56a8de10ab0b7d92d75be942cb1a5cd88c28e55c6efaa4c533f14ce881ef2249 -->
 
 - **Un archivo DSD no es automáticamente superior a un PCM bien masterizado**. El formato no reemplaza la comparación de la fuente y la cadena de masterización.
 
-<!-- /coderabbit-ai-generated:v1 -->
 - **Una conversión de FLAC a WAV no recupera información que no existía** en el FLAC original; la conversiones entre códecs sin pérdida no añaden ni restan información PCM.
 - **Una conversión de WAV a FLAC sin pérdida no degrada el contenido PCM**.
 - **La resolución, el contenedor y el códec no demuestran por sí solos la calidad de la masterización**.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 El formato queda registrado como **característica técnica documentada**, nunca como criterio automático de aprobación o rechazo SGM.
 
 ### 9.6 Diferencias entre las evaluaciones de calidad y de formato
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:61d9c963ba0282500ff9a175e199402b82647647c89bd5b1d3f8c2783388b8ce -->
-
 Un archivo puede decodificarse correctamente y corresponder a un master mediocre o a una fuente previamente codificada con pérdida. El formato se documenta; A evalúa la masterización y B documenta la confianza de identidad, integridad y procedencia (§2 y §12). Ningún veredicto SGM deriva del contenedor.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
 ## 10. Disponibilidad y adquisición legítima
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:953da9dd3339b5fcc35960312c99b31747ef83f093c0b393fc746a6363ba6a0d -->
-
 ### 10.1 Localización y adquisición (según encargo)
 
 Registrar por separado la localización de la edición, disponibilidad del archivo, posibilidad real de adquisición y situación de autorización de distribución (§12.1). La presencia en una tienda o comunidad no demuestra por sí sola que una oferta concreta esté autorizada.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:a0759f495346cb6b9a2164c53322fd755a1054991c103122315d5cb72d0fb863 -->
-
 1. **Fuentes oficiales:** catálogos de sellos (p. ej., sites de los propios artistas y sellos), tiendas digitales legítimas.
-2. *(Detalle pendiente; §18.)* **Tiendas digitales legítimas:** Qobuz (compra FLAC hasta 24/192, sin DRM, declarada sin upsampling propio pero depende de lo que entregue el sello), HDtracks (remasterizaciones de catálogo, hasta 24/192 con algo de DSD), Bandcamp (el artista controla el master; resolución depende de su subida), 7digital, mora (Japón, hasta 24/384 y DSD), NativeDSD, ProStudioMasters, Presto Music (clásica).
-3. *(Detalle pendiente; §18.)* **Ediciones físicas de segunda mano:** Discogs Marketplace y eBay como canales estándar; solicitar **fotos de matriz/SID** siempre (no es opcional).
+2. *(Detalle heredado pendiente de comprobación; [§18 D8](#d8))* **Tiendas digitales legítimas:** Qobuz (compra FLAC hasta 24/192, sin DRM, declarada sin upsampling propio pero depende de lo que entregue el sello), HDtracks (remasterizaciones de catálogo, hasta 24/192 con algo de DSD), Bandcamp (el artista controla el master; resolución depende de su subida), 7digital, mora (Japón, hasta 24/384 y DSD), NativeDSD, ProStudioMasters, Presto Music (clásica).
+3. *(Detalle heredado pendiente de comprobación; [§18 D1](#d1) y [§18 D3](#d3) y [§18 D8](#d8))* **Ediciones físicas de segunda mano:** Discogs Marketplace y eBay como canales estándar; solicitar **fotos de matriz/SID** siempre (no es opcional).
 4. **Coleccionistas verificables:** procedencia y condiciones de distribución claras; el método exige documentos, no fama.
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:ff1ed4ebb2608fb04f5157083c632f117d38d34dea468146268543ad97c50dc1 -->
 
 ### 10.2 Afirmaciones heredadas sobre tiendas digitales (pendientes de cotejo)
 
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:b4c6a3ce42d76393786d17782ac169e55513b166f0a044229c949733f1eb5ea4 -->
-
-- *(Detalle pendiente; §18.)* **Qobuz:** buena reputación general, "no upsampla" según su política pública, pero la calidad depende del sello; catálogos retro puede contener masters digitizados a resolución CD reenvasados como hi-res.
-- *(Detalle pendiente; §18.)* **HDtracks:** históricamente señalado por títulos upsampling en años anteriores; procesos mejorados según reportes recientes de la comunidad; conviene spot-check.
-- *(Detalle pendiente; §18.)* **Bandcamp:** sin revisión sistemática de calidad; el artista decide — puede entregar 24/96 genuino o un upsampling del 44,1.
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:6a3dbdbcfa52beeef2ac01fb0a55f2c5da9a629e02d475ebe1e4b50d81a29135 -->
+- *(Detalle heredado pendiente de comprobación; [§18 D8](#d8))* **Qobuz:** buena reputación general, "no upsampla" según su política pública, pero la calidad depende del sello; catálogos retro puede contener masters digitizados a resolución CD reenvasados como hi-res.
+- *(Detalle heredado pendiente de comprobación; [§18 D8](#d8))* **HDtracks:** históricamente señalado por títulos upsampling en años anteriores; procesos mejorados según reportes recientes de la comunidad; conviene spot-check.
+- *(Detalle heredado pendiente de comprobación; [§18 D8](#d8))* **Bandcamp:** sin revisión sistemática de calidad; el artista decide — puede entregar 24/96 genuino o un upsampling del 44,1.
 
 - Regla transversal: la resolución declarada describe el archivo. El espectro puede aportar indicios, con los límites de §9.2.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 10.3 Comunidades de intercambio como fuentes de investigación documental (V1.1 — modificación fundamental)
 
@@ -754,23 +443,13 @@ La versión 1.0 excluía de plano torrents y repositorios de intercambio como fu
 
 ### 10.4 Límites de acceso y adquisición (lo que el proyecto no hace)
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f91eaa6bc15e19de5bd419c63a0ff92200d477eddccc5d9e6cec770d1d33a845 -->
-
 - No se presentan como fuentes verificadas enlaces de procedencia dudosa ni enlaces de descarga no autorizada como vías legítimas.
 - Un archivo sin procedencia clara no recibe una clasificación definitiva; puede permanecer en observación y, si la evidencia de calidad de la edición es prometedora, como CANDIDATO pendiente de validación (§12).
 - La localización de un candidato en una comunidad de intercambio se documenta como **estado de disponibilidad** (evaluación C), sin convertir ese estado en mérito ni en demérito de la calidad de la fuente (evaluación A).
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ---
 
 ## 11. Relevancia para la separación de stems (Proyecto Alice)
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:4e0ff1b12314c5f6e7dcaa9d9086b545f8a9d86f63a0e651cc2706433cf7b2f3 -->
 
 La relación con SDV-SDI es una **línea de interés futuro**, no una validación experimental concluida ni un criterio automático SGM. La posible relación con Preservation-First queda pendiente de validación y aprobación del propietario.
 
@@ -782,13 +461,7 @@ La relación con SDV-SDI es una **línea de interés futuro**, no una validació
 
 Un **DR mayor no garantiza mejores resultados de separación**. No se ha ejecutado aquí ninguna prueba de separación ni se convierten estas hipótesis en criterios automáticos de clasificación SGM.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ## 12. Clasificación de candidatos (escala de seis niveles)
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:7feb9775ed797eebd82e8c9b65f2babdbe1be9022606e0382d5745c31328ce26 -->
 
 ### 12.1 Tres evaluaciones diferenciadas y su relación
 
@@ -815,17 +488,9 @@ La ausencia de coincidencia AccurateRip en un pressing raro **no demuestra una e
 
 La disponibilidad C, el formato, el prestigio del sello o responsable y la reputación de la comunidad no elevan automáticamente la categoría. Se admiten formatos y modos de §9.5; comprobar cada archivo y sus límites.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ### 12.3 Reglas de promoción/degradación
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:f8c4d67819de52142236e5e4654a085ce279641c5470bf0dd575bd7570d5b882 -->
-
 Una categoría provisional no se convierte en CONFIRMADA sin nuevas evidencias. Una edición prometedora no se descarta solo porque falten datos (queda como CANDIDATO o INSUFICIENTE). Un riper reputado no eleva por sí mismo una categoría. Un formato premium (SHM/UHQCD/MFSL) no eleva por sí mismo una categoría. La aparición de evidencia nueva (p. ej., un LOG, una fotografía de matriz o una coincidencia AccurateRip) puede cambiar B o la confianza de la clasificación; solo la evidencia pertinente de masterización puede cambiar la valoración de calidad A. Revisar la categoría conjuntamente sin atribuir calidad sonora a B.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
@@ -835,18 +500,12 @@ Para cada álbum o edición que me entregues, el informe seguirá esta estructur
 
 ### 13.1 Estructura general
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:224e83fd6e6772eb445e5452fe6d97629331732bfcb58a336bdbca9a05c641b1 -->
-
 1. **Identificación** — artista, álbum, año original, edición investigada, país, sello, catálogo, matriz y códigos identificados.
 2. **Masterización** — ingeniero (si se conoce), año, diferencias respecto de otras versiones, evidencia sobre dinámica y procesado, observaciones.
 3. **Extracción del soporte (B)** — LOG/CUE, AccurateRip/CTDB, controles de lectura disponibles, alcance e incertidumbres.
 4. **Integridad y procedencia del archivo (B)** — códec y formato, decodificación, hashes y su referencia, vínculo con extracción y edición, confianza e incógnitas.
 5. **Disponibilidad (C)** — localización, existencia de archivo, adquisición y autorización como campos separados, evidencia y fecha.
 6. **Evaluación final** — calidad de masterización A, confianza B y categoría definitiva o provisional por separado; evidencias favorables, desfavorables y pendientes.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 13.2 Campos adicionales (V1.1)
 
@@ -860,10 +519,6 @@ La plantilla admite candidatos de cualquier formato o procedencia e incorpora:
 - PCM o DSD.
 - Resolución y canales (sample rate, profundidad; frecuencia DSD).
 - Integridad de decodificación.
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:fd40628193ceac452ac67e44311539e1178c70bcbddc31702af904009fc2e4be -->
 
 **Calidad de masterización (A):**
 
@@ -904,17 +559,9 @@ La plantilla admite candidatos de cualquier formato o procedencia e incorpora:
 - Confianza en el vínculo del archivo con la edición y extracción: evidencia específica y vacíos; el historial de §7.3 es contexto, sin puntuación arbitraria.
 - Distinguir calidad de extracción, integridad de archivo y autenticidad/procedencia, sin inferir una a partir de otra.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 **Estado de disponibilidad (evaluación C):**
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:66d547a696593564126ad05a0f7ecda70bbb464eee973135753ea2ab1c4aaf67 -->
-
 - Localización de edición; disponibilidad del archivo; posibilidad y condiciones de adquisición; autorización de distribución, cada una con estado, fuente y fecha (§12.1).
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ### 13.3 Clases de afirmación
 
@@ -931,10 +578,6 @@ Cada afirmación importante se ancla a fuente identificada; lo no resoluble docu
 
 ## 14. Flujo de trabajo del método (resumen operativo)
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:cebe7f88e308a65fd187d8a66f795b1db4929f5e72305a2c5f19e22d70fab2be -->
-
 1. **Me pasas** el álbum/edición (nombre, catálogo, país, o imágenes de carátulas, matriz, IFPI, obi; y LOG/CUE/checksums cuando los tengas).
 2. **Identifico** la edición en Discogs/MusicBrainz (catálogo + matriz + IFPI + año + país).
 3. **Investigo** la masterización: foros especializados, DR Database, comparaciones documentadas, créditos de ingeniería.
@@ -944,17 +587,11 @@ Cada afirmación importante se ancla a fuente identificada; lo no resoluble docu
 7. **Documento** por separado localización, disponibilidad, posibilidad de adquisición y autorización según §12.1, sin convertirlas en calidad sonora.
 8. Entrego el informe con la plantilla de §13 y las fuentes.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) fotos legibles de la matriz del disco y del IFPI, (b) número de catálogo impreso en el lomo, (c) LOG y CUE del archivo, (d) checksums, (e) país de fabricación impreso, (f) si es vinilo: grabados del dead wax en ambas caras.
 
 ---
 
 ## 15. Limitaciones conocidas del método
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:85560c0a10bf691cb98f2dcfb9b900c6d96164469a143174170543055a874d57 -->
 
 - La documentación sobre riperes concretos es comunitaria y puede cambiar con el tiempo; el método se protege exigiendo artefactos (LOG, checksums, matrices) por encima de reputaciones.
 - La relación matriz ↔ master de audio no es automática; siempre se contrasta con datos de la capa 3.
@@ -963,23 +600,13 @@ Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) 
 - El análisis espectral no prueba bits de origen ni procedencia completa; los veredictos son heurísticos.
 - Para vinilo, la evaluación objetiva es aún menos estandarizada que para CD (medición DR no válida sobre vinilo, variabilidad de prensado); el método prioriza CD como fuente principal, con vinilo como referencia secundaria cuando el master CD no exista o sea inferior.
 - **(V1.1)** La documentación de ediciones raras en comunidades de intercambio es fragmentaria y cambia con el tiempo; las reglas de §10.3 exigen separar lo comprobable de lo declarado en cada publicación concreta.
-- *(Detalle pendiente; §18.)* **(V1.1)** La verificación del modo real de codificación de formatos poco comunes depende de herramientas específicas (ffprobe, MediaInfo, herramientas del códec); una identificación errónea del modo (p. ej., asumir lossless en un WavPack híbrido sin su .wvc) invalida la evaluación de integridad.
-- *(Detalle pendiente; §18.)* **(V1.1)** Para DSD no existe un equivalente estándar del análisis espectral de §9.2: la comprobación de transcodes en DSF/DFF es menos madura y se apoya más en la coherencia documental del origen (SACD declarado, frecuencia DSD, procedencia).
+- *(Detalle heredado pendiente de comprobación; [§18 D7](#d7))* **(V1.1)** La verificación del modo real de codificación de formatos poco comunes depende de herramientas específicas (ffprobe, MediaInfo, herramientas del códec); una identificación errónea del modo (p. ej., asumir lossless en un WavPack híbrido sin su .wvc) invalida la evaluación de integridad.
+- *(Detalle heredado pendiente de comprobación; [§18 D7](#d7))* **(V1.1)** Para DSD no existe un equivalente estándar del análisis espectral de §9.2: la comprobación de transcodes en DSF/DFF es menos madura y se apoya más en la coherencia documental del origen (SACD declarado, frecuencia DSD, procedencia).
 - **(V1.1)** La separación entre clasificación SGM y disponibilidad deja pendiente el tratamiento práctico de fuentes de gran valor sin vía comercial: su adquisición real dependerá de decisiones del propietario dentro del marco legal aplicable.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:6edb55ae28bd861e84013695668173cb6b6a133eb9bd477df3218b2368acdc47 -->
-
 ## 16. Fuentes y bibliografía: consulta y límites
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:3d81bed0619514b8d441923704293c6d09fa95c129958329a403bfb36cc027a0 -->
 
 **Fuentes de respaldo directo (alcance comprobado):**
 
@@ -991,8 +618,6 @@ Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) 
 - [Sony DSF](https://dsd-guide.com/sites/default/files/white-papers/DSFFileFormatSpec_E.pdf) y [Philips DSDIFF 1.5](https://www.sonicstudio.com/pdf/dsd/DSDIFF_1.5_Spec.pdf): ver §9.5 para la estructura DSF y los modos DSD/DST.
 
 **Bibliografía orientativa heredada:** útil para localizar pistas de investigación. No se usa como respaldo directo de las afirmaciones pendientes ni como autoridad técnica cuando hay una especificación aplicable.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 **Comunidades, bases y divulgación sobre ediciones:**
 - [divulgación o fuente comercial] Headphonesty, "35 Remasters of Iconic Albums You Should Avoid at All Costs, as Voted by Audiophiles" (2026) — casos Some Girls, Heroes, Crime of the Century, Black Sabbath con datos DR. https://www.headphonesty.com/2026/11/remasters-iconic-albums-avoid/
@@ -1038,20 +663,10 @@ Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) 
 **Documentación oficial y especificaciones de formatos (prioridad para afirmaciones técnicas):**
 - [documentación oficial] [WavPack — documentación oficial](https://www.wavpack.com/wavpack_doc.html): PCM/DSD, modo híbrido y archivo de corrección. Consultada para esta revisión.
 - [documentación oficial] [Monkey's Audio — ayuda oficial](https://www.monkeysaudio.com/help.html): compresión, descompresión y verificación. Consultada para esta revisión.
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:48e12b6e73380c0b8afcbede2715410a051a188b3a564fcd131e7d0f27f28bbe -->
 
 - [DSDIFF 1.5 — especificación técnica Philips alojada por Sonic Studio](https://www.sonicstudio.com/pdf/dsd/DSDIFF_1.5_Spec.pdf): §§3.2.3–3.4 comprobados para modos DSD y DST.
 
-<!-- /coderabbit-ai-generated:v1 -->
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:5e314cdf17aac7f583c5ad5cb024ce7011efb8026ed1c30d03abe2672a7b8c9b -->
-
 - DSF/Sony: consultada la especificación, pp. 2–4. TAK: sigue pendiente una especificación primaria accesible para las afirmaciones de campos y versiones.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 **Referencias adicionales de formatos heredadas (oficiales, manuales, wikis y divulgación; alcance según su autor):**
 - [documentación oficial] WavPack User Documentation (David Bryant) — modos lossless/lossy/híbrido, archivo de corrección .wvc, límite híbrido solo para PCM. https://www.wavpack.com/wavpack_doc.html
@@ -1078,15 +693,9 @@ Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) 
 
 **Nota sobre los riperes (Valerón, Dymokust, Shurik_pronkin):** la investigación de esta etapa no ha localizado documentación editorial independiente sobre estos nombres concretos; su reputación circula en comunidades de intercambio de rips (trackers, foros). El método los trata como referencias iniciales sin otorgarles calificación automática; cuando un release de estos riperes se someta a evaluación, se solicitarán LOG, checksums y matriz citada cuando estén disponibles, igual que para cualquier otra procedencia; si faltan, se documentará la incertidumbre sin rechazo automático. Si Will dispone de documentación concreta sobre alguno ( hilos, catálogo de releases con LOGs), será material de entrada directo para el siguiente paso.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ---
 
 ## 17. Preguntas que este método responde y cómo
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:2b608f951e6b4ce62292a3291d1d7cfeb8f55505c965ea5810938f0cba9476df -->
 
 | Pregunta del encargo | Respuesta metodológica |
 |---|---|
@@ -1096,45 +705,71 @@ Qué necesito de ti para avanzar cuando falten datos, en orden de utilidad: (a) 
 | ¿Dónde conseguirla y con qué autorización? | Evaluación C: documentar separadamente localización, disponibilidad de archivo, adquisición y autorización verificada o desconocida (§12.1); una procedencia documentada no acredita por sí sola derechos de distribución. |
 | ¿Merece conservarse para los proyectos? | Evaluar calidad A y confianza B; la posible utilidad para SDV-SDI es una hipótesis futura (§11), no una compatibilidad ya validada. |
 
-<!-- /coderabbit-ai-generated:v1 -->
-
 ---
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d02cb26bdc6785ab522520f509098c1d525f992f37d743d05b4bb4ff89bec632 -->
-
 *La metodología v1.3 sigue pendiente de auditoría y aprobación del propietario; la Etapa 2 espera álbumes o ediciones concretas.*
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:0920173d67c68b7b71e8d1f56dd22c1b23a21fb3ae4d90d04f478ce509b244c3 -->
 
 ## 18. Cuestiones pendientes de la v1.2.1
 
 Las cuestiones históricas siguientes se conservan en v1.3 hasta que exista evidencia o decisión suficiente para resolverlas.
 
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:2be982397dd8e19091bf08b4d5c08f0c12897fc0d9315884e683d36bbe337311 -->
-
 1. **Referencias históricas:** el [registro de pendientes](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/213f6843ff29f02759ed61853db9ae4c3bea8bd3/docs/investigacion_sgm/PENDIENTES_INVESTIGACION_SGM_V1.2.md) enlaza al texto exacto de la versión anterior y registra qué se respaldó, qué se retiró y qué falta verificar. Las afirmaciones pendientes no sustentan una clasificación.
 
-<!-- /coderabbit-ai-generated:v1 -->
 2. **Herramientas concretas para verificar el modo de codificación** de formatos poco comunes (TAK, TTA, WMA Lossless, WV híbrido) en el entorno de trabajo del proyecto: pendiente de prueba práctica (no documental).
 3. **Análisis de transcodes en DSD:** no existe aún en el método una batería de comprobación equivalente a la espectral de §9.2 para DSF/DFF; pendiente de investigación futura.
 4. **Historial documental de los riperes de referencia** (Valerón, Dymokust, Shurik_pronkin): requiere material concreto de comunidades (hilos, catálogos de releases con LOGs); sin él, no se construye el historial de §7.3.
 5. **Tratamiento de fuentes de gran valor sin vía comercial:** la evaluación C documenta la situación, pero la decisión de adquisición corresponde al propietario dentro del marco legal aplicable; no se prescribe aquí.
 6. **Relación con Preservation-First:** queda como posible relación futura, pendiente de validación y aprobación del propietario; no se da por establecida.
 
-<!-- coderabbit-ai-generated:v1 -->
+### Registro específico de pendientes documentales
 
-<!-- coderabbit-ai-generated-section:v1:84035285e69e70a237a3f32fd2243ff601c6efb3d55f44ab6531843a5a908af5 -->
+Las entradas D1–D10 identifican afirmaciones o ejemplos heredados que requieren cotejo, no hechos verificados por esta corrección. Los detalles pendientes no sustentan una clasificación SGM. Cuando el texto heredado atribuye una verificación, reputación o conclusión a terceros, esa atribución también queda pendiente de cotejo. Se conservan como pistas, sin retirar observaciones ni dar por localizadas sus fuentes.
+
+#### D1
+
+**Primeros prensados y variantes (§3.2–§3.3):** comprobar para cada soporte, mercado y año los elementos de identificación de primeros tirajes, runout, catálogos, etiquetas, códigos de barras, matrices y diferencias entre variantes. Verificar las matrices y la comparación atribuida a la comunidad en el ejemplo de *Alice in Chains*. Las fotografías de segunda mano y la correspondencia con un ejemplar concreto requieren cotejo por caso (§10.1).
+
+#### D2
+
+**Ediciones japonesas y soportes premium (§4):** cotejar por separado los años, materiales, fabricación, compatibilidad y afirmaciones técnicas sobre SHM-CD, HQCD, Platinum SHM, Blu-spec CD2, UHQCD, XRCD y SHM-SACD; en particular, las cifras de pits y las afirmaciones de exclusividad sobre XRCD. Verificar las fuentes atribuidas a Head-Fi y Barry Diament, el alcance de cualquier igualdad de rips y los ejemplos de comparaciones, series y catálogos japoneses. Ninguna etiqueta o ejemplo pendiente demuestra superioridad ni equivalencia por sí solo.
+
+#### D3
+
+**Matrices, IFPI/SID y falsificaciones (§3.2, §5, §7.2):** cotejar la interpretación y límites de matrices y códigos mastering/mould SID, sus fechas, sintaxis y asignación a equipos o plantas, posibles transferencias y el ejemplo de Disctronics. Comprobar los casos y afirmaciones sobre copia o falsificación de códigos, tipografía y discos con carátulas de otra edición; ni una matriz ni un checksum aislados establecen toda la procedencia. La búsqueda cruzada requiere contrastar variantes con evidencia por ejemplar.
+
+#### D4
+
+**MFSL (§6):** verificar los datos históricos del sello, series y créditos; las afirmaciones sobre pasos DSD256, alcance temporal y etiquetado, litigios y declaraciones atribuidas a ingenieros y publicaciones; la política atribuida a Discogs; y los ejemplos y comparaciones por título, incluido el ejemplo DCC citado. La equivalencia sonora alegada requiere evidencia y condiciones de comparación específicas. El prestigio y los relatos pendientes no establecen la calidad de una edición.
+
+#### D5
+
+**Extracción y documentación (§8.1):** cotejar el ejemplo de salida AccurateRip y su confidence, las posibilidades de integración CTDB y el alcance del checksum de LOG según programa y versión, así como la afirmación sobre prácticas comunitarias. La ausencia o presencia de una línea no demuestra por sí sola edición o autenticidad del LOG. Las descripciones respaldadas por fuentes indicadas en §8.2 mantienen su alcance propio.
+
+#### D6
+
+**Dynamic Range Database y DR (§9.3):** cotejar las entradas y valores atribuidos a *Death Magnetic*, *Master of Puppets*, *Some Girls*, Black Sabbath y Supertramp, identificando edición, soporte y método. Investigar las limitaciones atribuidas al medidor TT para vinilo, la comparabilidad vinilo/CD y la dependencia del material; no convertir ejemplos pendientes en umbrales ni conclusiones sobre ediciones.
+
+#### D7
+
+**Formatos y modos (§9.5 y §15):** cotejar las posibilidades de contenedores, códecs y herramientas por versión, incluidas WV híbrido y archivo de corrección, WAV/AIFF y SACD ISO/DST. Distinguir esta comprobación documental de la prueba práctica de herramientas del punto 2 y de la investigación sobre transcodes DSD del punto 3. La afirmación heredada sobre límites del análisis DSD también requiere cotejo; ninguna extensión por sí sola establece el modo.
+
+#### D8
+
+**Tiendas, procedencia y adquisición (§10.1–§10.2):** comprobar por servicio, fecha, territorio y producto las resoluciones, modos, DRM, políticas de procesamiento, declaraciones y ejemplos atribuidos a Qobuz, HDtracks, Bandcamp, 7digital, mora, NativeDSD, ProStudioMasters y Presto Music. Cotejar también los canales de segunda mano citados y la documentación disponible por ejemplar. Disponibilidad, procedencia y autorización se registran separadamente; no se presumen por el nombre del comercio.
+
+#### D9
+
+**Otros detalles técnicos heredados (§9.2, §9.5 y §16):** verificar en el estudio citado el corpus, condiciones y porcentajes de detección MP3 heredados; cotejar las afirmaciones históricas sobre licencia y límites de APE y buscar una especificación primaria accesible para los campos y versiones de TAK. Las referencias orientativas y herramientas de §16 requieren comprobación de alcance o evaluación independiente donde así se indica.
+
+#### D10
+
+**Ejemplos sin veredicto (§9.4.1):** verificar la edición y el ejemplar VICP-65510, identificar las ediciones comparables de *Thriller* y recuperar créditos, declaraciones, cadena y mediciones vinculadas; cuando corresponda, documentar la escucha. Son pendientes por caso, no evaluaciones ni aprobaciones.
+
+**Pendientes experimentales y decisiones:** los puntos 2 y 3 anteriores corresponden, respectivamente, a pruebas prácticas de herramientas e investigación futura sobre DSD; el punto 6 exige validación y decisión del propietario. El historial documental de riperes ya figura en el punto 4 y la decisión de adquisición en el punto 5; no se duplican como D1–D10.
 
 ## 19. Registro de cambios de la versión 1.3
 
+- **Corrección editorial y de trazabilidad:** retirados los marcadores internos de generación; referencias a pendientes vinculadas al registro específico de §18. No se verifica evidencia nueva ni se modifican criterios metodológicos.
 - **§9.4.1:** cuatro ejes de contextualización independientes; un vacío limita solo las conclusiones que dependan de ese eje. Se registran los tres estados del universo documentado, incluida la unicidad confirmada únicamente dentro del alcance investigado.
 - **§§9.4.1 y 13.2:** resultado técnico e interpretación contextual se documentan por separado; el contexto no otorga puntos ni elimina limitaciones técnicas.
 - **§§9.4.1 y 13.2:** comparación trazable por objetos, condiciones y etapas de masterización, transferencia, soporte, extracción y procesamiento posterior.
@@ -1144,7 +779,3 @@ Las cuestiones históricas siguientes se conservan en v1.3 hasta que exista evid
 - Las cinco capas, evaluaciones A/B/C, escala de seis niveles y reglas de clasificación se conservan; la versión sigue pendiente de aprobación del propietario. El [registro histórico v1.2](https://github.com/Yasuken1986/Project-Alice-SDV-SDI/blob/213f6843ff29f02759ed61853db9ae4c3bea8bd3/docs/investigacion_sgm/CHANGELOG_INVESTIGACION_SGM_V1.2.md) permanece sin cambios.
 
 *Fin de la metodología SGM v1.3. Pendiente de auditoría y aprobación del propietario.*
-
-<!-- /coderabbit-ai-generated:v1 -->
-
-<!-- /coderabbit-ai-generated:v1 -->
